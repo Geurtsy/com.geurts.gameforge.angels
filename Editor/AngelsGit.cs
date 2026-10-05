@@ -102,20 +102,29 @@ namespace Geurts.GameForge.Angels.Editor
             start.EnvironmentVariables["LC_ALL"] = "C"; start.EnvironmentVariables["LANG"] = "C";
             start.EnvironmentVariables["GIT_TERMINAL_PROMPT"] = "0"; start.EnvironmentVariables["GCM_INTERACTIVE"] = "Never";
             start.EnvironmentVariables["GIT_OPTIONAL_LOCKS"] = "0"; start.EnvironmentVariables["GIT_CONFIG_NOSYSTEM"] = "1";
-            start.EnvironmentVariables["GIT_CONFIG_GLOBAL"] = Environment.OSVersion.Platform == PlatformID.Win32NT ? "NUL" : "/dev/null";
+            // A regular empty config works with Git for Windows without consulting user configuration.
+            string emptyConfig = Path.GetTempFileName();
+            start.EnvironmentVariables["GIT_CONFIG_GLOBAL"] = emptyConfig;
+            try
+            {
             using (var process = new Process { StartInfo = start })
             using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation))
             {
-                timeout.CancelAfter(TimeSpan.FromSeconds(15)); process.Start();
-                var output = ReadBounded(process.StandardOutput); var error = ReadBounded(process.StandardError);
+                bool started = false;
+                timeout.CancelAfter(TimeSpan.FromSeconds(15));
                 try
                 {
+                    started = process.Start();
+                    if (!started) throw new IOException("Git process could not start.");
+                    var output = ReadBounded(process.StandardOutput); var error = ReadBounded(process.StandardError);
                     while (!process.HasExited) { if (output.IsFaulted) await output; if (error.IsFaulted) await error; await Task.Delay(25, timeout.Token); }
                     return new Result { ExitCode = process.ExitCode, Output = await output, Error = await error };
                 }
                 catch (OperationCanceledException) { throw new IOException("Local Git inspection/initialization timed out or was cancelled. Review the displayed root before retrying."); }
-                finally { if (!process.HasExited) process.Kill(); }
+                finally { if (started && !process.HasExited) process.Kill(); }
             }
+            }
+            finally { File.Delete(emptyConfig); }
         }
         private static async Task<string> ReadBounded(StreamReader reader)
         {
