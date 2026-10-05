@@ -28,7 +28,7 @@ namespace Geurts.GameForge.Angels.Editor
                 detail = "Install the FMOD LF rules in the project-root .gitattributes. Existing attributes are preserved.";
                 return false;
             }
-            bool complete = HasFinalRules(Decode(File.ReadAllBytes(target)), payload);
+            bool complete = HasFinalRules(Decode(ReadBounded(target)), payload);
             detail = complete ? "The final .gitattributes rules preserve LF for FMOD bundles and Info.plist files." :
                 "Add the FMOD LF rules after existing attributes. Earlier rules and comments will be preserved.";
             return complete;
@@ -38,7 +38,7 @@ namespace Geurts.GameForge.Angels.Editor
         {
             string payload = ReadPayload(root);
             string target = Target(root);
-            byte[] before = File.Exists(target) ? File.ReadAllBytes(target) : null;
+            byte[] before = File.Exists(target) ? ReadBounded(target) : null;
             string existing = before == null ? "" : Decode(before);
             if (HasFinalRules(existing, payload)) return "FMOD .gitattributes rules are already verified; no file was changed.";
 
@@ -49,7 +49,7 @@ namespace Geurts.GameForge.Angels.Editor
             byte[] addition = _utf8.GetBytes(separator + payload.Replace("\n", newline));
             Target(root); // Recheck containment and links immediately before opening the exact target.
             using (var stream = new FileStream(target, before == null ? FileMode.CreateNew : FileMode.Open,
-                FileAccess.ReadWrite, FileShare.Read))
+                FileAccess.ReadWrite, FileShare.None))
             {
                 if (before != null)
                 {
@@ -106,14 +106,19 @@ namespace Geurts.GameForge.Angels.Editor
             return rules.Length >= expected.Length && rules.Skip(rules.Length - expected.Length).SequenceEqual(expected);
         }
 
+        private static byte[] ReadBounded(string path)
+        {
+            if (new FileInfo(path).Length > 4 * 1024 * 1024) throw new IOException("Selected attributes exceed 4 MiB.");
+            return File.ReadAllBytes(path);
+        }
         private static string ReadPayload(string root)
         {
             string path = ForgeProjectLayout.SafePath(root, DocumentationPath);
             if (!File.Exists(path)) throw new InvalidOperationException("Update Geurts Game Forge Commandments to 0.28.1 or later to install the FMOD .gitattributes template.");
-            string text = Decode(File.ReadAllBytes(path)).Replace("\r\n", "\n").Replace('\r', '\n');
+            string text = Decode(Geurts.GameForge.God.Editor.CommandmentsIntegration.ReadLocalBytes(root, TechniquePath)).Replace("\r\n", "\n").Replace('\r', '\n');
             var match = Regex.Match(text, "(?ms)^<!-- GEURTS-GITATTRIBUTES-BEGIN version=\"(?<Version>[0-9]+\\.[0-9]+\\.[0-9]+)\" target=\"\\.gitattributes\" sha256=\"(?<Hash>[0-9a-f]{64})\" -->\\n```gitattributes\\n(?<Payload>.*?)^```\\n<!-- GEURTS-GITATTRIBUTES-END -->\\n?\\z");
             string manifestPath = ForgeProjectLayout.SafePath(root, "GeurtsGameForgeCommandments/GeurtsTechniqueManifest.md");
-            string manifest = File.Exists(manifestPath) ? Decode(File.ReadAllBytes(manifestPath)).Replace("\r\n", "\n") : "";
+            string manifest = File.Exists(manifestPath) ? Decode(Geurts.GameForge.God.Editor.CommandmentsIntegration.ReadLocalBytes(root, "GeurtsTechniqueManifest.md")).Replace("\r\n", "\n") : "";
             bool versionsMatch = Regex.IsMatch(text, "(?m)^\\*\\*Version:\\*\\* " + Regex.Escape(TemplateVersion) + "$") &&
                 Regex.IsMatch(manifest, "(?m)^\\| `" + Regex.Escape(TechniquePath) + "` \\| " + Regex.Escape(TemplateVersion) + " \\|");
             string payload = match.Groups["Payload"].Value;

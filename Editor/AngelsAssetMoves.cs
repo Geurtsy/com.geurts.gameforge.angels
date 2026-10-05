@@ -37,7 +37,9 @@ namespace Geurts.GameForge.Angels.Editor
             string root = AngelsOperations.ProjectRoot;
             var folders = ForgeProjectLayout.Read(root);
             var result = new List<AngelsAssetMove>();
-            foreach (string path in selectedPaths.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(item => item, StringComparer.Ordinal))
+            var selected = (selectedPaths ?? throw new ArgumentNullException(nameof(selectedPaths))).Take(129).ToArray();
+            if (selected.Length > 128) throw new InvalidOperationException("Preview at most 128 explicitly selected files per batch.");
+            foreach (string path in selected.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(item => item, StringComparer.Ordinal))
             {
                 var row = new AngelsAssetMove { Source = path, Guid = AssetDatabase.AssetPathToGUID(path), Outcome = "Not applied" };
                 try
@@ -61,7 +63,7 @@ namespace Geurts.GameForge.Angels.Editor
         {
             AngelsOperations.RequireAvailable();
             var rows = preview.Where(item => item != null && !string.IsNullOrWhiteSpace(item.Destination)).ToArray();
-            if (rows.Length == 0) throw new InvalidOperationException("No supported selected moves are ready to review.");
+            if (rows.Length == 0 || rows.Length > 128) throw new InvalidOperationException("No supported selected moves are ready to review.");
             if (rows.Any(item => !item.PathReferencesReviewed)) throw new InvalidOperationException("Review configured string/path loaders for each selected row before applying. Known unsupported special folders and integrations remain excluded.");
             string root = AngelsOperations.ProjectRoot;
             var folders = ForgeProjectLayout.Read(root);
@@ -125,7 +127,7 @@ namespace Geurts.GameForge.Angels.Editor
             if (_protected.Any(folder => Within(path, folder)) || path.Split('/').Any(part => part == "Resources" || part == "StreamingAssets" || part == "Editor") ||
                 path == BuildForgeSetup.BootScenePath || path == BuildForgeSetup.DevelopmentScenePath)
                 throw new InvalidOperationException("Vendor, generated, special-folder or bootstrap assets are excluded: " + path);
-            if (!AssetDatabase.IsOpenForEdit(path) || !AssetDatabase.IsOpenForEdit(path + ".meta") || (File.GetAttributes(full) & FileAttributes.ReadOnly) != 0)
+            if (!AssetDatabase.IsOpenForEdit(path) || !AssetDatabase.IsOpenForEdit(path + ".meta") || (File.GetAttributes(full) & FileAttributes.ReadOnly) != 0 || (File.GetAttributes(full + ".meta") & FileAttributes.ReadOnly) != 0)
                 throw new IOException("Make the selected asset and metadata writable first: " + path);
             if (AssetDatabase.LoadAllAssetsAtPath(path).Any(item => item && EditorUtility.IsDirty(item))) throw new InvalidOperationException("Save the selected asset's unsaved edits first: " + path);
             if (SuggestedFolder(path) == null) throw new InvalidOperationException("Scripts, scenes, asmdefs, shaders and unsupported/path-sensitive asset types are excluded.");
@@ -156,6 +158,6 @@ namespace Geurts.GameForge.Angels.Editor
             if (type == typeof(GameObject) && Path.GetExtension(path).Equals(".prefab", StringComparison.OrdinalIgnoreCase)) return "Assets/_Project/Prefabs";
             return null;
         }
-        private static byte[] Hash(string path) { using (var input = File.OpenRead(path)) using (var hash = SHA256.Create()) return hash.ComputeHash(input); }
+        private static byte[] Hash(string path) { if (new FileInfo(path).Length > 64 * 1024 * 1024) throw new IOException("A selected asset exceeds the 64 MiB review bound."); using (var input = File.OpenRead(path)) using (var hash = SHA256.Create()) return hash.ComputeHash(input); }
     }
 }

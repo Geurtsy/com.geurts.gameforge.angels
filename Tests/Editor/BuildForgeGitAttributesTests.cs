@@ -145,44 +145,15 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(File.ReadAllText(Target), Is.EqualTo("User attributes"));
         }
 
-        /// <summary>Checks shared completion invalidation and repair through real file polling.</summary>
-        [UnityTest]
-        public IEnumerator RemovingAttributesWithdrawsSharedCompletionAndRestoringRepairsIt()
+        /// <summary>Attributes readiness belongs to its own tool and follows explicit local rechecks.</summary>
+        [Test] public void RemovingAttributesWithdrawsOwnerReadinessAndReinstallRepairsIt()
         {
-            Assert.That(BuildForgeStatus.ObserverCount, Is.Zero);
-            var previousEvaluator = BuildForgeStatus.EvaluateForTests;
-            var previousWaiting = BuildForgeStatus.WaitingReasonForTests;
-            string previousRoot = BuildForgeStatus.ProjectRootForTests;
-            IDisposable observer = null;
-            try
-            {
-                BuildForgeGitAttributes.Install(_root);
-                BuildForgeStatus.ProjectRootForTests = _root;
-                BuildForgeStatus.WaitingReasonForTests = () => null;
-                BuildForgeStatus.EvaluateForTests = () => Enumerable.Range(0, BuildForgeStatus.StepCount)
-                    .Select(index => index == BuildForgeStatus.GitAttributesStep
-                        ? new BuildForgeStepStatus("FMOD .gitattributes", BuildForgeGitAttributes.Complete(_root, out string detail), detail)
-                        : new BuildForgeStepStatus("Fixture", true, "Verified")).ToArray();
-                observer = BuildForgeStatus.Subscribe(() => { });
-                BuildForgeStatus.Tick();
-                Assert.That(BuildForgeStatus.IsComplete, Is.True);
-                File.Delete(Target);
-                double deadline = UnityEditor.EditorApplication.timeSinceStartup + 8;
-                while (BuildForgeStatus.IsComplete && UnityEditor.EditorApplication.timeSinceStartup < deadline) yield return null;
-                Assert.That(BuildForgeStatus.IsComplete, Is.False);
-                Assert.That(BuildForgeStatus.NextStep, Is.EqualTo(BuildForgeStatus.GitAttributesStep));
-                BuildForgeGitAttributes.Install(_root);
-                deadline = UnityEditor.EditorApplication.timeSinceStartup + 8;
-                while (!BuildForgeStatus.IsComplete && UnityEditor.EditorApplication.timeSinceStartup < deadline) yield return null;
-                Assert.That(BuildForgeStatus.IsComplete, Is.True);
-            }
-            finally
-            {
-                observer?.Dispose();
-                BuildForgeStatus.ProjectRootForTests = previousRoot;
-                BuildForgeStatus.EvaluateForTests = previousEvaluator;
-                BuildForgeStatus.WaitingReasonForTests = previousWaiting;
-            }
+            BuildForgeGitAttributes.Install(_root);
+            Assert.That(BuildForgeGitAttributes.Complete(_root, out _), Is.True);
+            File.Delete(Target);
+            Assert.That(BuildForgeGitAttributes.Complete(_root, out _), Is.False);
+            BuildForgeGitAttributes.Install(_root);
+            Assert.That(BuildForgeGitAttributes.Complete(_root, out _), Is.True);
         }
     }
 }
