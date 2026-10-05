@@ -28,7 +28,7 @@ namespace Geurts.GameForge.Angels.Editor
         {
             string root = ValidateRoot(projectRoot);
             Result version;
-            try { version = await Execute(root, cancellation, "--version"); }
+            try { version = await Execute(root, cancellation, "--version").ConfigureAwait(false).ConfigureAwait(false); }
             catch (System.ComponentModel.Win32Exception) { return new Inspection { Root = root, Detail = "Git executable unavailable. Install Git through your chosen official distribution, then inspect again." }; }
             if (version.ExitCode != 0) return new Inspection { Root = root, Detail = "Git could not report its version: " + version.Error };
             for (string ancestor = root; !string.IsNullOrEmpty(ancestor); ancestor = Path.GetDirectoryName(ancestor))
@@ -36,18 +36,18 @@ namespace Geurts.GameForge.Angels.Editor
                 string metadata = Path.Combine(ancestor, ".git");
                 ForgeProjectPaths.SafePath(ancestor, ".git");
                 if (!File.Exists(metadata) && !Directory.Exists(metadata)) continue;
-                var bare = await Execute(root, cancellation, "rev-parse", "--is-bare-repository");
-                var top = await Execute(root, cancellation, "rev-parse", "--show-toplevel");
+                var bare = await Execute(root, cancellation, "rev-parse", "--is-bare-repository").ConfigureAwait(false);
+                var top = await Execute(root, cancellation, "rev-parse", "--show-toplevel").ConfigureAwait(false);
                 if (bare.ExitCode != 0 || top.ExitCode != 0 || bare.Output.Trim() == "true")
                     return new Inspection { Root = root, ExecutableAvailable = true, Detail = "Existing bare, inaccessible or invalid Git metadata was preserved: " + metadata + ". " + bare.Error + top.Error };
-                var gitDir = await Execute(root, cancellation, "rev-parse", "--absolute-git-dir");
-                var super = await Execute(root, cancellation, "rev-parse", "--show-superproject-working-tree");
+                var gitDir = await Execute(root, cancellation, "rev-parse", "--absolute-git-dir").ConfigureAwait(false);
+                var super = await Execute(root, cancellation, "rev-parse", "--show-superproject-working-tree").ConfigureAwait(false);
                 string owner = Path.GetFullPath(top.Output.Trim()).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
                 string kind = super.Output.Trim().Length > 0 ? "Submodule" : File.Exists(metadata) ? "Linked worktree or separate Git directory" : "Repository";
                 return new Inspection { Root = root, ExecutableAvailable = true, Detail = kind + " already governs this project. Working-tree root: " + owner + ". Git directory: " + gitDir.Output.Trim() +
                     (string.Equals(owner, root, StringComparison.OrdinalIgnoreCase) ? ". No initialization is needed." : ". The parent repository is preserved; Angels will not create a nested repository.") };
             }
-            var probe = await Execute(root, cancellation, "rev-parse", "--is-inside-work-tree");
+            var probe = await Execute(root, cancellation, "rev-parse", "--is-inside-work-tree").ConfigureAwait(false);
             if (probe.ExitCode == 0) return new Inspection { Root = root, ExecutableAvailable = true, Detail = "Git reports an enclosing or bare repository. Review its metadata; initialization is blocked." };
             if (probe.ExitCode != 128 || !probe.Error.Contains("not a git repository"))
                 return new Inspection { Root = root, ExecutableAvailable = true, Detail = "Git could not classify the selected root safely; initialization is blocked. " + probe.Error };
@@ -74,14 +74,14 @@ namespace Geurts.GameForge.Angels.Editor
         internal static async Task<string> InitializeReviewedAsync(string projectRoot, string initialBranch, CancellationToken cancellation = default)
         {
             string root = ValidateRoot(projectRoot);
-                var current = await InspectAsync(root, cancellation);
+                var current = await InspectAsync(root, cancellation).ConfigureAwait(false);
                 if (!current.CanInitialize) throw new InvalidOperationException("Repository state changed before initialization. " + current.Detail);
-                var branch = await Execute(root, cancellation, "check-ref-format", "--branch", initialBranch);
+                var branch = await Execute(root, cancellation, "check-ref-format", "--branch", initialBranch).ConfigureAwait(false);
                 if (branch.ExitCode != 0) throw new ArgumentException("Git rejected the initial branch: " + branch.Error);
-                var result = await Execute(root, cancellation, "init", "--template=", "--initial-branch=" + initialBranch, "--", root);
+                var result = await Execute(root, cancellation, "init", "--template=", "--initial-branch=" + initialBranch, "--", root).ConfigureAwait(false);
                 if (result.ExitCode != 0) throw new IOException("Git initialization failed; review any created metadata at " + Path.Combine(root, ".git") + ". " + result.Error);
-                var top = await Execute(root, cancellation, "rev-parse", "--show-toplevel");
-                var head = await Execute(root, cancellation, "symbolic-ref", "--short", "HEAD");
+                var top = await Execute(root, cancellation, "rev-parse", "--show-toplevel").ConfigureAwait(false);
+                var head = await Execute(root, cancellation, "symbolic-ref", "--short", "HEAD").ConfigureAwait(false);
                 if (top.ExitCode != 0 || head.ExitCode != 0 || !string.Equals(Path.GetFullPath(top.Output.Trim()), root, StringComparison.OrdinalIgnoreCase) || head.Output.Trim() != initialBranch)
                     throw new IOException("Git created metadata but exact working-tree/branch verification failed. Inspect " + root + " before retrying.");
                 return "Local repository initialized at " + root + " on " + initialBranch + ". No files were staged or committed.";
@@ -117,8 +117,8 @@ namespace Geurts.GameForge.Angels.Editor
                     started = process.Start();
                     if (!started) throw new IOException("Git process could not start.");
                     var output = ReadBounded(process.StandardOutput); var error = ReadBounded(process.StandardError);
-                    while (!process.HasExited) { if (output.IsFaulted) await output; if (error.IsFaulted) await error; await Task.Delay(25, timeout.Token); }
-                    return new Result { ExitCode = process.ExitCode, Output = await output, Error = await error };
+                    while (!process.HasExited) { if (output.IsFaulted) await output.ConfigureAwait(false); if (error.IsFaulted) await error.ConfigureAwait(false); await Task.Delay(25, timeout.Token).ConfigureAwait(false); }
+                    return new Result { ExitCode = process.ExitCode, Output = await output.ConfigureAwait(false), Error = await error.ConfigureAwait(false) };
                 }
                 catch (OperationCanceledException) { throw new IOException("Local Git inspection/initialization timed out or was cancelled. Review the displayed root before retrying."); }
                 finally { if (started && !process.HasExited) process.Kill(); }
@@ -129,7 +129,7 @@ namespace Geurts.GameForge.Angels.Editor
         private static async Task<string> ReadBounded(StreamReader reader)
         {
             var text = new StringBuilder(); var buffer = new char[4096]; int count;
-            while ((count = await reader.ReadAsync(buffer, 0, buffer.Length)) != 0)
+            while ((count = await reader.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) != 0)
             { if (text.Length + count > 65536) throw new IOException("Git output exceeded the 64 KiB bound."); text.Append(buffer, 0, count); }
             return text.ToString();
         }
