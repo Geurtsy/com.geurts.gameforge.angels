@@ -71,7 +71,7 @@ namespace Geurts.GameForge.Angels.Tests
         [Test] public void SourceDriftIsBlockedWithoutMoving()
         {
             var rows = Preview(); foreach (var row in rows) row.PathReferencesReviewed = true;
-            File.AppendAllText(rows[0].Source, "\n# drift"); AssetDatabase.ImportAsset(rows[0].Source);
+            File.AppendAllText(rows[0].Source, "\n# drift");
             Assert.Throws<IOException>(() => AngelsAssetMoves.Apply(rows));
             Assert.That(File.Exists(rows[0].Source), Is.True);
         }
