@@ -1,0 +1,98 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Geurts.GameForge.Angels.Editor;
+using Geurts.GameForge.God;
+using Geurts.GameForge.God.Editor;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+namespace Geurts.GameForge.Angels.Tests
+{
+    public sealed class AngelsAssetMoveTests
+    {
+        private const string SourceRoot = "Assets/AngelsMoveFixture";
+        private SceneSetup[] _scenes;
+        private readonly string _root = Path.GetDirectoryName(Application.dataPath);
+        private string[] _targets;
+        [SetUp] public void Setup()
+        {
+            BrickHost.Initialize();
+            if (AngelsOperations.UnavailableReason != null) Assert.Ignore(AngelsOperations.UnavailableReason);
+            _scenes = EditorSceneManager.GetSceneManagerSetup();
+            var clean = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            Directory.CreateDirectory("Assets/_Project/Testing"); AssetDatabase.Refresh();
+            EditorSceneManager.SaveScene(clean, "Assets/_Project/Testing/SCN_AngelsMoveTest.unity");
+            Directory.CreateDirectory(SourceRoot); Directory.CreateDirectory("Assets/_Project/Materials"); AssetDatabase.Refresh();
+            _targets = new[] { "Assets/_Project/Materials/MAT_AngelsMoveA.mat", "Assets/_Project/Materials/MAT_AngelsMoveB.mat" };
+            foreach (string name in new[] { "A", "B" })
+                AssetDatabase.CreateAsset(new Material(Shader.Find("Hidden/InternalErrorShader")), SourceRoot + "/MAT_AngelsMove" + name + ".mat");
+            AssetDatabase.SaveAssets();
+        }
+        [TearDown] public void Cleanup()
+        {
+            AngelsConfirmation.OpenedForTests = null; AngelsAssetMoves.CancelProgress = null;
+            if (_scenes != null) EditorSceneManager.RestoreSceneManagerSetup(_scenes);
+            foreach (string path in _targets ?? Array.Empty<string>()) AssetDatabase.DeleteAsset(path);
+            AssetDatabase.DeleteAsset(SourceRoot); AssetDatabase.DeleteAsset("Assets/_Project/Testing/SCN_AngelsMoveTest.unity");
+        }
+        private static void Accept(AngelsConfirmation window)
+        { typeof(AngelsConfirmation).GetField("_confirmed", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, true); window.Close(); }
+        private static AngelsAssetMove[] Preview() => AngelsAssetMoves.Preview(new[] { SourceRoot + "/MAT_AngelsMoveA.mat", SourceRoot + "/MAT_AngelsMoveB.mat" }).ToArray();
+        [Test] public void PreviewIsReadOnlyAndApplyRetainsGuidAndMeta()
+        {
+            var rows = Preview(); Assert.That(rows.All(row => !string.IsNullOrEmpty(row.Destination)), Is.True);
+            var metas = rows.Select(row => File.ReadAllBytes(row.Source + ".meta")).ToArray();
+            Assert.That(rows.All(row => File.Exists(row.Source)), Is.True);
+            foreach (var row in rows) row.PathReferencesReviewed = true;
+            AngelsConfirmation.OpenedForTests = Accept;
+            Assert.That(AngelsAssetMoves.Apply(rows), Does.Contain("Verified 2"));
+            for (int index = 0; index < rows.Length; index++)
+            {
+                Assert.That(AssetDatabase.GUIDToAssetPath(rows[index].Guid), Is.EqualTo(rows[index].Destination));
+                Assert.That(File.ReadAllBytes(rows[index].Destination + ".meta"), Is.EqualTo(metas[index]));
+            }
+        }
+        [Test] public void CancelDefaultLeavesAllSourcesAndPartialCancellationReportsCompletedMoves()
+        {
+            var rows = Preview(); foreach (var row in rows) row.PathReferencesReviewed = true;
+            AngelsConfirmation.OpenedForTests = window => window.Close();
+            Assert.That(AngelsAssetMoves.Apply(rows), Does.Contain("cancelled"));
+            Assert.That(rows.All(row => File.Exists(row.Source)), Is.True);
+            AngelsConfirmation.OpenedForTests = Accept;
+            AngelsAssetMoves.CancelProgress = (_, __, fraction) => fraction > 0;
+            Assert.That(AngelsAssetMoves.Apply(rows), Does.Contain("Cancelled after 1"));
+            Assert.That(AssetDatabase.GUIDToAssetPath(rows[0].Guid), Is.EqualTo(rows[0].Destination));
+            Assert.That(AssetDatabase.GUIDToAssetPath(rows[1].Guid), Is.EqualTo(rows[1].Source));
+        }
+        [Test] public void SourceDriftIsBlockedWithoutMoving()
+        {
+            var rows = Preview(); foreach (var row in rows) row.PathReferencesReviewed = true;
+            File.AppendAllText(rows[0].Source, "\n# drift"); AssetDatabase.ImportAsset(rows[0].Source);
+            Assert.Throws<IOException>(() => AngelsAssetMoves.Apply(rows));
+            Assert.That(File.Exists(rows[0].Source), Is.True);
+        }
+        [Test] public void GuidanceChangedDuringReviewBlocksEveryMove()
+        {
+            var rows = Preview(); foreach (var row in rows) row.PathReferencesReviewed = true;
+            string path = Path.Combine(_root, "GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureDefinition.json");
+            byte[] before = File.ReadAllBytes(path);
+            AngelsConfirmation.OpenedForTests = window => { File.AppendAllText(path, "\n"); Accept(window); };
+            try { Assert.Throws<InvalidOperationException>(() => AngelsAssetMoves.Apply(rows)); Assert.That(rows.All(row => File.Exists(row.Source)), Is.True); }
+            finally { File.WriteAllBytes(path, before); }
+        }
+        [Test] public void RejectedTypesAndOccupiedDestinationsStayVisibleWithoutWrites()
+        {
+            File.WriteAllText(SourceRoot + "/DATA_Excluded.txt", "// fixture"); AssetDatabase.ImportAsset(SourceRoot + "/DATA_Excluded.txt");
+            var excluded = AngelsAssetMoves.Preview(new[] { SourceRoot + "/DATA_Excluded.txt" }).Single();
+            Assert.That(excluded.Outcome, Does.StartWith("Excluded:"));
+            var rows = Preview(); foreach (var row in rows) row.PathReferencesReviewed = true;
+            File.WriteAllText(rows[0].Destination, "occupied");
+            Assert.Throws<IOException>(() => AngelsAssetMoves.Apply(rows));
+            Assert.That(File.ReadAllText(rows[0].Destination), Is.EqualTo("occupied"));
+        }
+    }
+}

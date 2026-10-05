@@ -38,6 +38,19 @@ namespace Geurts.GameForge.Angels.Tests
             if (Directory.Exists(_root)) Directory.Delete(_root, true);
         }
 
+        [Test] public void ReviewedTargetDriftAndTemplateDriftAreRejected()
+        {
+            string payload = BuildForgeGitAttributes.ApprovedPayload(_root);
+            var empty = BuildForgeGitAttributes.TargetSnapshot(_root);
+            File.WriteAllText(Target, "User change");
+            Assert.Throws<IOException>(() => BuildForgeGitAttributes.InstallReviewed(_root, empty, payload));
+            Assert.That(File.ReadAllText(Target), Is.EqualTo("User change"));
+            var selected = BuildForgeGitAttributes.TargetSnapshot(_root);
+            File.AppendAllText(Template, "\nchanged guidance");
+            Assert.Throws<InvalidOperationException>(() => BuildForgeGitAttributes.InstallReviewed(_root, selected, payload));
+            Assert.That(File.ReadAllBytes(Target), Is.EqualTo(selected));
+        }
+
         /// <summary>Checks first installation and a no-write repeat with a stable timestamp.</summary>
         [Test]
         public void CreatesOnlyTheApprovedRulesAndRerunsWithoutWriting()

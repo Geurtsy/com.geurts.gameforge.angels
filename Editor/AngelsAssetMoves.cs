@@ -30,6 +30,11 @@ namespace Geurts.GameForge.Angels.Editor
     /// <summary>Scoped Unity asset moves. Preview never moves; apply rejects drift and reports partial outcomes without rollback.</summary>
     public static class AngelsAssetMoves
     {
+        internal static Func<string, string, float, bool> CancelProgress;
+        private static bool Progress(string source, string destination, float completed) => CancelProgress?.Invoke(source, destination, completed) ?? EditorUtility.DisplayCancelableProgressBar("Angels asset moves", source + " → " + destination, completed);
+        private static readonly string[] GuidancePaths = { "GeurtsTechniques/GeurtsFolderStructureDefinition.json", "GeurtsTechniques/GeurtsFolderStructureTechnique.md", "GeurtsTechniqueManifest.md", "GeurtsTechniques/GeurtsForgeSetupContract.json" };
+        private static byte[][] Guidance() => GuidancePaths.Select(CommandmentsIntegration.ReadLocalBytes).ToArray();
+        private static bool SameGuidance(byte[][] expected) { var current = Guidance(); return Enumerable.Range(0, expected.Length).All(index => current[index].SequenceEqual(expected[index])); }
         private static readonly string[] _protected = { "Assets/Plugins", "Assets/_ThirdParty", "Assets/_Generated", "Assets/_Addressables", "Assets/TextMesh Pro", "Assets/Gizmos" };
         /// <summary>Previews only explicitly selected regular first-party assets. Unsupported assets remain visible as excluded rows.</summary>
         public static List<AngelsAssetMove> Preview(IEnumerable<string> selectedPaths)
@@ -67,7 +72,7 @@ namespace Geurts.GameForge.Angels.Editor
             if (rows.Any(item => !item.PathReferencesReviewed)) throw new InvalidOperationException("Review configured string/path loaders for each selected row before applying. Known unsupported special folders and integrations remain excluded.");
             string root = AngelsOperations.ProjectRoot;
             var folders = ForgeProjectLayout.Read(root);
-            byte[] guidance = CommandmentsIntegration.ReadLocalBytes("GeurtsTechniques/GeurtsFolderStructureDefinition.json");
+            byte[][] guidance = Guidance();
             CheckBatch(root, rows, folders);
             string[] approved = rows.Select(Identity).ToArray();
             string plan = string.Join("\n", rows.Select(item => item.Source + " → " + item.Destination + " [" + item.Guid + "]"));
@@ -77,16 +82,16 @@ namespace Geurts.GameForge.Angels.Editor
             {
                 CheckBatch(root, rows, folders);
                 if (!rows.Select(Identity).SequenceEqual(approved)) throw new InvalidOperationException("The selected plan changed during review. Generate a new preview.");
-                if (!CommandmentsIntegration.ReadLocalBytes("GeurtsTechniques/GeurtsFolderStructureDefinition.json").SequenceEqual(guidance)) throw new InvalidOperationException("Guidance changed after review. Generate a new preview.");
+                if (!SameGuidance(guidance)) throw new InvalidOperationException("Guidance changed after review. Generate a new preview.");
                 int completed = 0;
                 try
                 {
                     foreach (var row in rows)
                     {
                         if (!rows.Select(Identity).SequenceEqual(approved)) throw new InvalidOperationException("The selected plan changed during the batch.");
-                        if (EditorUtility.DisplayCancelableProgressBar("Angels asset moves", row.Source + " → " + row.Destination, (float)completed / rows.Length))
+                        if (Progress(row.Source, row.Destination, (float)completed / rows.Length))
                             return "Cancelled after " + completed + " moves. Earlier moves remain; " + (rows.Length - completed) + " remaining. Generate a new preview.";
-                        if (!CommandmentsIntegration.ReadLocalBytes("GeurtsTechniques/GeurtsFolderStructureDefinition.json").SequenceEqual(guidance)) throw new InvalidOperationException("Guidance changed during the batch.");
+                        if (!SameGuidance(guidance)) throw new InvalidOperationException("Guidance changed during the batch.");
                         ValidateSource(root, row.Source); ValidateDestination(root, row, folders); CheckIdentity(root, row);
                         string error = AssetDatabase.MoveAsset(row.Source, row.Destination);
                         string actual = AssetDatabase.GUIDToAssetPath(row.Guid);
@@ -101,7 +106,7 @@ namespace Geurts.GameForge.Angels.Editor
                 finally { EditorUtility.ClearProgressBar(); }
             });
         }
-        private static string Identity(AngelsAssetMove row) => row.Source + "\0" + row.Destination + "\0" + row.Guid;
+        private static string Identity(AngelsAssetMove row) => row.Source + "\0" + row.Destination + "\0" + row.Guid + "\0" + row.PathReferencesReviewed;
         private static void CheckBatch(string root, AngelsAssetMove[] rows, string[] folders)
         {
             if (rows.Select(item => item.Source).Distinct(StringComparer.OrdinalIgnoreCase).Count() != rows.Length || rows.Select(item => item.Destination).Distinct(StringComparer.OrdinalIgnoreCase).Count() != rows.Length)

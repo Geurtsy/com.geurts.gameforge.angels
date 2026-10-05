@@ -38,20 +38,28 @@ namespace Geurts.GameForge.Angels.Editor.Tests
 
         [TestCase("1.1.0")]
         [TestCase("1.1.1")]
+        [TestCase("1.2.0")]
         public void OwnershipOnlyTechniqueRevisionRetainsTheExactGuidePayloadAndRequiresManifestParity(string version)
         {
             string technique = Path.Combine(_documentation, CodexGuideInstaller.TechniquePath);
             string manifest = Path.Combine(_documentation, "GeurtsTechniqueManifest.md");
             byte[] expected = CodexGuideInstaller.Load(_project);
             string text = File.ReadAllText(technique);
-            text = System.Text.RegularExpressions.Regex.Replace(text, @"(?m)^\*\*Version:\*\* 1\.1\.[01]", "**Version:** " + version);
+            text = System.Text.RegularExpressions.Regex.Replace(text, @"(?m)^\*\*Version:\*\* (?:1\.1\.[01]|1\.2\.0)", "**Version:** " + version);
             File.WriteAllText(technique, text);
             string index = File.ReadAllText(manifest);
-            index = System.Text.RegularExpressions.Regex.Replace(index, @"(GeurtsAgentTechnique\.md` \| )1\.1\.[01]", "${1}" + version);
+            index = System.Text.RegularExpressions.Regex.Replace(index, @"(GeurtsAgentTechnique\.md` \| )(?:1\.1\.[01]|1\.2\.0)", "${1}" + version);
             File.WriteAllText(manifest, index);
             Assert.That(CodexGuideInstaller.Load(_project), Is.EqualTo(expected));
             File.WriteAllText(manifest, index.Replace("GeurtsAgentTechnique.md` | " + version, "GeurtsAgentTechnique.md` | 1.1.99"));
             Assert.Throws<InvalidDataException>(() => CodexGuideInstaller.Load(_project));
+        }
+
+        [Test] public void GuideChangedDuringConfirmationIsPreserved()
+        {
+            File.WriteAllText(_destination, "reviewed");
+            Assert.Throws<IOException>(() => CodexGuideInstaller.Install(_project, _destination, _ => { File.WriteAllText(_destination, "concurrent"); return true; }));
+            Assert.That(File.ReadAllText(_destination), Is.EqualTo("concurrent"));
         }
 
         /// <summary>The external guide points to the exact Unity project, and an accepted repeat replaces it.</summary>

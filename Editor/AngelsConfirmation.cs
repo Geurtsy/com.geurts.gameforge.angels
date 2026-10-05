@@ -39,7 +39,7 @@ namespace Geurts.GameForge.Angels.Editor
             // Long user-selected paths can scroll while the confirmation buttons remain visible.
             ScrollView message = new ScrollView();
             message.style.flexGrow = 1f;
-            var warning = new HelpBox("Warning Â· " + _message, HelpBoxMessageType.Warning);
+            var warning = new HelpBox("Warning · " + _message, HelpBoxMessageType.Warning);
             warning.AddToClassList("forge-warning");
             message.Add(warning);
             root.Add(message);

@@ -34,8 +34,8 @@ namespace Geurts.GameForge.Angels.Editor
             for (string ancestor = root; !string.IsNullOrEmpty(ancestor); ancestor = Path.GetDirectoryName(ancestor))
             {
                 string metadata = Path.Combine(ancestor, ".git");
-                if (!File.Exists(metadata) && !Directory.Exists(metadata)) continue;
                 ForgeProjectPaths.SafePath(ancestor, ".git");
+                if (!File.Exists(metadata) && !Directory.Exists(metadata)) continue;
                 var bare = await Execute(root, cancellation, "rev-parse", "--is-bare-repository");
                 var top = await Execute(root, cancellation, "rev-parse", "--show-toplevel");
                 if (bare.ExitCode != 0 || top.ExitCode != 0 || bare.Output.Trim() == "true")
@@ -69,20 +69,22 @@ namespace Geurts.GameForge.Angels.Editor
             if (!AngelsConfirmation.Confirm("Initialize local Git", "Create local Git metadata at:\n" + Path.Combine(before.Root, ".git") + "\nInitial branch: " + initialBranch +
                 "\n\nThis does not stage files, commit, configure a remote, push or alter global Git settings. Configured templates and Git redirect variables are disabled for this operation."))
                 return "Git initialization cancelled; no changes made.";
-            return await AngelsOperations.RunAsync(async () =>
-            {
-                var current = await InspectAsync(before.Root, cancellation);
+            return await AngelsOperations.RunAsync(() => InitializeReviewedAsync(before.Root, initialBranch, cancellation));
+        }
+        internal static async Task<string> InitializeReviewedAsync(string projectRoot, string initialBranch, CancellationToken cancellation = default)
+        {
+            string root = ValidateRoot(projectRoot);
+                var current = await InspectAsync(root, cancellation);
                 if (!current.CanInitialize) throw new InvalidOperationException("Repository state changed before initialization. " + current.Detail);
-                var branch = await Execute(before.Root, cancellation, "check-ref-format", "--branch", initialBranch);
+                var branch = await Execute(root, cancellation, "check-ref-format", "--branch", initialBranch);
                 if (branch.ExitCode != 0) throw new ArgumentException("Git rejected the initial branch: " + branch.Error);
-                var result = await Execute(before.Root, cancellation, "init", "--template=", "--initial-branch=" + initialBranch, "--", before.Root);
-                if (result.ExitCode != 0) throw new IOException("Git initialization failed; review any created metadata at " + Path.Combine(before.Root, ".git") + ". " + result.Error);
-                var top = await Execute(before.Root, cancellation, "rev-parse", "--show-toplevel");
-                var head = await Execute(before.Root, cancellation, "symbolic-ref", "--short", "HEAD");
-                if (top.ExitCode != 0 || head.ExitCode != 0 || !string.Equals(Path.GetFullPath(top.Output.Trim()), before.Root, StringComparison.OrdinalIgnoreCase) || head.Output.Trim() != initialBranch)
-                    throw new IOException("Git created metadata but exact working-tree/branch verification failed. Inspect " + before.Root + " before retrying.");
-                return "Local repository initialized at " + before.Root + " on " + initialBranch + ". No files were staged or committed.";
-            });
+                var result = await Execute(root, cancellation, "init", "--template=", "--initial-branch=" + initialBranch, "--", root);
+                if (result.ExitCode != 0) throw new IOException("Git initialization failed; review any created metadata at " + Path.Combine(root, ".git") + ". " + result.Error);
+                var top = await Execute(root, cancellation, "rev-parse", "--show-toplevel");
+                var head = await Execute(root, cancellation, "symbolic-ref", "--short", "HEAD");
+                if (top.ExitCode != 0 || head.ExitCode != 0 || !string.Equals(Path.GetFullPath(top.Output.Trim()), root, StringComparison.OrdinalIgnoreCase) || head.Output.Trim() != initialBranch)
+                    throw new IOException("Git created metadata but exact working-tree/branch verification failed. Inspect " + root + " before retrying.");
+                return "Local repository initialized at " + root + " on " + initialBranch + ". No files were staged or committed.";
         }
         internal static string ValidateRoot(string root)
         {

@@ -35,7 +35,7 @@ namespace Geurts.GameForge.Angels.Editor
             root.Add(heading);
             var message = new ScrollView();
             message.style.flexGrow = 1f;
-            var warning = new HelpBox("Warning Â· " + _message, HelpBoxMessageType.Warning);
+            var warning = new HelpBox("Warning · " + _message, HelpBoxMessageType.Warning);
             warning.AddToClassList("forge-warning");
             message.Add(warning);
             root.Add(message);

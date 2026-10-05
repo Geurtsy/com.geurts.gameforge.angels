@@ -22,6 +22,7 @@ namespace Geurts.GameForge.Angels.Editor
         private VisualElement _content;
         private HelpBox _status, _result;
         private CancellationTokenSource _lifetime;
+        private Geurts.GameForge.God.BrickRegistry _registry;
         private ForgeEditorTheme _theme;
         private PropertyTree _moveTree;
         private AssetReview _review;
@@ -50,6 +51,7 @@ namespace Geurts.GameForge.Angels.Editor
         private void OnEnable()
         {
             _lifetime = new CancellationTokenSource();
+            BindRegistry();
             AngelsOperations.Changed += ScheduleRefresh; CommandmentsIntegration.Changed += ScheduleRefresh;
             EditorApplication.projectChanged += ScheduleRefresh;
         }
@@ -57,10 +59,20 @@ namespace Geurts.GameForge.Angels.Editor
         {
             AngelsOperations.Changed -= ScheduleRefresh; CommandmentsIntegration.Changed -= ScheduleRefresh;
             EditorApplication.projectChanged -= ScheduleRefresh; EditorApplication.delayCall -= Refresh;
+            if (_registry != null) _registry.Changed -= ScheduleRefresh; _registry = null;
             _lifetime?.Cancel(); _lifetime?.Dispose(); _lifetime = null;
             _moveTree?.Dispose(); _moveTree = null;
             if (_review) DestroyImmediate(_review); _review = null;
             _theme?.Dispose(); _theme = null;
+        }
+        private void OnInspectorUpdate() => BindRegistry();
+        private void BindRegistry()
+        {
+            if (_registry == Geurts.GameForge.God.BrickHost.Current) return;
+            if (_registry != null) _registry.Changed -= ScheduleRefresh;
+            _registry = Geurts.GameForge.God.BrickHost.Current;
+            if (_registry != null) _registry.Changed += ScheduleRefresh;
+            ScheduleRefresh();
         }
         private void ScheduleRefresh() { EditorApplication.delayCall -= Refresh; EditorApplication.delayCall += Refresh; }
         public void CreateGUI()
@@ -90,6 +102,8 @@ namespace Geurts.GameForge.Angels.Editor
             _status.messageType = _foundation.Ready ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning;
             _content.Clear();
             _content.Add(Wrapped(Tools[_tool], "forge-card-title"));
+            var help = new Foldout { text = "Help", value = false, name = "angels-tool-help" };
+            help.Add(Wrapped(HelpForTool(_tool))); _content.Add(help);
             try
             {
                 switch (_tool)
@@ -105,6 +119,20 @@ namespace Geurts.GameForge.Angels.Editor
             }
             catch (Exception error) { _content.Add(new HelpBox(error.Message, HelpBoxMessageType.Warning)); }
             UpdateControls();
+        }
+        private static string HelpForTool(int tool)
+        {
+            const string prerequisite = "Enable Angels in God and acquire compatible local Commandments first. ";
+            string[] usage = {
+                "Create only the approved missing full-project folders. Example: create the structure before reviewing material destinations. Existing contents remain intact. Resolve occupied files or linked/case-colliding paths before retrying. Bootstrap remains a separate God action.",
+                "Select individual first-party files, preview their proposed destinations, then explicitly review path-based references for each row. Example: move a material into the existing Materials folder while retaining its GUID. Excluded files explain why; create missing folders separately. Cancellation stops future moves and earlier completed moves remain. Public extension: AngelsAssetMoves.Preview and Apply.",
+                "Inspect Git availability and repository ownership. If the active Unity project has no current or enclosing repository, review local initialization with main as its default branch. Example: create metadata for a new project. This does not stage files, commit or create a remote. Existing repositories receive inspection only. Public extension: AngelsGit.",
+                "Install the approved Unity ignore payload only when the project-root file is absent. Example: protect generated Unity files before your own first commit. Existing differing rules are preserved and require manual review; an equivalent file needs no write.",
+                "Choose an existing folder explicitly, including an outside-project folder if intended, then review its exact AGENTS.md target and overwrite. Example: install the guide beside your Unity project. Its absolute Commandments entry path must be reinstalled if the project moves. Enter, Escape and closing decline. Codex global settings are unchanged.",
+                "Queue one to 32 explicit Markdown files and select a primary if wanted. Review every overwrite before importing. Example: import two design files while making the selected overview primary. Exact document bytes and unrelated manifest sections are preserved. No game-design context is required for bootstrap and no unrelated design files are discovered.",
+                "Select an applicable FMOD workflow or install its integration, then review the approved attribute pair. Example: append LF rules after existing attributes while preserving their exact bytes. Existing conflicting or unsupported encodings require manual review; no Git-index or vendor asset changes occur."
+            };
+            return prerequisite + usage[tool] + " All supported task APIs are documented in AngelsProjectTools; actions recheck guidance and target drift.";
         }
         private void UpdateControls()
         {
@@ -212,7 +240,7 @@ namespace Geurts.GameForge.Angels.Editor
             if (applicable)
             {
                 BuildForgeGitAttributes.Complete(ProjectRoot, out string detail); _content.Add(Wrapped(detail));
-                ActionButton("Install FMOD LF attributes", "angels-install-attributes", () => Action(() => AngelsOperations.Run(() => BuildForgeGitAttributes.Install(ProjectRoot))));
+                ActionButton("Install FMOD LF attributes", "angels-install-attributes", () => Action(() => AngelsProjectTools.InstallFmodAttributes(ProjectRoot)));
             }
             _content.Add(Wrapped("Relocated FMOD folders, nested attributes and local Git overrides may change the effective result. No vendor files or tracking state are rewritten."));
         }

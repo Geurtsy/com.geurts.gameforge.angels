@@ -34,11 +34,22 @@ namespace Geurts.GameForge.Angels.Editor
             return complete;
         }
 
-        internal static string Install(string root)
+        internal static byte[] TargetSnapshot(string root) { string target = Target(root); return File.Exists(target) ? ReadBounded(target) : null; }
+        internal static string ApprovedPayload(string root) => ReadPayload(root);
+        internal static string InstallReviewed(string root, byte[] reviewedTarget, string reviewedPayload)
+        {
+            byte[] current = TargetSnapshot(root);
+            if (reviewedTarget == null ? current != null : current == null || !current.SequenceEqual(reviewedTarget)) throw ChangedTarget();
+            if (ReadPayload(root) != reviewedPayload) throw new IOException("Approved attributes guidance changed after review. Existing target was preserved.");
+            return Install(root, reviewedTarget, true);
+        }
+        internal static string Install(string root) => Install(root, null, false);
+        private static string Install(string root, byte[] reviewedTarget, bool reviewed)
         {
             string payload = ReadPayload(root);
             string target = Target(root);
             byte[] before = File.Exists(target) ? ReadBounded(target) : null;
+            if (reviewed && (reviewedTarget == null ? before != null : before == null || !before.SequenceEqual(reviewedTarget))) throw ChangedTarget();
             string existing = before == null ? "" : Decode(before);
             if (HasFinalRules(existing, payload)) return "FMOD .gitattributes rules are already verified; no file was changed.";
 

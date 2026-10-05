@@ -32,19 +32,24 @@ namespace Geurts.GameForge.Angels.Editor
             if (!string.Equals(Path.GetFullPath(root).TrimEnd('\\', '/'), ProjectRoot.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Angels mutations target the active Unity project root. Open the selected project in Unity before applying its tools.");
         }
+        private static void Notify()
+        {
+            foreach (Action callback in Changed?.GetInvocationList() ?? Array.Empty<Delegate>())
+                try { callback(); } catch (Exception error) { Failed = true; LastResult = "Angels status listener failed: " + error.Message; }
+        }
         internal static T Run<T>(Func<T> action)
         {
-            RequireAvailable(); Busy = true; Failed = false; Changed?.Invoke();
+            RequireAvailable(); Busy = true; Failed = false; Notify();
             try { T result = action(); LastResult = result?.ToString() ?? "Operation cancelled."; return result; }
             catch (Exception error) { Failed = true; LastResult = error.Message; throw; }
-            finally { Busy = false; Changed?.Invoke(); }
+            finally { Busy = false; Notify(); }
         }
         internal static async System.Threading.Tasks.Task<T> RunAsync<T>(Func<System.Threading.Tasks.Task<T>> action)
         {
-            RequireAvailable(); Busy = true; Failed = false; Changed?.Invoke();
+            RequireAvailable(); Busy = true; Failed = false; Notify();
             try { T result = await action(); LastResult = result?.ToString() ?? "Operation cancelled."; return result; }
             catch (Exception error) { Failed = true; LastResult = error.Message; throw; }
-            finally { Busy = false; Changed?.Invoke(); }
+            finally { Busy = false; Notify(); }
         }
     }
 
