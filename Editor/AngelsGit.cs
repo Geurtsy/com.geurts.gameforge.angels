@@ -28,7 +28,7 @@ namespace Geurts.GameForge.Angels.Editor
         {
             string root = ValidateRoot(projectRoot);
             Result version;
-            try { version = await Execute(root, cancellation, "--version").ConfigureAwait(false).ConfigureAwait(false); }
+            try { version = await Execute(root, cancellation, "--version").ConfigureAwait(false); }
             catch (System.ComponentModel.Win32Exception) { return new Inspection { Root = root, Detail = "Git executable unavailable. Install Git through your chosen official distribution, then inspect again." }; }
             if (version.ExitCode != 0) return new Inspection { Root = root, Detail = "Git could not report its version: " + version.Error };
             for (string ancestor = root; !string.IsNullOrEmpty(ancestor); ancestor = Path.GetDirectoryName(ancestor))
@@ -107,22 +107,22 @@ namespace Geurts.GameForge.Angels.Editor
             start.EnvironmentVariables["GIT_CONFIG_GLOBAL"] = emptyConfig;
             try
             {
-            using (var process = new Process { StartInfo = start })
-            using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation))
-            {
-                bool started = false;
-                timeout.CancelAfter(TimeSpan.FromSeconds(15));
-                try
+                using (var process = new Process { StartInfo = start })
+                using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation))
                 {
-                    started = process.Start();
-                    if (!started) throw new IOException("Git process could not start.");
-                    var output = ReadBounded(process.StandardOutput); var error = ReadBounded(process.StandardError);
-                    while (!process.HasExited) { if (output.IsFaulted) await output.ConfigureAwait(false); if (error.IsFaulted) await error.ConfigureAwait(false); await Task.Delay(25, timeout.Token).ConfigureAwait(false); }
-                    return new Result { ExitCode = process.ExitCode, Output = await output.ConfigureAwait(false), Error = await error.ConfigureAwait(false) };
+                    bool started = false;
+                    timeout.CancelAfter(TimeSpan.FromSeconds(15));
+                    try
+                    {
+                        started = process.Start();
+                        if (!started) throw new IOException("Git process could not start.");
+                        var output = ReadBounded(process.StandardOutput); var error = ReadBounded(process.StandardError);
+                        while (!process.HasExited) { if (output.IsFaulted) await output.ConfigureAwait(false); if (error.IsFaulted) await error.ConfigureAwait(false); await Task.Delay(25, timeout.Token).ConfigureAwait(false); }
+                        return new Result { ExitCode = process.ExitCode, Output = await output.ConfigureAwait(false), Error = await error.ConfigureAwait(false) };
+                    }
+                    catch (OperationCanceledException) { throw new IOException("Local Git inspection/initialization timed out or was cancelled. Review the displayed root before retrying."); }
+                    finally { if (started && !process.HasExited) process.Kill(); }
                 }
-                catch (OperationCanceledException) { throw new IOException("Local Git inspection/initialization timed out or was cancelled. Review the displayed root before retrying."); }
-                finally { if (started && !process.HasExited) process.Kill(); }
-            }
             }
             finally { File.Delete(emptyConfig); }
         }
