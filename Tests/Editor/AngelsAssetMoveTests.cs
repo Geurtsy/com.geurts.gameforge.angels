@@ -14,7 +14,7 @@ namespace Geurts.GameForge.Angels.Tests
 {
     public sealed class AngelsAssetMoveTests
     {
-        private const string SourceRoot = "Assets/AngelsMoveFixture";
+        private string SourceRoot, _scenePath, _suffix;
         private SceneSetup[] _scenes;
         private readonly string _root = Path.GetDirectoryName(Application.dataPath);
         private string[] _targets;
@@ -22,26 +22,29 @@ namespace Geurts.GameForge.Angels.Tests
         {
             BrickHost.Initialize();
             if (AngelsOperations.UnavailableReason != null) Assert.Ignore(AngelsOperations.UnavailableReason);
+            _suffix = Guid.NewGuid().ToString("N").Substring(0, 8); SourceRoot = "Assets/AngelsMoveFixture_" + _suffix;
+            _scenePath = "Assets/_Project/Testing/SCN_AngelsMoveTest_" + _suffix + ".unity";
             _scenes = EditorSceneManager.GetSceneManagerSetup();
             var clean = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Directory.CreateDirectory("Assets/_Project/Testing"); AssetDatabase.Refresh();
-            EditorSceneManager.SaveScene(clean, "Assets/_Project/Testing/SCN_AngelsMoveTest.unity");
+            EditorSceneManager.SaveScene(clean, _scenePath);
             Directory.CreateDirectory(SourceRoot); Directory.CreateDirectory("Assets/_Project/Materials"); AssetDatabase.Refresh();
-            _targets = new[] { "Assets/_Project/Materials/MAT_AngelsMoveA.mat", "Assets/_Project/Materials/MAT_AngelsMoveB.mat" };
+            _targets = new[] { "Assets/_Project/Materials/MAT_AngelsMoveA_" + _suffix + ".mat", "Assets/_Project/Materials/MAT_AngelsMoveB_" + _suffix + ".mat" };
             foreach (string name in new[] { "A", "B" })
-                AssetDatabase.CreateAsset(new Material(Shader.Find("Hidden/InternalErrorShader")), SourceRoot + "/MAT_AngelsMove" + name + ".mat");
+                AssetDatabase.CreateAsset(new Material(Shader.Find("Hidden/InternalErrorShader")), SourceRoot + "/MAT_AngelsMove" + name + "_" + _suffix + ".mat");
             AssetDatabase.SaveAssets();
         }
         [TearDown] public void Cleanup()
         {
             AngelsConfirmation.OpenedForTests = null; AngelsAssetMoves.CancelProgress = null;
-            if (_scenes != null) EditorSceneManager.RestoreSceneManagerSetup(_scenes);
+            if (_scenes != null && _scenes.Any(scene => scene.isLoaded && scene.isActive && !string.IsNullOrEmpty(scene.path))) EditorSceneManager.RestoreSceneManagerSetup(_scenes);
+            else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             foreach (string path in _targets ?? Array.Empty<string>()) AssetDatabase.DeleteAsset(path);
-            AssetDatabase.DeleteAsset(SourceRoot); AssetDatabase.DeleteAsset("Assets/_Project/Testing/SCN_AngelsMoveTest.unity");
+            AssetDatabase.DeleteAsset(SourceRoot); AssetDatabase.DeleteAsset(_scenePath);
         }
         private static void Accept(AngelsConfirmation window)
         { typeof(AngelsConfirmation).GetField("_confirmed", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, true); window.Close(); }
-        private static AngelsAssetMove[] Preview() => AngelsAssetMoves.Preview(new[] { SourceRoot + "/MAT_AngelsMoveA.mat", SourceRoot + "/MAT_AngelsMoveB.mat" }).ToArray();
+        private AngelsAssetMove[] Preview() { var rows = AngelsAssetMoves.Preview(new[] { SourceRoot + "/MAT_AngelsMoveA_" + _suffix + ".mat", SourceRoot + "/MAT_AngelsMoveB_" + _suffix + ".mat" }).ToArray(); Assert.That(rows.All(row => !string.IsNullOrEmpty(row.Destination)), Is.True, string.Join("\n", rows.Select(row => row.Outcome))); return rows; }
         [Test] public void PreviewIsReadOnlyAndApplyRetainsGuidAndMeta()
         {
             var rows = Preview(); Assert.That(rows.All(row => !string.IsNullOrEmpty(row.Destination)), Is.True);
@@ -71,7 +74,7 @@ namespace Geurts.GameForge.Angels.Tests
         [Test] public void SourceDriftIsBlockedWithoutMoving()
         {
             var rows = Preview(); foreach (var row in rows) row.PathReferencesReviewed = true;
-            File.AppendAllText(rows[0].Source, "\n# drift");
+            var material = AssetDatabase.LoadAssetAtPath<Material>(rows[0].Source); material.name = "Changed material"; EditorUtility.SetDirty(material); AssetDatabase.SaveAssets();
             Assert.Throws<IOException>(() => AngelsAssetMoves.Apply(rows));
             Assert.That(File.Exists(rows[0].Source), Is.True);
         }
