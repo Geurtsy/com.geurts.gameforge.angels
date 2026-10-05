@@ -52,21 +52,36 @@ namespace Geurts.GameForge.Angels.Editor
             string fullRoot = Path.GetFullPath(projectRoot);
             // Prepare from the installed, manifest-selected technique before asking to overwrite anything.
             byte[] payload = Load(fullRoot);
+            byte[] expected = File.Exists(target) ? ReadBounded(target) : null;
             string message = "Create the Codex guide at:\n" + target + "\n\nIt will direct the AI to:\n" +
                              GetEntryPoint(fullRoot) + "\n\n" + DiscoveryNotice() +
+                             (IsWithin(target, fullRoot) ? "" : "\n\nThis destination is outside the Unity project. Its guide applies through that folder's Codex discovery scope.") +
                              "\n\nWARNING: If this guide already exists, installation will overwrite all of its contents. " +
                              "Local changes will be lost. No backup is created.";
             if (!confirm(message)) return false;
             ValidateDestination(fullRoot, target);
-            // Replace the directory entry rather than writing through a possible hard link.
-            File.Delete(target);
-            using (FileStream stream = new FileStream(target, FileMode.CreateNew, FileAccess.Write))
-                stream.Write(payload, 0, payload.Length);
+            if (!Load(fullRoot).SequenceEqual(payload) || (expected == null ? File.Exists(target) : !File.Exists(target) || !ReadBounded(target).SequenceEqual(expected)))
+                throw new IOException("Guide or guidance bytes changed after review. Review the selected destination again.");
+            // Atomic directory-entry replacement preserves other hard-link aliases without a backup.
+            string temporary = Path.Combine(Path.GetDirectoryName(target), ".ggf-guide-" + Guid.NewGuid().ToString("N") + ".tmp");
+            try
+            {
+                using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { stream.Write(payload, 0, payload.Length); stream.Flush(true); }
+                ValidateDestination(fullRoot, target);
+                if (expected == null ? File.Exists(target) : !File.Exists(target) || !ReadBounded(target).SequenceEqual(expected)) throw new IOException("The selected guide changed before replacement. Review again.");
+                if (expected == null) File.Move(temporary, target); else File.Replace(temporary, target, null);
+            }
+            finally { if (File.Exists(temporary)) File.Delete(temporary); }
             if (!File.ReadAllBytes(target).SequenceEqual(payload))
                 throw new IOException("The installed guide could not be verified. Run Install Codex guide again.");
             return true;
         }
 
+        private static byte[] ReadBounded(string path)
+        {
+            if (new FileInfo(path).Length > 4 * 1024 * 1024) throw new IOException("The selected guide exceeds 4 MiB.");
+            return File.ReadAllBytes(path);
+        }
         internal static string ValidateDestination(string projectRoot, string target)
         {
             target = Path.GetFullPath(target);

@@ -49,6 +49,8 @@ namespace Geurts.GameForge.Angels.Editor
             }
             var probe = await Execute(root, cancellation, "rev-parse", "--is-inside-work-tree");
             if (probe.ExitCode == 0) return new Inspection { Root = root, ExecutableAvailable = true, Detail = "Git reports an enclosing or bare repository. Review its metadata; initialization is blocked." };
+            if (probe.ExitCode != 128 || !probe.Error.Contains("not a git repository"))
+                return new Inspection { Root = root, ExecutableAvailable = true, Detail = "Git could not classify the selected root safely; initialization is blocked. " + probe.Error };
             // A bare repository without .git is also metadata, never a fresh Unity project.
             if (File.Exists(Path.Combine(root, "HEAD")) && Directory.Exists(Path.Combine(root, "objects")))
                 return new Inspection { Root = root, ExecutableAvailable = true, Detail = "Possible bare Git metadata exists at the project root. It was preserved; initialization is blocked." };
@@ -95,6 +97,7 @@ namespace Geurts.GameForge.Angels.Editor
             var start = new ProcessStartInfo("git") { WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
                 Arguments = string.Join(" ", arguments.Select(Quote)) };
             foreach (string key in start.EnvironmentVariables.Keys.Cast<string>().Where(key => key.StartsWith("GIT_", StringComparison.OrdinalIgnoreCase)).ToArray()) start.EnvironmentVariables.Remove(key);
+            start.EnvironmentVariables["LC_ALL"] = "C"; start.EnvironmentVariables["LANG"] = "C";
             start.EnvironmentVariables["GIT_TERMINAL_PROMPT"] = "0"; start.EnvironmentVariables["GCM_INTERACTIVE"] = "Never";
             start.EnvironmentVariables["GIT_OPTIONAL_LOCKS"] = "0"; start.EnvironmentVariables["GIT_CONFIG_NOSYSTEM"] = "1";
             start.EnvironmentVariables["GIT_CONFIG_GLOBAL"] = Environment.OSVersion.Platform == PlatformID.Win32NT ? "NUL" : "/dev/null";
