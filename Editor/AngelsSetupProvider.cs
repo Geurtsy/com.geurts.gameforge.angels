@@ -49,11 +49,16 @@ namespace Geurts.GameForge.Angels.Editor
         internal static string Create(string root)
         {
             string[] folders = ForgeProjectLayout.Read(root);
+            var targets = folders.Select(relative => ForgeProjectPaths.RequireRegularTarget(root, relative, true)).ToArray();
+            string[] guidancePaths = { "GeurtsTechniques/GeurtsFolderStructureDefinition.json", "GeurtsTechniques/GeurtsFolderStructureTechnique.md", "GeurtsTechniqueManifest.md", "GeurtsTechniques/GeurtsForgeSetupContract.json" };
+            var guidance = guidancePaths.Select(CommandmentsIntegration.ReadLocalBytes).ToArray();
+            var createdPaths = new List<string>();
             int created = 0, existing = 0;
             try
             {
                 foreach (string relative in folders)
                 {
+                    if (Enumerable.Range(0, guidancePaths.Length).Any(index => !CommandmentsIntegration.ReadLocalBytes(guidancePaths[index]).SequenceEqual(guidance[index]))) throw new IOException("Folder guidance changed during this action; review the definition again.");
                     string path = ForgeProjectPaths.RequireRegularTarget(root, relative, true);
                     if (Directory.Exists(path)) { existing++; continue; }
                     if (relative.StartsWith("Assets/", StringComparison.Ordinal))
@@ -64,12 +69,12 @@ namespace Geurts.GameForge.Angels.Editor
                             throw new IOException("Unity did not create the exact approved folder: " + relative + ". Review any created substitute; no deletion was attempted.");
                     }
                     else Directory.CreateDirectory(path);
-                    created++;
+                    created++; createdPaths.Add(relative);
                 }
                 AssetDatabase.Refresh();
-                return "Created " + created + " authorized folders; " + existing + " already existed. No files or obsolete folders changed.";
+                return "Created " + created + " authorized folders; " + existing + " already existed under folder definition 0.13.0. No files or obsolete folders changed." + (createdPaths.Count == 0 ? "" : "\nCreated:\n" + string.Join("\n", createdPaths));
             }
-            catch (Exception error) { throw new IOException("Folder creation stopped after " + created + " created and " + existing + " existing folders. Earlier creations remain. " + error.Message, error); }
+            catch (Exception error) { throw new IOException("Folder creation stopped after " + created + " created and " + existing + " existing folders. Earlier creations remain: " + string.Join(", ", createdPaths) + ". " + error.Message, error); }
         }
     }
 }

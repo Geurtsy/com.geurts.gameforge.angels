@@ -12,13 +12,17 @@ namespace Geurts.GameForge.Angels.Editor
         public static string[] PreviewFolders(string projectRoot) => ForgeProjectLayout.Read(projectRoot);
         /// <summary>Creates only missing authorized folders in the active Unity project. Existing content is preserved.</summary>
         public static string CreateFolders(string projectRoot) { AngelsOperations.RequireProjectRoot(projectRoot); return Owner.CreateFolders(); }
+        /// <summary>Reads the exact approved ignore payload without changing a target.</summary>
         public static byte[] ReadApprovedGitIgnore(string projectRoot) => Owner.LoadGitIgnore(projectRoot);
+        /// <summary>Offers the create-only approved ignore action through its separate owner gate and confirmation.</summary>
         public static bool InstallGitIgnore(string projectRoot) => Owner.InstallGitIgnore(projectRoot);
+        /// <summary>Renders the selected project entry into the approved offline Codex guide payload.</summary>
         public static byte[] RenderCodexGuide(string projectRoot) => Owner.LoadCodexGuide(projectRoot);
         /// <summary>Offers separate cancel-default review for an explicitly selected AGENTS.md in an existing folder.</summary>
         public static bool InstallCodexGuide(string projectRoot, string target) => Owner.InstallCodexGuide(projectRoot, target);
         /// <summary>Reads only the selected project's manifest and registered design paths; never discovers unrelated files.</summary>
         public static string[] InspectRegisteredGameDesign(string projectRoot) => BuildForgeGameDesign.GetDocumentPaths(projectRoot);
+        /// <summary>Reads the selected manifest primary and returns its actionable validation detail.</summary>
         public static bool InspectPrimaryGameDesign(string projectRoot, out string path, out string detail) => BuildForgeGameDesign.TryGetPrimary(projectRoot, out path, out detail);
         /// <summary>Imports one to 32 explicit Markdown sources and an explicitly selected primary, with cancel-default overwrite review.</summary>
         public static string[] ImportGameDesign(string projectRoot, string[] sources, string primarySource = null)
@@ -40,8 +44,8 @@ namespace Geurts.GameForge.Angels.Editor
             if (!AngelsSetupProvider.FmodApplicable()) throw new InvalidOperationException("Select FMOD applicability or install its integration before reviewing attributes.");
             byte[] target = BuildForgeGitAttributes.TargetSnapshot(projectRoot);
             string payload = BuildForgeGitAttributes.ApprovedPayload(projectRoot);
-            if (!AngelsConfirmation.Confirm("Install FMOD attributes", "Append the approved FMOD rules to " + ForgeProjectPaths.SafePath(projectRoot, ".gitattributes") + ". Existing bytes are retained; no Git-index change is made.")) return "FMOD attributes cancelled; no file changed.";
-            return AngelsOperations.Run(() => BuildForgeGitAttributes.InstallReviewed(projectRoot, target, payload));
+            if (!AngelsConfirmation.Confirm("Install FMOD attributes", "Append the approved FMOD rules to " + ForgeProjectPaths.SafePath(projectRoot, ".gitattributes") + ".\n\n" + payload + "\nExisting bytes are retained; no Git-index change is made.")) return "FMOD attributes cancelled; no file changed.";
+            return AngelsOperations.Run(() => { if (!AngelsSetupProvider.FmodApplicable()) throw new InvalidOperationException("FMOD applicability changed after review; no attributes were written."); return BuildForgeGitAttributes.InstallReviewed(projectRoot, target, payload); });
         }
     }
 }
