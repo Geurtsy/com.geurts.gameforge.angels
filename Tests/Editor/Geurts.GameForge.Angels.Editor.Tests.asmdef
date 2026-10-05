@@ -1,0 +1,26 @@
+{
+  "name": "Geurts.GameForge.Angels.Editor.Tests",
+  "rootNamespace": "Geurts.GameForge.Angels.Tests",
+  "references": [
+    "Geurts.GameForge.Angels.Editor",
+    "Geurts.GameForge.God",
+    "Geurts.GameForge.God.Editor",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

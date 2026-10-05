@@ -1,0 +1,125 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using Geurts.GameForge.God.Editor;
+
+namespace Geurts.GameForge.Angels.Editor
+{
+    /// <summary>Bounded local Git inspection and explicit initialization. Never configures remotes, stages, commits or pushes.</summary>
+    public static class AngelsGit
+    {
+        public sealed class Inspection
+        {
+            public bool ExecutableAvailable { get; internal set; }
+            public bool CanInitialize { get; internal set; }
+            public string Root { get; internal set; }
+            public string Detail { get; internal set; }
+            public override string ToString() => Detail;
+        }
+        private sealed class Result { internal int ExitCode; internal string Output, Error; }
+        /// <summary>Inspects the explicitly selected project root and enclosing repository without writes.</summary>
+        public static async Task<Inspection> InspectAsync(string projectRoot, CancellationToken cancellation = default)
+        {
+            string root = ValidateRoot(projectRoot);
+            Result version;
+            try { version = await Execute(root, cancellation, "--version"); }
+            catch (System.ComponentModel.Win32Exception) { return new Inspection { Root = root, Detail = "Git executable unavailable. Install Git through your chosen official distribution, then inspect again." }; }
+            if (version.ExitCode != 0) return new Inspection { Root = root, Detail = "Git could not report its version: " + version.Error };
+            for (string ancestor = root; !string.IsNullOrEmpty(ancestor); ancestor = Path.GetDirectoryName(ancestor))
+            {
+                string metadata = Path.Combine(ancestor, ".git");
+                if (!File.Exists(metadata) && !Directory.Exists(metadata)) continue;
+                ForgeProjectPaths.SafePath(ancestor, ".git");
+                var bare = await Execute(root, cancellation, "rev-parse", "--is-bare-repository");
+                var top = await Execute(root, cancellation, "rev-parse", "--show-toplevel");
+                if (bare.ExitCode != 0 || top.ExitCode != 0 || bare.Output.Trim() == "true")
+                    return new Inspection { Root = root, ExecutableAvailable = true, Detail = "Existing bare, inaccessible or invalid Git metadata was preserved: " + metadata + ". " + bare.Error + top.Error };
+                var gitDir = await Execute(root, cancellation, "rev-parse", "--absolute-git-dir");
+                var super = await Execute(root, cancellation, "rev-parse", "--show-superproject-working-tree");
+                string owner = Path.GetFullPath(top.Output.Trim()).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                string kind = super.Output.Trim().Length > 0 ? "Submodule" : File.Exists(metadata) ? "Linked worktree or separate Git directory" : "Repository";
+                return new Inspection { Root = root, ExecutableAvailable = true, Detail = kind + " already governs this project. Working-tree root: " + owner + ". Git directory: " + gitDir.Output.Trim() +
+                    (string.Equals(owner, root, StringComparison.OrdinalIgnoreCase) ? ". No initialization is needed." : ". The parent repository is preserved; Angels will not create a nested repository.") };
+            }
+            var probe = await Execute(root, cancellation, "rev-parse", "--is-inside-work-tree");
+            if (probe.ExitCode == 0) return new Inspection { Root = root, ExecutableAvailable = true, Detail = "Git reports an enclosing or bare repository. Review its metadata; initialization is blocked." };
+            // A bare repository without .git is also metadata, never a fresh Unity project.
+            if (File.Exists(Path.Combine(root, "HEAD")) && Directory.Exists(Path.Combine(root, "objects")))
+                return new Inspection { Root = root, ExecutableAvailable = true, Detail = "Possible bare Git metadata exists at the project root. It was preserved; initialization is blocked." };
+            return new Inspection { Root = root, ExecutableAvailable = true, CanInitialize = true, Detail = "Git is available. No enclosing repository or conflicting metadata found. Local initialization may create only " + Path.Combine(root, ".git") + "." };
+        }
+        /// <summary>Confirms the exact root and branch through the owning UI, then initializes local metadata and verifies ownership.</summary>
+        public static async Task<string> InitializeAsync(string projectRoot, string initialBranch = "main", CancellationToken cancellation = default)
+        {
+            AngelsOperations.RequireProjectRoot(projectRoot);
+            AngelsOperations.RequireAvailable();
+            var before = await InspectAsync(projectRoot, cancellation);
+            if (!before.CanInitialize) throw new InvalidOperationException(before.Detail);
+            if (!Regex.IsMatch(initialBranch ?? "", "^[A-Za-z0-9][A-Za-z0-9._/-]*$") || initialBranch.Contains("..") || initialBranch.EndsWith(".", StringComparison.Ordinal) ||
+                initialBranch.EndsWith("/", StringComparison.Ordinal) || initialBranch.Contains("//") || initialBranch.EndsWith(".lock", StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("Choose a valid initial Git branch name.");
+            if (!AngelsConfirmation.Confirm("Initialize local Git", "Create local Git metadata at:\n" + Path.Combine(before.Root, ".git") + "\nInitial branch: " + initialBranch +
+                "\n\nThis does not stage files, commit, configure a remote, push or alter global Git settings. Configured templates and Git redirect variables are disabled for this operation."))
+                return "Git initialization cancelled; no changes made.";
+            return await AngelsOperations.RunAsync(async () =>
+            {
+                var current = await InspectAsync(before.Root, cancellation);
+                if (!current.CanInitialize) throw new InvalidOperationException("Repository state changed before initialization. " + current.Detail);
+                var branch = await Execute(before.Root, cancellation, "check-ref-format", "--branch", initialBranch);
+                if (branch.ExitCode != 0) throw new ArgumentException("Git rejected the initial branch: " + branch.Error);
+                var result = await Execute(before.Root, cancellation, "init", "--template=", "--initial-branch=" + initialBranch, "--", before.Root);
+                if (result.ExitCode != 0) throw new IOException("Git initialization failed; review any created metadata at " + Path.Combine(before.Root, ".git") + ". " + result.Error);
+                var top = await Execute(before.Root, cancellation, "rev-parse", "--show-toplevel");
+                var head = await Execute(before.Root, cancellation, "symbolic-ref", "--short", "HEAD");
+                if (top.ExitCode != 0 || head.ExitCode != 0 || !string.Equals(Path.GetFullPath(top.Output.Trim()), before.Root, StringComparison.OrdinalIgnoreCase) || head.Output.Trim() != initialBranch)
+                    throw new IOException("Git created metadata but exact working-tree/branch verification failed. Inspect " + before.Root + " before retrying.");
+                return "Local repository initialized at " + before.Root + " on " + initialBranch + ". No files were staged or committed.";
+            });
+        }
+        internal static string ValidateRoot(string root)
+        {
+            if (string.IsNullOrWhiteSpace(root) || !Path.IsPathRooted(root)) throw new ArgumentException("Choose an absolute existing Unity project root.");
+            root = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            foreach (string folder in new[] { "Assets", "Packages", "ProjectSettings" })
+                if (!Directory.Exists(ForgeProjectPaths.SafePath(root, folder))) throw new DirectoryNotFoundException("Missing Unity root folder: " + folder);
+            return root;
+        }
+        private static async Task<Result> Execute(string root, CancellationToken cancellation, params string[] arguments)
+        {
+            var start = new ProcessStartInfo("git") { WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
+                Arguments = string.Join(" ", arguments.Select(Quote)) };
+            foreach (string key in start.EnvironmentVariables.Keys.Cast<string>().Where(key => key.StartsWith("GIT_", StringComparison.OrdinalIgnoreCase)).ToArray()) start.EnvironmentVariables.Remove(key);
+            start.EnvironmentVariables["GIT_TERMINAL_PROMPT"] = "0"; start.EnvironmentVariables["GCM_INTERACTIVE"] = "Never";
+            start.EnvironmentVariables["GIT_OPTIONAL_LOCKS"] = "0"; start.EnvironmentVariables["GIT_CONFIG_NOSYSTEM"] = "1";
+            start.EnvironmentVariables["GIT_CONFIG_GLOBAL"] = Environment.OSVersion.Platform == PlatformID.Win32NT ? "NUL" : "/dev/null";
+            using (var process = new Process { StartInfo = start })
+            using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation))
+            {
+                timeout.CancelAfter(TimeSpan.FromSeconds(15)); process.Start();
+                var output = ReadBounded(process.StandardOutput); var error = ReadBounded(process.StandardError);
+                try
+                {
+                    while (!process.HasExited) { if (output.IsFaulted) await output; if (error.IsFaulted) await error; await Task.Delay(25, timeout.Token); }
+                    return new Result { ExitCode = process.ExitCode, Output = await output, Error = await error };
+                }
+                catch (OperationCanceledException) { throw new IOException("Local Git inspection/initialization timed out or was cancelled. Review the displayed root before retrying."); }
+                finally { if (!process.HasExited) process.Kill(); }
+            }
+        }
+        private static async Task<string> ReadBounded(StreamReader reader)
+        {
+            var text = new StringBuilder(); var buffer = new char[4096]; int count;
+            while ((count = await reader.ReadAsync(buffer, 0, buffer.Length)) != 0)
+            { if (text.Length + count > 65536) throw new IOException("Git output exceeded the 64 KiB bound."); text.Append(buffer, 0, count); }
+            return text.ToString();
+        }
+        internal static string Quote(string value) => "\"" + Regex.Replace(value, "(\\\\*)\"", "$1$1\\\"").TrimEnd('\\') +
+            new string('\\', (value.Length - value.TrimEnd('\\').Length) * 2) + "\"";
+    }
+}

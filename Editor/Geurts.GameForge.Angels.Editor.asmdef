@@ -1,0 +1,25 @@
+{
+  "name": "Geurts.GameForge.Angels.Editor",
+  "rootNamespace": "Geurts.GameForge.Angels.Editor",
+  "references": [
+    "Geurts.GameForge.God",
+    "Geurts.GameForge.God.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Sirenix.OdinInspector.Attributes.dll",
+    "Sirenix.OdinInspector.Editor.dll",
+    "Sirenix.Utilities.dll",
+    "Sirenix.Utilities.Editor.dll",
+    "Sirenix.Serialization.dll"
+  ],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

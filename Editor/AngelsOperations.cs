@@ -1,0 +1,64 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.IO;
+using Geurts.GameForge.God;
+using Geurts.GameForge.God.Editor;
+using UnityEditor;
+using UnityEngine;
+
+namespace Geurts.GameForge.Angels.Editor
+{
+    /// <summary>Single owner gate and retained outcome for explicit Angels operations. No automatic project work.</summary>
+    public static class AngelsOperations
+    {
+        public const string PackageId = "com.geurts.gameforge.angels";
+        public static string ProjectRoot => Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+        public static bool Busy { get; private set; }
+        public static string LastResult { get; private set; } = "Select a tool and review its target before applying changes.";
+        public static bool Failed { get; private set; }
+        public static event Action Changed;
+        public static string UnavailableReason => Busy ? "Angels is working. Wait for this operation to finish." :
+            BrickHost.Current?.Find(PackageId)?.Status != BRICK_STATUS.RUNNING ? "Enable Angels in God before using project tools." : ForgeEditorOperations.UnavailableReason;
+        /// <summary>Validates the current owner, Editor and local content before beginning an explicit operation.</summary>
+        public static void RequireAvailable()
+        {
+            string reason = UnavailableReason;
+            if (reason != null) throw new InvalidOperationException(reason);
+            var foundation = CommandmentsIntegration.InspectLocalFoundation();
+            if (!foundation.Ready) throw new InvalidOperationException(foundation.Reason);
+        }
+        internal static void RequireProjectRoot(string root)
+        {
+            if (!string.Equals(Path.GetFullPath(root).TrimEnd('\\', '/'), ProjectRoot.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Angels mutations target the active Unity project root. Open the selected project in Unity before applying its tools.");
+        }
+        internal static T Run<T>(Func<T> action)
+        {
+            RequireAvailable(); Busy = true; Failed = false; Changed?.Invoke();
+            try { T result = action(); LastResult = result?.ToString() ?? "Operation cancelled."; return result; }
+            catch (Exception error) { Failed = true; LastResult = error.Message; throw; }
+            finally { Busy = false; Changed?.Invoke(); }
+        }
+        internal static async System.Threading.Tasks.Task<T> RunAsync<T>(Func<System.Threading.Tasks.Task<T>> action)
+        {
+            RequireAvailable(); Busy = true; Failed = false; Changed?.Invoke();
+            try { T result = await action(); LastResult = result?.ToString() ?? "Operation cancelled."; return result; }
+            catch (Exception error) { Failed = true; LastResult = error.Message; throw; }
+            finally { Busy = false; Changed?.Invoke(); }
+        }
+    }
+
+    /// <summary>Editor-only lifecycle entry. Tools run only through deliberate owner actions.</summary>
+    [Brick]
+    public sealed class AngelsBrick : IBrick
+    {
+        public string Id => AngelsOperations.PackageId;
+        public string DisplayName => "Geurts Game Forge Angels";
+        public string Version => "0.1.0";
+        public string[] Dependencies => new[] { BrickHost.GodId };
+        /// <summary>Acquires one operation guard; no installers, scans or tools run.</summary>
+        public void Start(BrickContext context) => context.Own(CommandmentsIntegration.RegisterOperationGuard(() => AngelsOperations.Busy ? "Wait for Angels project tools to finish." : null));
+        /// <summary>The God context releases its owned guard. Existing project artifacts are retained.</summary>
+        public void Stop() { }
+    }
+}

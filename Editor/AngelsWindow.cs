@@ -1,0 +1,220 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using Geurts.GameForge.God.Editor;
+using Sirenix.OdinInspector;
+using Sirenix.OdinInspector.Editor;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Geurts.GameForge.Angels.Editor
+{
+    /// <summary>Seven explicit project workflows. Opening/selection inspect only; each mutation remains a deliberate owner action.</summary>
+    public sealed partial class AngelsWindow : EditorWindow
+    {
+        private static readonly string[] Tools = { "Project folders", "Review asset organization", "Project Git", "Unity ignore rules", "Codex guide", "Game design context", "FMOD Git attributes" };
+        [SerializeField] private int _tool;
+        private CommandmentsReadiness _foundation;
+        private VisualElement _content;
+        private HelpBox _status, _result;
+        private CancellationTokenSource _lifetime;
+        private ForgeEditorTheme _theme;
+        private PropertyTree _moveTree;
+        private AssetReview _review;
+        private readonly AngelsSetupProvider _provider = new AngelsSetupProvider();
+        private string _gitDetail = "Inspect Git to determine executable and repository state.";
+        private string _branch = "main";
+        private bool _gitInspecting;
+        private static string ProjectRoot => AngelsOperations.ProjectRoot;
+        private bool Busy => AngelsOperations.UnavailableReason != null || _gitInspecting;
+        private string GuideKey => "GeurtsGameForge.Angels.GuideTarget." + Hash128.Compute(ProjectRoot);
+        private string GuideTarget => EditorPrefs.GetString(GuideKey, "");
+        internal static bool FmodSelected => EditorPrefs.GetBool("GeurtsGameForge.Angels.FmodSelected." + Hash128.Compute(ProjectRoot), false);
+        private sealed class AssetReview : ScriptableObject
+        {
+            [TableList(AlwaysExpanded = true)] public List<AngelsAssetMove> Moves = new List<AngelsAssetMove>();
+        }
+        [MenuItem("Tools/Geurts Game Forge/Angels", priority = 22), BrickEditorMenu(AngelsOperations.PackageId)]
+        public static void Open() => OpenTool(0);
+        /// <summary>Opens a selected owning tool without applying it.</summary>
+        public static void OpenTool(int tool)
+        {
+            if (tool < 0 || tool >= Tools.Length) throw new ArgumentOutOfRangeException(nameof(tool));
+            var window = ForgeEditorTheme.OpenWindow<AngelsWindow>(new Vector2(540, 440)); window.titleContent = new GUIContent("Forge Angels"); window._tool = tool;
+            window.Refresh();
+        }
+        private void OnEnable()
+        {
+            _lifetime = new CancellationTokenSource();
+            AngelsOperations.Changed += ScheduleRefresh; CommandmentsIntegration.Changed += ScheduleRefresh;
+            EditorApplication.projectChanged += ScheduleRefresh;
+        }
+        private void OnDisable()
+        {
+            AngelsOperations.Changed -= ScheduleRefresh; CommandmentsIntegration.Changed -= ScheduleRefresh;
+            EditorApplication.projectChanged -= ScheduleRefresh; EditorApplication.delayCall -= Refresh;
+            _lifetime?.Cancel(); _lifetime?.Dispose(); _lifetime = null;
+            _moveTree?.Dispose(); _moveTree = null;
+            if (_review) DestroyImmediate(_review); _review = null;
+            _theme?.Dispose(); _theme = null;
+        }
+        private void ScheduleRefresh() { EditorApplication.delayCall -= Refresh; EditorApplication.delayCall += Refresh; }
+        public void CreateGUI()
+        {
+            rootVisualElement.Clear(); ForgeEditorTheme.ApplyToolkit(rootVisualElement);
+            var scroll = new ScrollView(); rootVisualElement.Add(scroll);
+            var page = new VisualElement(); page.AddToClassList("forge-page"); scroll.Add(page);
+            page.Add(Wrapped("GEURTS  /  GAME FORGE", "forge-eyebrow")); page.Add(Wrapped("Angels project tools", "forge-title"));
+            page.Add(Wrapped("Choose an independent workflow. Project artifacts remain yours when Angels is disabled or removed."));
+            var choice = new DropdownField("Tool", Tools.ToList(), Math.Max(0, Math.Min(_tool, Tools.Length - 1))) { name = "angels-tool" };
+            choice.RegisterValueChangedCallback(evt => { _tool = Tools.ToList().IndexOf(evt.newValue); Refresh(); }); page.Add(choice);
+            _status = new HelpBox("Local guidance not checked.", HelpBoxMessageType.Info) { name = "angels-foundation" }; page.Add(_status);
+            page.Add(new Button(CommandmentsIntegration.OpenWindow) { text = "Open Commandments in God" });
+            page.Add(new Button(Refresh) { text = "Recheck selected tool", name = "angels-recheck" });
+            _content = new VisualElement(); page.Add(_content);
+            _result = new HelpBox("", HelpBoxMessageType.Info) { name = "angels-result" }; _result.style.display = DisplayStyle.None; page.Add(_result);
+            Refresh();
+        }
+        private static Label Wrapped(string text, string className = null)
+        { var label = new Label(text); label.style.whiteSpace = WhiteSpace.Normal; if (className != null) label.AddToClassList(className); return label; }
+        private void Refresh()
+        {
+            if (this == null || _content == null) return;
+            if (AngelsOperations.Busy || EditorApplication.isCompiling || EditorApplication.isUpdating) { UpdateControls(); return; }
+            _foundation = CommandmentsIntegration.InspectLocalFoundation();
+            _status.text = _foundation.Reason + (AngelsOperations.UnavailableReason == null ? "" : "\n" + AngelsOperations.UnavailableReason);
+            _status.messageType = _foundation.Ready ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning;
+            _content.Clear();
+            _content.Add(Wrapped(Tools[_tool], "forge-card-title"));
+            try
+            {
+                switch (_tool)
+                {
+                    case 0: DrawFolders(); break;
+                    case 1: DrawAssetReview(); break;
+                    case 2: DrawGit(); break;
+                    case 3: DrawIgnore(); break;
+                    case 4: DrawGuide(); break;
+                    case 5: DrawGameDesign(); break;
+                    case 6: DrawAttributes(); break;
+                }
+            }
+            catch (Exception error) { _content.Add(new HelpBox(error.Message, HelpBoxMessageType.Warning)); }
+            UpdateControls();
+        }
+        private void UpdateControls()
+        {
+            if (_content == null) return;
+            bool allowed = !Busy && _foundation?.Ready == true;
+            foreach (var button in _content.Query<Button>(className: "angels-mutation").ToList()) button.SetEnabled(allowed);
+            _designControls?.SetEnabled(allowed);
+        }
+        private Button ActionButton(string text, string name, Action action)
+        { var button = new Button(action) { text = text, name = name }; button.AddToClassList("angels-mutation"); _content.Add(button); return button; }
+        private void Action(Func<string> action)
+        {
+            if (Busy) return;
+            try { ShowResult(action(), false); }
+            catch (Exception error) { ShowResult(error.Message, true); }
+            finally { Refresh(); }
+        }
+        private void ShowResult(string message, bool failed)
+        { if (this == null || _result == null) return; _result.text = message; _result.messageType = failed ? HelpBoxMessageType.Error : HelpBoxMessageType.Info; _result.style.display = DisplayStyle.Flex; }
+        private void DrawFolders()
+        {
+            string[] paths = ForgeProjectLayout.Read(ProjectRoot);
+            foreach (string path in paths) _content.Add(Wrapped((Directory.Exists(ForgeProjectPaths.SafePath(ProjectRoot, path)) ? "Exists · " : "Create · ") + path));
+            _content.Add(Wrapped("Create only the approved missing folders. Existing files, folders, timestamps and obsolete roots are preserved."));
+            ActionButton("Create missing project folders", "angels-create-folders", () => Action(_provider.CreateFolders));
+        }
+        private void DrawAssetReview()
+        {
+            _content.Add(Wrapped("Select individual first-party asset files in the Project window, then generate a preview. Review destinations and configured path references for each row. Resources, StreamingAssets, Addressables, scripts, scenes and vendor/generated assets are excluded."));
+            _content.Add(new Button(() =>
+            {
+                try
+                {
+                    AngelsOperations.RequireAvailable();
+                    _moveTree?.Dispose(); if (_review) DestroyImmediate(_review);
+                    _review = CreateInstance<AssetReview>(); _review.hideFlags = HideFlags.HideAndDontSave;
+                    _review.Moves = AngelsAssetMoves.Preview(Selection.objects.Select(AssetDatabase.GetAssetPath).Where(path => !string.IsNullOrEmpty(path)));
+                    _moveTree = PropertyTree.Create(_review); Refresh();
+                }
+                catch (Exception error) { ShowResult(error.Message, true); }
+            }) { text = "Preview selected assets", name = "angels-preview-assets" });
+            var table = new IMGUIContainer(() => { _theme = _theme ?? new ForgeEditorTheme(); using (_theme.Scope()) _moveTree?.Draw(false); }); _content.Add(table);
+            ActionButton("Review and apply selected moves", "angels-apply-assets", () => Action(() => AngelsAssetMoves.Apply(_review ? _review.Moves : Array.Empty<AngelsAssetMove>())));
+        }
+        private void DrawGit()
+        {
+            _content.Add(Wrapped("Project root: " + ProjectRoot + "\n" + _gitDetail));
+            _content.Add(new Button(InspectGit) { text = "Inspect executable and repository", name = "angels-inspect-git" });
+            var branch = new TextField("Initial branch") { value = _branch }; branch.RegisterValueChangedCallback(evt => _branch = evt.newValue); _content.Add(branch);
+            ActionButton("Review local Git initialization", "angels-init-git", InitializeGit);
+            _content.Add(Wrapped("Existing repositories and parent repositories are preserved. This tool creates local metadata only."));
+        }
+        private async void InspectGit()
+        {
+            if (_gitInspecting) return;
+            _gitInspecting = true; UpdateControls();
+            try { var result = await AngelsGit.InspectAsync(ProjectRoot, _lifetime.Token); _gitDetail = result.Detail; }
+            catch (Exception error) { _gitDetail = error.Message; }
+            finally { _gitInspecting = false; if (this != null) Refresh(); }
+        }
+        private async void InitializeGit()
+        {
+            if (Busy) return;
+            try { ShowResult(await AngelsGit.InitializeAsync(ProjectRoot, _branch, _lifetime.Token), false); }
+            catch (Exception error) { ShowResult(error.Message, true); }
+            finally { if (this != null) Refresh(); }
+        }
+        private void DrawIgnore()
+        {
+            bool complete = _provider.IsGitIgnoreInstalled(ProjectRoot);
+            _content.Add(Wrapped(complete ? "Approved ignore rules verified. An identical/equivalent file remains unchanged." : "Install a missing approved .gitignore. Existing differing content is preserved exactly and requires manual review."));
+            ActionButton("Install approved .gitignore", "angels-install-ignore", () => Action(() => _provider.InstallGitIgnore(ProjectRoot) ? "Approved .gitignore verified." : "Cancelled or existing differing .gitignore preserved. Review the file manually."));
+        }
+        private void DrawGuide()
+        {
+            _content.Add(Wrapped("Selected target: " + (string.IsNullOrEmpty(GuideTarget) ? "None" : GuideTarget) + "\nEntry: " + CommandmentsIntegration.LocalEntryPath + "\nThe guide applies to its selected folder and descendants. Moving the project requires reinstalling its absolute entry path."));
+            if (!string.IsNullOrEmpty(GuideTarget)) _content.Add(Wrapped(_provider.IsCodexGuideInstalled(ProjectRoot, GuideTarget) ? "Selected guide verified." : "Selected guide differs or is missing."));
+            ActionButton("Choose existing folder and install AGENTS.md", "angels-install-guide", () => Action(() =>
+            {
+                string folder = EditorUtility.OpenFolderPanel("Choose existing AGENTS.md destination", ProjectRoot, "");
+                if (string.IsNullOrEmpty(folder)) return "Guide selection cancelled; no changes made.";
+                string target = Path.Combine(folder, "AGENTS.md");
+                bool installed = _provider.InstallCodexGuide(ProjectRoot, target);
+                if (installed) EditorPrefs.SetString(GuideKey, target);
+                return installed ? "Guide verified at " + target : "Guide installation cancelled; no changes made.";
+            }));
+        }
+        private void DrawGameDesign()
+        {
+            _content.Add(Wrapped("Game design context is optional for foundation readiness. Only selected Markdown documents and the supported primary/import sections are changed."));
+            ActionButton("Add Markdown file to queue", "import-game-design", () =>
+            {
+                if (Busy) return;
+                string source = EditorUtility.OpenFilePanel("Add Game Design Document (.md)", ProjectRoot, "md");
+                if (!string.IsNullOrEmpty(source)) QueueGameDesignFiles(new[] { source });
+            });
+            CreateGameDesignControls(_content);
+        }
+        private void DrawAttributes()
+        {
+            var selected = new Toggle("This project uses an FMOD workflow") { value = FmodSelected };
+            selected.RegisterValueChangedCallback(evt => { EditorPrefs.SetBool("GeurtsGameForge.Angels.FmodSelected." + Hash128.Compute(ProjectRoot), evt.newValue); Refresh(); }); _content.Add(selected);
+            bool applicable = AngelsSetupProvider.FmodApplicable();
+            _content.Add(Wrapped(applicable ? "FMOD attributes are applicable. Existing bytes/BOM/rules remain unchanged; the approved pair is appended only when needed." : "Not applicable. Install or explicitly select an FMOD workflow before applying this tool."));
+            if (applicable)
+            {
+                BuildForgeGitAttributes.Complete(ProjectRoot, out string detail); _content.Add(Wrapped(detail));
+                ActionButton("Install FMOD LF attributes", "angels-install-attributes", () => Action(() => AngelsOperations.Run(() => BuildForgeGitAttributes.Install(ProjectRoot))));
+            }
+            _content.Add(Wrapped("Relocated FMOD folders, nested attributes and local Git overrides may change the effective result. No vendor files or tracking state are rewritten."));
+        }
+    }
+}
