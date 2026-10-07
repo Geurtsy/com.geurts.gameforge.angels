@@ -1,0 +1,78 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Geurts.GameForge.God.Editor;
+using UnityEditor;
+using Object = UnityEngine.Object;
+
+namespace Geurts.GameForge.Angels.Editor
+{
+    /// <summary>Structured explicit project tools; the existing owner gates, previews and confirmations remain authoritative.</summary>
+    public sealed class AngelsAutomationProvider : ForgeAutomationProvider
+    {
+        public override string OwnerPackageId => AngelsOperations.PackageId;
+        /// <summary>Inspects root routing only; game-design files and local Git processes require separate explicit requests.</summary>
+        public override IEnumerable<ForgeAuthoringObjectResult> Inspect(IEnumerable<Object> targets)
+        {
+            if (targets != null) yield break;
+            var status = AngelsProjectTools.InspectCodexRootGuide(AngelsOperations.ProjectRoot);
+            yield return new ForgeAuthoringObjectResult("Portable Codex root routing", status.DocumentationReady ? FORGE_AUTHORING_STATE.CHECKED : FORGE_AUTHORING_STATE.UNAVAILABLE,
+                status.RoutingState == "ready" ? null : new[] { ForgeAuthoringFinding.Detailed("AI routing", "AGENTS.md", status.Detail,
+                    ruleId: "portable_root_routing", ownerPackageId: OwnerPackageId, target: ForgeTarget.File(status.Target), remedy: "Review the separate explicit Angels portable root guide action after resolving any reported conflict.") }, status.Detail, ForgeTarget.File(status.Target), OwnerPackageId);
+        }
+        protected override IEnumerable<ForgeOperation> Actions()
+        {
+            yield return new ForgeOperation("create_folders", "Create only missing approved folders in the active project.",
+                r => ForgeAutomationUtility.Available(r, string.Join("\n", AngelsProjectTools.PreviewFolders(AngelsOperations.ProjectRoot))),
+                r => new ForgeOperationResult(OwnerPackageId, r.OperationId, FORGE_OPERATION_STATUS.SUCCEEDED, AngelsProjectTools.CreateFolders(AngelsOperations.ProjectRoot), AngelsProjectTools.PreviewFolders(AngelsOperations.ProjectRoot).Where(Directory.Exists).Select(ForgeTarget.File)));
+            yield return new ForgeOperation("install_root_guide", "Install the portable root managed block while preserving user instructions.",
+                r => { var state = AngelsProjectTools.InspectCodexRootGuide(AngelsOperations.ProjectRoot); return ForgeOperationResult.For(r, state.DocumentationReady && state.RoutingState != "conflict" ? FORGE_OPERATION_STATUS.SUCCEEDED : FORGE_OPERATION_STATUS.BLOCKED, state.Detail, FORGE_VERIFICATION.NOT_APPLICABLE); },
+                r => FileAction(r, Path.Combine(AngelsOperations.ProjectRoot, "AGENTS.md"), () => AngelsProjectTools.InstallCodexRootGuide(AngelsOperations.ProjectRoot), () => AngelsProjectTools.InspectCodexRootGuide(AngelsOperations.ProjectRoot).RoutingState == "ready"), true);
+            yield return new ForgeOperation("install_selected_guide", "Legacy selected-folder whole-guide replacement with its existing overwrite warning.",
+                r => { CodexGuideInstaller.ValidateDestination(AngelsOperations.ProjectRoot, r.Argument("target")); return ForgeAutomationUtility.Available(r, "Explicit legacy overwrite destination: " + r.Argument("target")); },
+                r => FileAction(r, r.Argument("target"), () => AngelsProjectTools.InstallCodexGuide(AngelsOperations.ProjectRoot, r.Argument("target")), () => BuildForgeIntegration.IsCodexGuideInstalled(AngelsOperations.ProjectRoot, r.Argument("target"))), true);
+            yield return new ForgeOperation("install_git_ignore", "Create only a missing approved .gitignore; preserve differing user content.",
+                r => ForgeAutomationUtility.Available(r, "Approved payload: " + AngelsProjectTools.ReadApprovedGitIgnore(AngelsOperations.ProjectRoot).Length + " bytes."),
+                r => { var owner = new AngelsSetupProvider(); string path = Path.Combine(AngelsOperations.ProjectRoot, ".gitignore"); if (File.Exists(path) && !owner.IsGitIgnoreInstalled(AngelsOperations.ProjectRoot)) return ForgeOperationResult.For(r, FORGE_OPERATION_STATUS.BLOCKED, "Existing differing .gitignore preserved; reconcile it manually."); return FileAction(r, path, () => AngelsProjectTools.InstallGitIgnore(AngelsOperations.ProjectRoot), () => owner.IsGitIgnoreInstalled(AngelsOperations.ProjectRoot)); }, true);
+            yield return new ForgeOperation("install_fmod_attributes", "Append only reviewed applicable FMOD attributes through Angels.",
+                r => ForgeOperationResult.For(r, AngelsSetupProvider.FmodApplicable() ? FORGE_OPERATION_STATUS.SUCCEEDED : FORGE_OPERATION_STATUS.BLOCKED, "FMOD applicability must be explicitly selected or observed before review.", FORGE_VERIFICATION.NOT_APPLICABLE),
+                r => AngelsProjectTools.InstallFmodAttributesOperation(r), true);
+            yield return new ForgeOperation("move_assets", "Apply an explicit AngelsAssetMove preview with per-row path review and GUID preservation.",
+                r => { var rows = r.RequirePayload<List<AngelsAssetMove>>(); return ForgeAutomationUtility.Available(r, string.Join("\n", rows.Select(row => row.Source + " -> " + row.Destination))); }, ApplyMoves, true);
+            yield return new ForgeOperation("import_game_design", "Import only explicit Markdown sources with the owner's overwrite review.",
+                r => { var input = r.RequirePayload<AngelsAutomationDesignImport>(); return ForgeAutomationUtility.Available(r, string.Join("\n", input.Sources ?? Array.Empty<string>())); },
+                r => { var input = r.RequirePayload<AngelsAutomationDesignImport>(); var paths = AngelsProjectTools.ImportGameDesign(AngelsOperations.ProjectRoot, input.Sources, input.PrimarySource); return new ForgeOperationResult(OwnerPackageId, r.OperationId, paths == null || paths.Length == 0 ? FORGE_OPERATION_STATUS.CANCELLED : FORGE_OPERATION_STATUS.SUCCEEDED, paths == null || paths.Length == 0 ? "Import cancelled or no sources accepted; inspect the owner detail before retrying." : "Explicit import completed.", (paths ?? Array.Empty<string>()).Select(path => ForgeTarget.File(Path.Combine(AngelsOperations.ProjectRoot, path))), FORGE_VERIFICATION.UNKNOWN); }, true);
+            yield return new ForgeOperation("inspect_git", "Read local Git classification asynchronously without changing metadata.",
+                r => ForgeAutomationUtility.Available(r, "Await ExecuteAsync to perform this read-only local process query."),
+                async r => { var state = await AngelsGit.InspectAsync(AngelsOperations.ProjectRoot); return ForgeOperationResult.For(r, state.ExecutableAvailable ? FORGE_OPERATION_STATUS.SUCCEEDED : FORGE_OPERATION_STATUS.UNAVAILABLE, state.Detail, state.ExecutableAvailable ? FORGE_VERIFICATION.VERIFIED : FORGE_VERIFICATION.UNKNOWN); }, mutatesProject: false);
+            yield return new ForgeOperation("make_primary_game_design", "Select one explicitly registered design document as primary without changing its bytes.",
+                r => ForgeAutomationUtility.Available(r, "Explicit registered path: " + r.Argument("path")),
+                r => { var paths = AngelsProjectTools.MakePrimaryGameDesign(AngelsOperations.ProjectRoot, r.Argument("path")); return new ForgeOperationResult(OwnerPackageId, r.OperationId, FORGE_OPERATION_STATUS.SUCCEEDED, "Selected primary updated through the owner manifest service.", paths.Select(path => ForgeTarget.File(Path.Combine(AngelsOperations.ProjectRoot, path)))); });
+            yield return new ForgeOperation("initialize_git", "Initialize only this active project after explicit owner review; enclosing repositories are preserved.",
+                r => ForgeAutomationUtility.Available(r, "Await execution for Git classification and cancel-default owner review. Initial branch: " + r.Argument("initial_branch", "main")), AngelsGit.InitializeOperationAsync, true);
+        }
+        private static ForgeOperationResult FileAction(ForgeOperationRequest request, string target, Func<bool> action, Func<bool> verify)
+        {
+            bool accepted = action(); bool checkedState = accepted && verify();
+            return new ForgeOperationResult(request.OwnerPackageId, request.OperationId, !accepted ? FORGE_OPERATION_STATUS.CANCELLED : checkedState ? FORGE_OPERATION_STATUS.SUCCEEDED : FORGE_OPERATION_STATUS.FAILED,
+                !accepted ? "Owner review cancelled; no replacement was requested." : checkedState ? "Owner operation and resulting bytes verified." : "Result verification failed; inspect the target before retrying.", new[] { ForgeTarget.File(target) }, checkedState ? FORGE_VERIFICATION.VERIFIED : FORGE_VERIFICATION.UNKNOWN);
+        }
+        private static ForgeOperationResult ApplyMoves(ForgeOperationRequest request)
+        {
+            var rows = request.RequirePayload<List<AngelsAssetMove>>();
+            var before = rows.Where(row => row != null).ToDictionary(row => row.Guid, row => AssetDatabase.GUIDToAssetPath(row.Guid));
+            string detail; bool failed = false;
+            try { detail = AngelsAssetMoves.Apply(rows); }
+            catch (Exception error) { detail = error.GetBaseException().Message; failed = true; }
+            var actual = rows.Where(row => row != null).Select(row => new { Row = row, Path = AssetDatabase.GUIDToAssetPath(row.Guid) }).ToArray();
+            int changed = actual.Count(value => value.Path != before[value.Row.Guid]);
+            bool complete = actual.Length > 0 && actual.All(value => value.Path == value.Row.Destination && AssetDatabase.AssetPathToGUID(value.Path) == value.Row.Guid);
+            return new ForgeOperationResult(request.OwnerPackageId, request.OperationId, complete && !failed ? FORGE_OPERATION_STATUS.SUCCEEDED : changed > 0 ? FORGE_OPERATION_STATUS.PARTIAL : failed ? FORGE_OPERATION_STATUS.FAILED : FORGE_OPERATION_STATUS.CANCELLED,
+                detail, actual.Select(value => ForgeTarget.File(value.Path)), complete ? FORGE_VERIFICATION.VERIFIED : FORGE_VERIFICATION.UNKNOWN);
+        }
+    }
+    /// <summary>Explicit import queue; inspecting this payload never reads or discovers design document content.</summary>
+    public sealed class AngelsAutomationDesignImport { public string[] Sources; public string PrimarySource; }
+}

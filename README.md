@@ -1,6 +1,6 @@
 # Geurts Game Forge Angels
 
-**Package:** com.geurts.gameforge.angels · **Version:** 0.1.0 · **Unity:** 6000.6.3f1
+**Package:** com.geurts.gameforge.angels · **Version:** 0.2.0 · **Unity:** 6000.6.3f1
 
 Optional Editor-only project tools. God 0.34.0 and compatible local Commandments 0.45.0 are required. Licensed Odin Inspector is used for destination review; no runtime assembly or player documentation dependency is added.
 
@@ -17,3 +17,17 @@ Opening or disabling Angels changes no project artifacts. Existing differing ign
 Editor-only integrations use AngelsProjectTools 1.0.0, AngelsAssetMoves or AngelsGit. Mutations target the active Unity project and recheck owner, foundation, operation and target state. God's legacy project-tool APIs forward to Angels when available and explain its absence otherwise.
 
 See [integrated setup and validation](Documentation~/IntegratedSetup.md). Users install/update manually. Source is published in this private owning repository; commercial assets and consumer project files are excluded.
+
+Portable onboarding: use the explicit **Install portable project-root AGENTS.md** action. It preserves user instructions outside its managed block. The selected-folder installer remains the legacy absolute-route overwrite workflow.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.angels",
+  "packageVersion": "0.2.0",
+  "dependencies": {
+    "com.geurts.gameforge.god": "0.35.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->

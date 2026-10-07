@@ -13,12 +13,20 @@ namespace Geurts.GameForge.Angels.Editor
     {
         private string _message;
         private bool _confirmed;
+        private bool _preserving;
         internal static Action<CodexGuideConfirmation> OpenedForTests;
 
         internal static bool Confirm(string message)
+            => ShowConfirmation(message, false);
+
+        internal static bool ConfirmPortable(string message)
+            => ShowConfirmation(message, true);
+
+        private static bool ShowConfirmation(string message, bool preserving)
         {
             CodexGuideConfirmation window = CreateInstance<CodexGuideConfirmation>();
             window._message = message;
+            window._preserving = preserving;
             window.titleContent = new GUIContent("Confirm Codex Guide Installation");
             window.minSize = new Vector2(580f, 280f);
             ForgeEditorTheme.SetInitialSize(window, window.minSize);
@@ -53,7 +61,7 @@ namespace Geurts.GameForge.Angels.Editor
             {
                 _confirmed = true;
                 root.schedule.Execute(Close);
-            }) { text = "Install and Overwrite", name = "confirm-install" };
+            }) { text = _preserving ? "Install managed block" : "Install and Overwrite", name = "confirm-install" };
             install.AddToClassList("forge-danger");
             cancel.style.minWidth = 100f;
             install.style.minWidth = 170f;

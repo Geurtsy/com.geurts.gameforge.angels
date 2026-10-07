@@ -58,7 +58,10 @@ namespace Geurts.GameForge.Angels.Editor
         }
         /// <summary>Confirms the exact root and branch through the owning UI, then initializes local metadata and verifies ownership.</summary>
         public static async Task<string> InitializeAsync(string projectRoot, string initialBranch = "main", CancellationToken cancellation = default)
-        {
+        { return (await InitializeWithOutcomeAsync(projectRoot, initialBranch, cancellation)).Detail; }
+        private sealed class InitializationOutcome { public string Detail; public bool Cancelled; }
+        private static async Task<InitializationOutcome> InitializeWithOutcomeAsync(string projectRoot, string initialBranch, CancellationToken cancellation)
+{
             AngelsOperations.RequireProjectRoot(projectRoot);
             AngelsOperations.RequireAvailable();
             var before = await InspectAsync(projectRoot, cancellation);
@@ -68,9 +71,18 @@ namespace Geurts.GameForge.Angels.Editor
                 throw new ArgumentException("Choose a valid initial Git branch name.");
             if (!AngelsConfirmation.Confirm("Initialize local Git", "Create local Git metadata at:\n" + Path.Combine(before.Root, ".git") + "\nInitial branch: " + initialBranch +
                 "\n\nThis does not stage files, commit, configure a remote, push or alter global Git settings. Configured templates and Git redirect variables are disabled for this operation."))
-                return "Git initialization cancelled; no changes made.";
-            return await AngelsOperations.RunAsync(() => InitializeReviewedAsync(before.Root, initialBranch, cancellation));
+                return new InitializationOutcome { Detail = "Git initialization cancelled; no changes made.", Cancelled = true };
+            return new InitializationOutcome { Detail = await AngelsOperations.RunAsync(() => InitializeReviewedAsync(before.Root, initialBranch, cancellation)) };
         }
+        /// <summary>Returns the same reviewed Git action with an explicit cancelled/completed outcome and verified metadata target.</summary>
+        public static async Task<ForgeOperationResult> InitializeOperationAsync(ForgeOperationRequest request)
+        {
+            string root = AngelsOperations.ProjectRoot;
+            var result = await InitializeWithOutcomeAsync(root, request.Argument("initial_branch", "main"), default);
+            return new ForgeOperationResult(AngelsOperations.PackageId, request.OperationId, result.Cancelled ? FORGE_OPERATION_STATUS.CANCELLED : FORGE_OPERATION_STATUS.SUCCEEDED,
+                result.Detail, new[] { ForgeTarget.File(Path.Combine(root, ".git")) }, result.Cancelled ? FORGE_VERIFICATION.NOT_APPLICABLE : FORGE_VERIFICATION.VERIFIED);
+        }
+
         internal static async Task<string> InitializeReviewedAsync(string projectRoot, string initialBranch, CancellationToken cancellation = default)
         {
             string root = ValidateRoot(projectRoot);

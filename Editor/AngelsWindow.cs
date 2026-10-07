@@ -208,6 +208,9 @@ namespace Geurts.GameForge.Angels.Editor
         }
         private void DrawGuide()
         {
+            var rootGuide = AngelsProjectTools.InspectCodexRootGuide(ProjectRoot);
+            _content.Add(Wrapped("Portable root guide: " + rootGuide.RoutingState + "\n" + rootGuide.Detail));
+            ActionButton("Install portable project-root AGENTS.md", "angels-install-root-guide", () => Action(() => AngelsProjectTools.InstallCodexRootGuide(ProjectRoot) ? "Portable root guide verified; user instructions preserved." : "Guide installation cancelled; no changes made."));
             _content.Add(Wrapped("Selected target: " + (string.IsNullOrEmpty(GuideTarget) ? "None" : GuideTarget) + "\nEntry: " + CommandmentsIntegration.LocalEntryPath + "\nThe guide applies to its selected folder and descendants. Moving the project requires reinstalling its absolute entry path."));
             if (!string.IsNullOrEmpty(GuideTarget)) _content.Add(Wrapped(_provider.IsCodexGuideInstalled(ProjectRoot, GuideTarget) ? "Selected guide verified." : "Selected guide differs or is missing."));
             ActionButton("Choose existing folder and install AGENTS.md", "angels-install-guide", () => Action(() =>

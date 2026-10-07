@@ -59,7 +59,7 @@ namespace Geurts.GameForge.Angels.Editor
     {
         public string Id => AngelsOperations.PackageId;
         public string DisplayName => "Geurts Game Forge Angels";
-        public string Version => "0.1.0";
+        public string Version => "0.2.0";
         public string[] Dependencies => new[] { BrickHost.GodId };
         /// <summary>Acquires one operation guard; no installers, scans or tools run.</summary>
         public void Start(BrickContext context) => context.Own(CommandmentsIntegration.RegisterOperationGuard(() => AngelsOperations.Busy ? "Wait for Angels project tools to finish." : null));

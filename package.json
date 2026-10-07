@@ -1,12 +1,12 @@
 {
   "name": "com.geurts.gameforge.angels",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": "Geurts Game Forge Angels",
   "description": "Optional Editor-only project folders, reviewed asset organization, local Git, ignore rules, Codex guide, selected GDD imports and FMOD attributes. Requires God, compatible local Commandments and separately licensed Odin Inspector and Quantum Console.",
   "unity": "6000.6",
   "unityRelease": "3f1",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.34.0"
+    "com.geurts.gameforge.god": "0.35.0"
   },
   "author": {
     "name": "Geurts Game Forge",

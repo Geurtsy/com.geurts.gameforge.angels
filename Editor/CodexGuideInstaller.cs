@@ -113,15 +113,15 @@ namespace Geurts.GameForge.Angels.Editor
             Match registryBlock = Regex.Match(manifest,
                 @"(?s)<!-- GEURTS-PACKAGE-FILES:BEGIN -->(?<body>.*?)<!-- GEURTS-PACKAGE-FILES:END -->");
             MatchCollection registry = Regex.Matches(registryBlock.Groups["body"].Value,
-                @"(?m)^\|[ \t]*`" + Regex.Escape(TechniquePath) + @"`[ \t]*\|[ \t]*(?<version>(?:1\.1\.[01]|1\.2\.0))[ \t]*\|");
+                @"(?m)^\|[ \t]*`" + Regex.Escape(TechniquePath) + @"`[ \t]*\|[ \t]*(?<version>(?:1\.1\.[01]|1\.[23]\.0))[ \t]*\|");
             MatchCollection templates = Regex.Matches(technique,
                 @"(?m)^<!-- GEURTS-CODEX-GUIDE-BEGIN version=""1\.1\.0"" -->\n```markdown\n(?<body>[\s\S]*?)^```\n<!-- GEURTS-CODEX-GUIDE-END -->$");
-            Match techniqueVersion = Regex.Match(technique, @"(?m)^\*\*Version:\*\* (?<version>(?:1\.1\.[01]|1\.2\.0))$");
+            Match techniqueVersion = Regex.Match(technique, @"(?m)^\*\*Version:\*\* (?<version>(?:1\.1\.[01]|1\.[23]\.0))$");
             if (registry.Count != 1 || templates.Count != 1 ||
                 Regex.Matches(technique, "GEURTS-CODEX-GUIDE-BEGIN").Count != 1 ||
                 Regex.Matches(technique, "GEURTS-CODEX-GUIDE-END").Count != 1 ||
                 !techniqueVersion.Success || registry[0].Groups["version"].Value != techniqueVersion.Groups["version"].Value)
-                throw new InvalidDataException("The installed documentation must contain the registered Codex guide technique v1.1.0, v1.1.1 or v1.2.0 with the unchanged v1.1.0 payload. Update documentation and try again.");
+                throw new InvalidDataException("The installed documentation must contain the registered Codex guide technique v1.1.0, v1.1.1, v1.2.0 or v1.3.0 with the unchanged v1.1.0 payload. Update documentation and try again.");
             string body = templates[0].Groups["body"].Value;
             if (Regex.Matches(body, Regex.Escape(EntryPlaceholder)).Count != 1)
                 throw new InvalidDataException("The Codex guide template must contain exactly one documentation entry point placeholder.");

@@ -1,0 +1,171 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.angels",
+  "packageVersion": "0.2.0",
+  "maturity": "pre_release",
+  "prerequisites": [
+    {
+      "id": "com.geurts.gameforge.god",
+      "kind": "package",
+      "minimumVersion": "0.35.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "odin_inspector",
+      "kind": "licensed_integration",
+      "minimumVersion": "",
+      "required": true,
+      "detail": "Import licensed Odin Inspector through its supported distribution; declaration does not prove vendor readiness."
+    },
+    {
+      "id": "quantum_console",
+      "kind": "licensed_integration",
+      "minimumVersion": "",
+      "required": true,
+      "detail": "Import licensed Quantum Console through its supported distribution; declaration does not prove vendor readiness."
+    },
+    {
+      "id": "commandments_content",
+      "kind": "local_documentation",
+      "minimumVersion": "0.47.0",
+      "required": true,
+      "detail": "Complete compatible project-local Commandments copy; portable root action requires Agent technique 1.3.0."
+    }
+  ],
+  "features": [
+    {
+      "id": "project_tools",
+      "description": "Explicit folder, asset-move, Git, ignore, guide, design import and applicable FMOD attributes workflows.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [
+        "inspect_sources",
+        "create_folders",
+        "install_root_guide",
+        "install_selected_guide",
+        "install_git_ignore",
+        "install_fmod_attributes",
+        "move_assets",
+        "import_game_design",
+        "inspect_git",
+        "initialize_git",
+        "make_primary_game_design"
+      ],
+      "validation": [
+        "editor_source_and_contracts"
+      ]
+    },
+    {
+      "id": "portable_onboarding",
+      "description": "Preserving explicit root guide installation and independent routing inspection.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [
+        "inspect_sources",
+        "create_folders",
+        "install_root_guide",
+        "install_selected_guide",
+        "install_git_ignore",
+        "install_fmod_attributes",
+        "move_assets",
+        "import_game_design",
+        "inspect_git",
+        "initialize_git",
+        "make_primary_game_design"
+      ],
+      "validation": [
+        "editor_source_and_contracts"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "inspect_sources",
+      "description": "Read-only supported owner source rules. No deep/runtime checks.",
+      "source": "Editor/AngelsAutomationProvider.cs",
+      "symbol": "AngelsAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "create_folders",
+      "description": "Create only missing approved folders in the active project.",
+      "source": "Editor/AngelsAutomationProvider.cs",
+      "symbol": "AngelsAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "install_root_guide",
+      "description": "Install the portable root managed block while preserving user instructions.",
+      "source": "Editor/AngelsAutomationProvider.cs",
+      "symbol": "AngelsAutomationProvider",
+      "confirmationRequired": true
+    },
+    {
+      "id": "install_selected_guide",
+      "description": "Legacy selected-folder whole-guide replacement with its existing overwrite warning.",
+      "source": "Editor/AngelsAutomationProvider.cs",
+      "symbol": "AngelsAutomationProvider",
+      "confirmationRequired": true
+    },
+    {
+      "id": "install_git_ignore",
+      "description": "Create only a missing approved .gitignore; preserve differing user content.",
+      "source": "Editor/AngelsAutomationProvider.cs",
+      "symbol": "AngelsAutomationProvider",
+      "confirmationRequired": true
+    },
+    {
+      "id": "install_fmod_attributes",
+      "description": "Append only reviewed applicable FMOD attributes through Angels.",
+      "source": "Editor/AngelsAutomationProvider.cs",
+      "symbol": "AngelsAutomationProvider",
+      "confirmationRequired": true
+    },
+    {
+      "id": "move_assets",
+      "description": "Apply an explicit AngelsAssetMove preview with per-row path review and GUID preservation.",
+      "source": "Editor/AngelsAutomationProvider.cs",
+      "symbol": "AngelsAutomationProvider",
+      "confirmationRequired": true
+    },
+    {
+      "id": "import_game_design",
+      "description": "Import only explicit Markdown sources with the owner's overwrite review.",
+      "source": "Editor/AngelsAutomationProvider.cs",
+      "symbol": "AngelsAutomationProvider",
+      "confirmationRequired": true
+    },
+    {
+      "id": "inspect_git",
+      "description": "Read local Git classification asynchronously without changing metadata.",
+      "source": "Editor/AngelsAutomationProvider.cs",
+      "symbol": "AngelsAutomationProvider",
+      "confirmationRequired": false
+    },
+    {
+      "id": "initialize_git",
+      "description": "Initialize only this active project after explicit owner review; enclosing repositories are preserved.",
+      "source": "Editor/AngelsAutomationProvider.cs",
+      "symbol": "AngelsAutomationProvider",
+      "confirmationRequired": true
+    },
+    {
+      "id": "make_primary_game_design",
+      "description": "Select an explicit registered primary without changing document bytes.",
+      "source": "Editor/AngelsAutomationProvider.cs",
+      "symbol": "AngelsAutomationProvider",
+      "confirmationRequired": false
+    }
+  ],
+  "validation": {
+    "unityVersion": "6000.6.3f1",
+    "scope": "Editor APIs, owner source rules, metadata and supported examples. See matching release evidence.",
+    "unverified": [
+      "Interactive desktop and physical input acceptance.",
+      "Declared runtime features have not been exercised by merely capturing a report."
+    ]
+  }
+}

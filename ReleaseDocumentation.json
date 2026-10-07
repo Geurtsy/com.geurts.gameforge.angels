@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.angels",
+  "packageVersion": "0.2.0",
+  "previousVersion": "0.1.0",
+  "currentDocuments": [
+    "Documentation~/AIUsability.md",
+    "Documentation~/IntegratedSetup.md",
+    "README.md"
+  ],
+  "historicalDocuments": [],
+  "examples": [
+    {
+      "source": "Tools~/Examples/AutomationExample.cs",
+      "symbol": "GeurtsGameForgeAngelsAutomationExample"
+    }
+  ]
+}

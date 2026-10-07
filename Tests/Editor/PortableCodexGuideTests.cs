@@ -1,0 +1,88 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.IO;
+using System.Linq;
+using System.Text;
+using Geurts.GameForge.God.Editor;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Geurts.GameForge.Angels.Editor.Tests
+{
+    internal sealed class PortableCodexGuideTests
+    {
+        private string root;
+        private string guide => Path.Combine(root, "AGENTS.md");
+        [SetUp]
+        public void SetUp()
+        {
+            root = Path.Combine(Path.GetTempPath(), "GeurtsPortable_" + Guid.NewGuid().ToString("N"));
+            string docs = Path.Combine(root, CommandmentsIntegration.ManagedContentDirectory); Directory.CreateDirectory(Path.Combine(docs, "GeurtsTechniques"));
+            string installed = Path.Combine(Path.GetDirectoryName(Application.dataPath), CommandmentsIntegration.ManagedContentDirectory);
+            foreach (string relative in new[] { "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md", CodexGuideInstaller.TechniquePath }) File.Copy(Path.Combine(installed, relative), Path.Combine(docs, relative));
+        }
+        [TearDown] public void TearDown() { if (Directory.Exists(root)) Directory.Delete(root, true); }
+        [TestCase("\r\n")]
+        [TestCase("\n")]
+        public void UserBytesAndBomSurviveInstallAndIdempotentRepeat(string newline)
+        {
+            byte[] existing = new UTF8Encoding(true).GetPreamble().Concat(Encoding.UTF8.GetBytes("# User rules" + newline + "Keep this instruction." + newline)).ToArray(); File.WriteAllBytes(guide, existing);
+            Assert.That(PortableCodexGuide.Install(root, _ => true), Is.True);
+            byte[] installed = File.ReadAllBytes(guide); Assert.That(installed.Take(existing.Length), Is.EqualTo(existing));
+            Assert.That(Encoding.UTF8.GetString(installed), Does.Contain("./GeurtsGameForgeCommandments/AI_READ_FIRST.md")); Assert.That(Encoding.UTF8.GetString(installed), Does.Not.Contain(root.Replace('\\', '/')));
+            Assert.That(PortableCodexGuide.Install(root, _ => throw new Exception("No review needed for identical bytes.")), Is.True); Assert.That(File.ReadAllBytes(guide), Is.EqualTo(installed));
+        }
+        [Test]
+        public void SuffixInstructionsOutsideManagedBlockRemainByteIdentical()
+        {
+            PortableCodexGuide.Install(root, _ => true); File.AppendAllText(guide, "\n# User suffix\nDo exactly this.\n", new UTF8Encoding(false));
+            byte[] before = File.ReadAllBytes(guide); Assert.That(PortableCodexGuide.Inspect(root).RoutingState, Is.EqualTo("ready")); Assert.That(File.ReadAllBytes(guide), Is.EqualTo(before));
+        }
+        [Test]
+        public void CompleteProjectRelocationKeepsRoutingReady()
+        {
+            PortableCodexGuide.Install(root, _ => true); string moved = root + "_moved"; Directory.Move(root, moved); root = moved;
+            Assert.That(PortableCodexGuide.Inspect(root).RoutingState, Is.EqualTo("ready"));
+        }
+        [Test]
+        public void CancelAndConcurrentTargetEditCauseNoReplacement()
+        {
+            byte[] original = Encoding.UTF8.GetBytes("User instructions."); File.WriteAllBytes(guide, original);
+            Assert.That(PortableCodexGuide.Install(root, _ => false), Is.False); Assert.That(File.ReadAllBytes(guide), Is.EqualTo(original));
+            Assert.Throws<IOException>(() => PortableCodexGuide.Install(root, _ => { File.WriteAllText(guide, "Concurrent user edit"); return true; })); Assert.That(File.ReadAllText(guide), Is.EqualTo("Concurrent user edit"));
+        }
+        [Test]
+        public void ConcurrentGuidanceEditCausesNoGuideReplacement()
+        {
+            File.WriteAllText(guide, "User instructions.");
+            Assert.Throws<IOException>(() => PortableCodexGuide.Install(root, _ => { File.AppendAllText(Path.Combine(root, CommandmentsIntegration.ManagedContentDirectory, "AI_READ_FIRST.md"), "\r\nChanged"); return true; }));
+            Assert.That(File.ReadAllText(guide), Is.EqualTo("User instructions."));
+        }
+        [TestCase("<!-- GEURTS-CODEX-ROOT:BEGIN version=\"9.0.0\" -->\nChanged\n<!-- GEURTS-CODEX-ROOT:END -->")]
+        [TestCase("<!-- GEURTS-CODEX-ROOT:BEGIN version=\"1.0.0\" -->")]
+        [TestCase("Read C:/Old/GeurtsGameForgeCommandments/AI_READ_FIRST.md")]
+        public void MalformedOrConflictingGuideIsPreserved(string content)
+        {
+            File.WriteAllText(guide, content); byte[] before = File.ReadAllBytes(guide);
+            Assert.That(PortableCodexGuide.Inspect(root).RoutingState, Is.EqualTo("conflict")); Assert.Throws<InvalidDataException>(() => PortableCodexGuide.Install(root, _ => true)); Assert.That(File.ReadAllBytes(guide), Is.EqualTo(before));
+        }
+        [Test]
+        public void ExactLegacyGeneratedGuideMigratesWithoutAbsolutePath()
+        {
+            File.WriteAllBytes(guide, CodexGuideInstaller.Load(root)); Assert.That(PortableCodexGuide.Install(root, _ => true), Is.True);
+            Assert.That(File.ReadAllText(guide), Does.Contain("GEURTS-CODEX-ROOT:BEGIN")); Assert.That(File.ReadAllText(guide), Does.Not.Contain(root.Replace('\\', '/')));
+        }
+        [Test]
+        public void MissingDocumentationAndMissingGuideRemainSeparateStates()
+        {
+            var readyDocs = PortableCodexGuide.Inspect(root); Assert.That(readyDocs.DocumentationReady, Is.True); Assert.That(readyDocs.RoutingState, Is.EqualTo("missing"));
+            File.Delete(Path.Combine(root, CommandmentsIntegration.ManagedContentDirectory, "AI_READ_FIRST.md")); var missingDocs = PortableCodexGuide.Inspect(root); Assert.That(missingDocs.DocumentationReady, Is.False); Assert.That(missingDocs.RoutingState, Is.EqualTo("unavailable")); Assert.That(File.Exists(guide), Is.False);
+        }
+        [Test]
+        public void InvalidUtf8AndDirectoryTargetArePreserved()
+        {
+            File.WriteAllBytes(guide, new byte[] { 0xff, 0xfe, 0x00 }); Assert.Throws<DecoderFallbackException>(() => PortableCodexGuide.Install(root, _ => true)); Assert.That(File.ReadAllBytes(guide), Is.EqualTo(new byte[] { 0xff, 0xfe, 0x00 }));
+            File.Delete(guide); Directory.CreateDirectory(guide); Assert.Throws<IOException>(() => PortableCodexGuide.Install(root, _ => true)); Assert.That(Directory.Exists(guide), Is.True);
+        }
+    }
+}
