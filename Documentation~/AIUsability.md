@@ -16,6 +16,7 @@ Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(req
 - `install_fmod_attributes`: Append only reviewed applicable FMOD attributes through Angels.
 - `move_assets`: Apply an explicit AngelsAssetMove preview with per-row path review and GUID preservation.
 - `import_game_design`: Import only explicit Markdown sources with the owner's overwrite review.
+- `make_primary_game_design`: Make one explicit imported design primary through the existing reviewed owner service.
 - `inspect_git`: Read local Git classification asynchronously without changing metadata.
 - `initialize_git`: Initialize only this active project after explicit owner review; enclosing repositories are preserved.
 
