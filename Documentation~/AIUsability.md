@@ -20,6 +20,25 @@ Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(req
 - `inspect_git`: Read local Git classification asynchronously without changing metadata.
 - `initialize_git`: Initialize only this active project after explicit owner review; enclosing repositories are preserved.
 
+## Operation inputs
+
+Omit `targets` for an owner-wide source inspection. An explicitly empty collection checks no objects. `Inspect` reports admission or source findings; only a separate execution request may change state. Every argument is a string in the request dictionary. Typed payloads remain caller-owned. An inspection result with findings is not a clean-health claim.
+
+| Operation | Explicit input | Dispatch |
+|---|---|---|
+| `create_folders` | No inputs. Active project; creates only missing approved folders. | Execute |
+| `install_root_guide` | No inputs. Exact active project-root AGENTS.md managed block. | Execute; explicit confirmation |
+| `install_selected_guide` | Argument `target`: exact selected AGENTS.md file path. | Execute; explicit overwrite confirmation |
+| `install_git_ignore` | No inputs. Active project-root .gitignore. | Execute; explicit confirmation |
+| `install_fmod_attributes` | No inputs. Owner rechecks FMOD applicability and current .gitattributes. | Execute; explicit confirmation |
+| `move_assets` | Payload: `List<AngelsAssetMove>` from the owner preview; retain Source, Destination and Guid. | Execute; per-row review |
+| `import_game_design` | Payload: `AngelsAutomationDesignImport` with explicit `Sources` and `PrimarySource`. | Execute; owner overwrite review |
+| `make_primary_game_design` | Argument `path`: an explicitly registered project-relative design document. | Execute |
+| `inspect_git` | No inputs. Reads only the active project Git classification. Inspect itself performs no process query. | ExecuteAsync; read-only |
+| `initialize_git` | Argument `initial_branch`, default `main`. Active project; existing/enclosing Git ownership is rechecked. | ExecuteAsync; explicit confirmation |
+
+The [owner adapter](../Editor/AngelsAutomationProvider.cs) defines the supported payload types and delegates to the existing owner services. Check `Status`, `Verification`, `Findings` and actual `Targets`; unknown verification never implies rollback. Read-only project reports do not execute any of these actions.
+
 ## Compile-checked example
 
 The source below is copied into the isolated Unity Editor fixture and compiled before release.
