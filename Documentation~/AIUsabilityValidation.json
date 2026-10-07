@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.angels",
+  "packageVersion": "0.2.0",
+  "unityVersion": "6000.6.3f1",
+  "sourceFingerprint": "fab6c9ebb7638a4d679d18ccd7bc54f9000ab779cbae42ec6540fe0afcef77dc",
+  "testedCandidateCommit": "90858e5d2a297a6a2ca8134882c88b8ac2274e36",
+  "recordedUtc": "2026-10-07T07:32:46.378663+00:00",
+  "passed": 167,
+  "failed": 0,
+  "skipped": 2,
+  "examplesCompiled": true,
+  "exampleSource": "Tools~/Examples/AutomationExample.cs",
+  "scope": "Installed candidate Git packages; Editor source, owner operations, metadata and existing regression suites. Graphics-enabled hidden Unity batch fixture with separately installed licensed vendors.",
+  "resultFileSha256": "841d9e31fe50cea58500d8ce41e643207016d644288eb65551019e6ca75ce3fa",
+  "conditionalChecks": [
+    {
+      "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
+      "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+    },
+    {
+      "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(True)",
+      "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+    }
+  ],
+  "unverified": [
+    "Physical input and visual acceptance on the user desktop",
+    "Vendor devices, native backend playback and real player behavior",
+    "Unopened scenes and game-design content",
+    "Conditions explicitly skipped by the recorded fixture"
+  ]
+}

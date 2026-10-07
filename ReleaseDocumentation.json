@@ -5,10 +5,11 @@
   "previousVersion": "0.1.0",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
-    "Documentation~/IntegratedSetup.md",
     "README.md"
   ],
-  "historicalDocuments": [],
+  "historicalDocuments": [
+    "Documentation~/IntegratedSetup.md"
+  ],
   "examples": [
     {
       "source": "Tools~/Examples/AutomationExample.cs",

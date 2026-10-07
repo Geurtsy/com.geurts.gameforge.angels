@@ -1,8 +1,12 @@
 # Geurts Game Forge Angels
 
+See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
+
+This release requires **God 0.35.0**. Optional peer integrations retain their existing boundaries.
+
 **Package:** com.geurts.gameforge.angels · **Version:** 0.2.0 · **Unity:** 6000.6.3f1
 
-Optional Editor-only project tools. God 0.34.0 and compatible local Commandments 0.45.0 are required. Licensed Odin Inspector is used for destination review; no runtime assembly or player documentation dependency is added.
+Optional Editor-only project tools. God 0.35.0 and compatible local Commandments are required. Portable root onboarding additionally requires Agent technique 1.3.0, introduced in Commandments 0.47.0. Licensed Odin Inspector is used for destination review; no runtime assembly or player documentation dependency is added.
 
 ## Help
 
@@ -14,9 +18,9 @@ Opening or disabling Angels changes no project artifacts. Existing differing ign
 
 ## Extensions and migration
 
-Editor-only integrations use AngelsProjectTools 1.0.0, AngelsAssetMoves or AngelsGit. Mutations target the active Unity project and recheck owner, foundation, operation and target state. God's legacy project-tool APIs forward to Angels when available and explain its absence otherwise.
+Editor-only integrations use AngelsProjectTools 1.1.0, AngelsAssetMoves or AngelsGit. Mutations target the active Unity project and recheck owner, foundation, operation and target state. God's legacy project-tool APIs forward to Angels when available and explain its absence otherwise.
 
-See [integrated setup and validation](Documentation~/IntegratedSetup.md). Users install/update manually. Source is published in this private owning repository; commercial assets and consumer project files are excluded.
+See [historical integrated setup and validation](Documentation~/IntegratedSetup.md). Users install/update manually. Source is published in this private owning repository; commercial assets and consumer project files are excluded.
 
 Portable onboarding: use the explicit **Install portable project-root AGENTS.md** action. It preserves user instructions outside its managed block. The selected-folder installer remains the legacy absolute-route overwrite workflow.
 
