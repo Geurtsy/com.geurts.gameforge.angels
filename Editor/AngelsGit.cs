@@ -14,12 +14,14 @@ namespace Geurts.GameForge.Angels.Editor
     /// <summary>Bounded local Git inspection and explicit initialization. Never configures remotes, stages, commits or pushes.</summary>
     public static class AngelsGit
     {
+        /// <summary>Captures local Git executable and repository ownership observations for explicit Angels project maintenance.</summary>
         public sealed class Inspection
         {
             public bool ExecutableAvailable { get; internal set; }
             public bool CanInitialize { get; internal set; }
             public string Root { get; internal set; }
             public string Detail { get; internal set; }
+            /// <summary>Returns the already captured Git inspection detail without starting another process.</summary>
             public override string ToString() => Detail;
         }
         private sealed class Result { internal int ExitCode; internal string Output, Error; }

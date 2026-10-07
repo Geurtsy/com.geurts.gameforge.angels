@@ -39,6 +39,7 @@ namespace Geurts.GameForge.Angels.Editor
         {
             [TableList(AlwaysExpanded = true)] public List<AngelsAssetMove> Moves = new List<AngelsAssetMove>();
         }
+        /// <summary>Opens the existing owner Editor tool with its supported initial section.</summary>
         [MenuItem("Tools/Geurts Game Forge/Angels", priority = 22), BrickEditorMenu(AngelsOperations.PackageId)]
         public static void Open() => OpenTool(0);
         /// <summary>Opens a selected owning tool without applying it.</summary>
@@ -75,6 +76,7 @@ namespace Geurts.GameForge.Angels.Editor
             ScheduleRefresh();
         }
         private void ScheduleRefresh() { EditorApplication.delayCall -= Refresh; EditorApplication.delayCall += Refresh; }
+        /// <summary>Builds the owner Editor controls while retaining drafts and leaving project changes explicit.</summary>
         public void CreateGUI()
         {
             rootVisualElement.Clear(); ForgeEditorTheme.ApplyToolkit(rootVisualElement);

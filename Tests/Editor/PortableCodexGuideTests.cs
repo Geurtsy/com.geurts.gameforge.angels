@@ -13,6 +13,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
     {
         private string root;
         private string guide => Path.Combine(root, "AGENTS.md");
+        /// <summary>Prepares a disposable fixture so these checks preserve the active project.</summary>
         [SetUp]
         public void SetUp()
         {
@@ -21,6 +22,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             string installed = Path.Combine(Path.GetDirectoryName(Application.dataPath), CommandmentsIntegration.ManagedContentDirectory);
             foreach (string relative in new[] { "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md", CodexGuideInstaller.TechniquePath }) File.Copy(Path.Combine(installed, relative), Path.Combine(docs, relative));
         }
+        /// <summary>Verifies user Bytes And Bom Survive Install And Idempotent Repeat.</summary>
         [TearDown] public void TearDown() { if (Directory.Exists(root)) Directory.Delete(root, true); }
         [TestCase("\r\n")]
         [TestCase("\n")]
@@ -32,18 +34,21 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.That(Encoding.UTF8.GetString(installed), Does.Contain("./GeurtsGameForgeCommandments/AI_READ_FIRST.md")); Assert.That(Encoding.UTF8.GetString(installed), Does.Not.Contain(root.Replace('\\', '/')));
             Assert.That(PortableCodexGuide.Install(root, _ => throw new Exception("No review needed for identical bytes.")), Is.True); Assert.That(File.ReadAllBytes(guide), Is.EqualTo(installed));
         }
+        /// <summary>Verifies suffix Instructions Outside Managed Block Remain Byte Identical.</summary>
         [Test]
         public void SuffixInstructionsOutsideManagedBlockRemainByteIdentical()
         {
             PortableCodexGuide.Install(root, _ => true); File.AppendAllText(guide, "\n# User suffix\nDo exactly this.\n", new UTF8Encoding(false));
             byte[] before = File.ReadAllBytes(guide); Assert.That(PortableCodexGuide.Inspect(root).RoutingState, Is.EqualTo("ready")); Assert.That(File.ReadAllBytes(guide), Is.EqualTo(before));
         }
+        /// <summary>Verifies complete Project Relocation Keeps Routing Ready.</summary>
         [Test]
         public void CompleteProjectRelocationKeepsRoutingReady()
         {
             PortableCodexGuide.Install(root, _ => true); string moved = root + "_moved"; Directory.Move(root, moved); root = moved;
             Assert.That(PortableCodexGuide.Inspect(root).RoutingState, Is.EqualTo("ready"));
         }
+        /// <summary>Verifies cancel And Concurrent Target Edit Cause No Replacement.</summary>
         [Test]
         public void CancelAndConcurrentTargetEditCauseNoReplacement()
         {
@@ -51,6 +56,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.That(PortableCodexGuide.Install(root, _ => false), Is.False); Assert.That(File.ReadAllBytes(guide), Is.EqualTo(original));
             Assert.Throws<IOException>(() => PortableCodexGuide.Install(root, _ => { File.WriteAllText(guide, "Concurrent user edit"); return true; })); Assert.That(File.ReadAllText(guide), Is.EqualTo("Concurrent user edit"));
         }
+        /// <summary>Verifies concurrent Guidance Edit Causes No Guide Replacement.</summary>
         [Test]
         public void ConcurrentGuidanceEditCausesNoGuideReplacement()
         {
@@ -58,6 +64,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.Throws<IOException>(() => PortableCodexGuide.Install(root, _ => { File.AppendAllText(Path.Combine(root, CommandmentsIntegration.ManagedContentDirectory, "AI_READ_FIRST.md"), "\r\nChanged"); return true; }));
             Assert.That(File.ReadAllText(guide), Is.EqualTo("User instructions."));
         }
+        /// <summary>Verifies malformed Or Conflicting Guide Is Preserved.</summary>
         [TestCase("<!-- GEURTS-CODEX-ROOT:BEGIN version=\"9.0.0\" -->\nChanged\n<!-- GEURTS-CODEX-ROOT:END -->")]
         [TestCase("<!-- GEURTS-CODEX-ROOT:BEGIN version=\"1.0.0\" -->")]
         [TestCase("Read C:/Old/GeurtsGameForgeCommandments/AI_READ_FIRST.md")]
@@ -66,18 +73,21 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             File.WriteAllText(guide, content); byte[] before = File.ReadAllBytes(guide);
             Assert.That(PortableCodexGuide.Inspect(root).RoutingState, Is.EqualTo("conflict")); Assert.Throws<InvalidDataException>(() => PortableCodexGuide.Install(root, _ => true)); Assert.That(File.ReadAllBytes(guide), Is.EqualTo(before));
         }
+        /// <summary>Verifies exact Legacy Generated Guide Migrates Without Absolute Path.</summary>
         [Test]
         public void ExactLegacyGeneratedGuideMigratesWithoutAbsolutePath()
         {
             File.WriteAllBytes(guide, CodexGuideInstaller.Load(root)); Assert.That(PortableCodexGuide.Install(root, _ => true), Is.True);
             Assert.That(File.ReadAllText(guide), Does.Contain("GEURTS-CODEX-ROOT:BEGIN")); Assert.That(File.ReadAllText(guide), Does.Not.Contain(root.Replace('\\', '/')));
         }
+        /// <summary>Verifies missing Documentation And Missing Guide Remain Separate States.</summary>
         [Test]
         public void MissingDocumentationAndMissingGuideRemainSeparateStates()
         {
             var readyDocs = PortableCodexGuide.Inspect(root); Assert.That(readyDocs.DocumentationReady, Is.True); Assert.That(readyDocs.RoutingState, Is.EqualTo("missing"));
             File.Delete(Path.Combine(root, CommandmentsIntegration.ManagedContentDirectory, "AI_READ_FIRST.md")); var missingDocs = PortableCodexGuide.Inspect(root); Assert.That(missingDocs.DocumentationReady, Is.False); Assert.That(missingDocs.RoutingState, Is.EqualTo("unavailable")); Assert.That(File.Exists(guide), Is.False);
         }
+        /// <summary>Verifies invalid Utf8 And Directory Target Are Preserved.</summary>
         [Test]
         public void InvalidUtf8AndDirectoryTargetArePreserved()
         {

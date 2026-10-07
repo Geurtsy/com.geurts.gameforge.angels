@@ -36,6 +36,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
         [TearDown]
         public void TearDown() => Directory.Delete(_root, true);
 
+        /// <summary>Verifies ownership Only Technique Revision Retains The Exact Guide Payload And Requires Manifest Parity.</summary>
         [TestCase("1.1.0")]
         [TestCase("1.1.1")]
         [TestCase("1.2.0")]
@@ -56,6 +57,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.Throws<InvalidDataException>(() => CodexGuideInstaller.Load(_project));
         }
 
+        /// <summary>Verifies guide Changed During Confirmation Is Preserved.</summary>
         [Test] public void GuideChangedDuringConfirmationIsPreserved()
         {
             File.WriteAllText(_destination, "reviewed");
