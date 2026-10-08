@@ -4,7 +4,7 @@ See [release capabilities and supported AI usage](Documentation~/AIUsability.md)
 
 This release requires **God 0.35.0**. Optional peer integrations retain their existing boundaries.
 
-**Package:** com.geurts.gameforge.angels · **Version:** 0.4.0 · **Unity:** 6000.6.3f1
+**Package:** com.geurts.gameforge.angels · **Version:** 0.5.0 · **Unity:** 6000.6.3f1
 
 Optional Editor-only project tools. God 0.35.0 and compatible local Commandments are required. Portable root onboarding additionally requires Agent technique 1.3.0, introduced in Commandments 0.47.0. Licensed Odin Inspector is used for destination review; no runtime assembly or player documentation dependency is added.
 
@@ -15,6 +15,16 @@ Renaming is **off by default** and requires local **Commandments 0.49.0 or newer
 Review first-party ownership and string/name/path lookups and external naming contracts, then choose **Review and enable automatic renaming** and accept the cancel-default scope confirmation. Existing assets and reimports stay unchanged. Compliant names retain their deliberate category and description. Materials, explicitly classified images/audio, standalone animation clips and animator/override controllers are supported. Prefabs require an authored role and matching root name, so naming them is excluded. Scripts, scenes, sub-assets, vendor/generated/special content, legacy prefixes, non-ASCII identities, placeholders and generated duplicate suffixes are excluded. Inspect **Recent automatic-import results** for exact skips and failures.
 
 Sorting and renaming are separate saved options with **one shared source scope and history**. Renaming works alone in the source folder; with sorting enabled, both changes use one exact Unity asset move and retain GUIDs. Enabling/changing either reviews both saved options, records a new baseline and drops pending work, leaving those assets unchanged. Disabling either drops queued work; the other option remains configured. Missing/mismatched history, changed naming guidance/rules or unsafe state pauses for a new review. Collisions are skipped without overwriting or adding suffixes; there is no rollback. Disabling both remains available without local guidance.
+
+## Codex-assisted automatic naming
+
+Choose **CODEX** under **Choose descriptions using** in Automatic renaming. This optional mode requires **Commandments 0.50.0 or newer** (Forge Setup technique 1.3.0), a current Windows Codex CLI supporting structured outputs and isolated non-interactive execution, and an existing Codex sign-in. Use **Find installed Codex** or **Choose Codex application**, then **Test Codex connection**. The test reviews one small synthetic account request; it sends no assets and does not enable naming. Sign in or update through Codex itself when needed; Angels stores no credentials and changes no global Codex settings.
+
+Enter useful **Naming context**, choose your established category and image purpose, review first-party ownership and string/name/path contracts, then review enablement. Codex receives one downscaled visual preview (maximum 512 pixels per side / 2 MiB), the original filename, reviewed type/category, limited importer or material metadata, and that context. This sends content through the signed-in account and consumes its usage. No whole-project or game-design scan occurs. Images are shown directly; materials provide their main texture or an explicitly labelled flat color swatch, not a full shader render. A plain color does not establish an object's identity.
+
+Codex proposes only the description; Angels fixes TYPE and Category and validates the structured response, source/meta hashes, GUID, saved context/consent and exact destination. Concrete suggestions apply automatically. Uncertain identity, missing visual evidence or unsupported content retains the filename with a visible reason. Model suggestions can still be wrong; use specific context and inspect recent results. Codex mode supports independently imported images and materials. It does not listen to audio or play animation; choose filename mode or author those names separately. Compliant names and existing assets are preserved.
+
+One request runs at a time, at most 128 imports may be pending, and each request has a two-minute timeout. The complete pending set is resolved before moves so colliding suggestions all skip. There is no paid automatic retry or filename fallback. Failures and interrupted in-flight requests pause for a new review. Completed suggestions retain bounded source evidence in the import history so ordinary reloads do not repeat them. Disable cancels owned requests and drops pending work; late replies cannot rename assets. Temporary schema, preview and reply files are removed after the request. Codex uses its normal account/service data handling; ephemeral CLI sessions do not imply remote data deletion.
 
 ## Help
 
@@ -48,7 +58,7 @@ Portable onboarding: use the explicit **Install portable project-root AGENTS.md*
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.4.0",
+  "packageVersion": "0.5.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0"
   }

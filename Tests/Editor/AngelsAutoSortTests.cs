@@ -20,7 +20,7 @@ using Object = UnityEngine.Object;
 namespace Geurts.GameForge.Angels.Tests
 {
     /// <summary>Isolated import/lifecycle, preserving moves, saved consent and no-code control regressions for automatic asset organization.</summary>
-    public sealed class AngelsAutoSortTests
+    public sealed partial class AngelsAutoSortTests
     {
         private string _source, _scene, _suffix, _settingsPath, _cachePath;
         private byte[] _oldSettings, _oldCache;
@@ -31,6 +31,7 @@ namespace Geurts.GameForge.Angels.Tests
         [SetUp]
         public void Setup()
         {
+            AngelsCodexNaming.TransportForTests = null;
             string root = Path.GetDirectoryName(Application.dataPath);
             _settingsPath = Path.Combine(root, "ProjectSettings/GeurtsGameForge/com.geurts.gameforge.angels.json");
             _cachePath = Path.Combine(root, "Library/GeurtsGameForge/AngelsAutoSort.json");
@@ -53,6 +54,7 @@ namespace Geurts.GameForge.Angels.Tests
         [TearDown]
         public void Cleanup()
         {
+            AngelsCodexNaming.TransportForTests = null;
             AngelsConfirmation.OpenedForTests = null; AngelsAssetMoves.CancelProgress = null;
             AngelsAutoSort.Disable(); AngelsAutoRename.Disable();
             if (_scenes != null && _scenes.Any(scene => scene.isLoaded && scene.isActive && !string.IsNullOrEmpty(scene.path))) EditorSceneManager.RestoreSceneManagerSetup(_scenes);

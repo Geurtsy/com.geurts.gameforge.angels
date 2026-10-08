@@ -1,0 +1,260 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
+using Geurts.GameForge.Angels.Editor;
+using Geurts.GameForge.God;
+using Geurts.GameForge.God.Editor;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.UIElements;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+using Object = UnityEngine.Object;
+
+namespace Geurts.GameForge.Angels.Tests
+{
+    public sealed partial class AngelsAutoSortTests
+    {
+        private AngelsRenameRules CodexRules() => new AngelsRenameRules { Category = "UserInterface", Images = ANGELS_IMAGE_PURPOSE.TEXTURE_OR_SPRITE,
+            Source = ANGELS_NAMING_SOURCE.CODEX, CodexExecutable = EditorApplication.applicationPath,
+            CodexContext = "First-party user interface icons. Describe only the visible shape and color." };
+        private void EnableCodex() => Assert.That(AngelsAutoRename.Enable(_source, true, CodexRules(), true, true), Is.True);
+        private string Icon(string directory = null, string label = null)
+        {
+            string path = (directory ?? _source) + "/" + (label ?? "capture " + _suffix) + ".png";
+            var pixels = new Texture2D(128, 128, TextureFormat.RGBA32, false);
+            try
+            {
+                var colors = new Color[128 * 128];
+                for (int y = 0; y < 128; y++) for (int x = 0; x < 128; x++)
+                    colors[y * 128 + x] = y >= 20 && y <= 108 && Math.Abs(x - 64) <= (108 - y) / 2 ? Color.green : new Color(0.05f, 0.05f, 0.05f, 1);
+                pixels.SetPixels(colors); pixels.Apply(); File.WriteAllBytes(path, pixels.EncodeToPNG());
+            }
+            finally { Object.DestroyImmediate(pixels); }
+            AssetDatabase.ImportAsset(path); Track(path); return path;
+        }
+        private static AngelsCodexReply GoodReply(string description = "GreenTriangle") => new AngelsCodexReply
+        { Json = "{\"Decision\":\"rename\",\"Description\":\"" + description + "\",\"Reason\":\"The preview shows a green triangle icon.\"}" };
+        private IEnumerator FinishCodex(int seconds = 10)
+        {
+            double limit = EditorApplication.timeSinceStartup + seconds;
+            while (AngelsAutoRename.Inspect().Pending > 0 && !AngelsAutoRename.Inspect().Paused && EditorApplication.timeSinceStartup < limit)
+            { AngelsAutoSort.ProcessPending(); yield return null; }
+            Assert.That(AngelsAutoRename.Inspect().Pending == 0 || AngelsAutoRename.Inspect().Paused, Is.True, NamingStatus());
+        }
+
+        /// <summary>Codex is opt-in, requires explicit context, and includes data/usage and automatic application in the cancel-default review.</summary>
+        [Test] public void CodexEnablementRequiresContextAndReviewsSharing()
+        {
+            Assert.That(AngelsAutoRename.Inspect().Rules.Source, Is.EqualTo(ANGELS_NAMING_SOURCE.FILENAME));
+            var rules = CodexRules(); rules.CodexContext = "";
+            Assert.Throws<InvalidOperationException>(() => AngelsAutoRename.Enable(_source, true, rules, true, true));
+            rules.CodexContext = "First-party icon previews";
+            string review = null;
+            AngelsConfirmation.OpenedForTests = window => { review = window.rootVisualElement.Q<HelpBox>()?.text; window.Close(); };
+            Assert.That(AngelsAutoRename.Enable(_source, true, rules, true, true), Is.False);
+            Assert.That(AngelsAutoRename.Inspect().Enabled, Is.False);
+            Assert.That(review, Does.Contain("account usage").And.Contain("Automatically apply").And.Contain("First-party icon previews").And.Contain("512 pixels"));
+        }
+
+        /// <summary>A real import supplies bounded pixels/context and renames only after validated asynchronous completion, preserving exact GUID/meta bytes.</summary>
+        [UnityTest] public IEnumerator CodexUsesVisualEvidenceAndPreservesIdentity()
+        {
+            AngelsCodexInput captured = null;
+            AngelsCodexNaming.TransportForTests = (input, token) => { captured = input; return Task.FromResult(GoodReply()); };
+            EnableCodex(); string path = Icon(), guid = AssetDatabase.AssetPathToGUID(path); byte[] meta = File.ReadAllBytes(path + ".meta");
+            yield return FinishCodex();
+            string target = _source + "/TEX_UserInterface_GreenTriangle.png";
+            Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(target), NamingStatus()); Assert.That(File.ReadAllBytes(target + ".meta"), Is.EqualTo(meta));
+            Assert.That(captured.Preview.Length, Is.InRange(1, 2 * 1024 * 1024)); Assert.That(captured.Prompt, Does.Contain("OriginalFilename").And.Contain("First-party user interface icons"));
+            Assert.That(captured.Prompt, Does.Not.Contain(_source));
+            var image = new Texture2D(2, 2); try { image.LoadImage(captured.Preview); Assert.That(image.width <= 512 && image.height <= 512, Is.True); } finally { Object.DestroyImmediate(image); }
+        }
+
+        /// <summary>Both confident suggestions are known before applying a combined sort/name move, so equal destinations skip both imports.</summary>
+        [UnityTest] public IEnumerator CodexCollisionsSkipEveryCandidate()
+        {
+            AngelsCodexNaming.TransportForTests = (input, token) => Task.FromResult(GoodReply());
+            CreateFolder(_source + "/A"); CreateFolder(_source + "/B"); Enable(); EnableCodex();
+            string one = Icon(_source + "/A"), two = Icon(_source + "/B"); yield return FinishCodex();
+            Assert.That(File.Exists(one) && File.Exists(two), Is.True, NamingStatus());
+            Assert.That(AngelsAutoRename.Inspect().RecentResults.Count(result => result.Contains("collide")), Is.EqualTo(2));
+        }
+
+        /// <summary>Uncertain visual identity retains the original name, and no filename-derived fallback is invented.</summary>
+        [UnityTest] public IEnumerator UncertainCodexReplyRetainsName()
+        {
+            AngelsCodexNaming.TransportForTests = (input, token) => Task.FromResult(new AngelsCodexReply { Json = "{\"Decision\":\"skip\",\"Description\":\"\",\"Reason\":\"The specific asset identity is unclear.\"}" });
+            EnableCodex(); string path = Icon(); yield return FinishCodex();
+            Assert.That(File.Exists(path), Is.True); Assert.That(AngelsAutoRename.Inspect().Paused, Is.False); Assert.That(NamingStatus(), Does.Contain("identity is unclear"));
+        }
+
+        /// <summary>Malformed, extra, duplicate, malicious or placeholder responses never become asset paths.</summary>
+        [TestCase("{\"Decision\":\"rename\",\"Description\":\"../Escape\",\"Reason\":\"Evidence\"}")]
+        [TestCase("{\"Decision\":\"rename\",\"Description\":\"FinalV2\",\"Reason\":\"Evidence\"}")]
+        [TestCase("{\"Decision\":\"rename\",\"Description\":\"GreenTriangle\",\"Reason\":\"Evidence\",\"Path\":\"outside\"}")]
+        [TestCase("{\"Decision\":\"rename\",\"Description\":\"GreenTriangle\",\"Description\":\"Escape\"}")]
+        [TestCase("{\"Decision\":\"skip\",\"Description\":\"StillRename\",\"Reason\":\"Uncertain\"}")]
+        [TestCase("{\"Decision\":\"rename\",\"Description\":\"Asset123\",\"Reason\":\"Evidence\"}")]
+        [TestCase("{\"Decision\":\"rename\",\"Description\":\"GreenTriangle\",\"Reason\":\"\"}")]
+        [TestCase("not json")]
+        public void InvalidCodexRepliesAreRejected(string json)
+        {
+            string path = Icon(); var rules = CodexRules(); var input = AngelsCodexNaming.Prepare(path, rules);
+            Assert.Throws<IOException>(() => AngelsCodexNaming.Complete(input, new AngelsCodexReply { Json = json }, rules)); Assert.That(File.Exists(path), Is.True);
+        }
+
+        /// <summary>A failure pauses without repeating paid requests or mutating the source.</summary>
+        [UnityTest] public IEnumerator FailedCodexRequestPausesWithoutRetry()
+        {
+            int calls = 0;
+            AngelsCodexNaming.TransportForTests = (input, token) => { Interlocked.Increment(ref calls); return Task.FromResult(new AngelsCodexReply { Failure = "Codex timed out; test the connection." }); };
+            EnableCodex(); string path = Icon(); yield return FinishCodex();
+            Assert.That(AngelsAutoRename.Inspect().Paused, Is.True); Assert.That(File.Exists(path), Is.True);
+            for (int i = 0; i < 5; i++) AngelsAutoSort.ProcessPending(); Assert.That(calls, Is.EqualTo(1));
+        }
+
+        /// <summary>Changing the importer while inference runs invalidates its source snapshot and leaves the original name.</summary>
+        [UnityTest] public IEnumerator ChangedAssetDiscardsCodexReply()
+        {
+            var reply = new TaskCompletionSource<AngelsCodexReply>();
+            AngelsCodexNaming.TransportForTests = (input, token) => reply.Task;
+            EnableCodex(); string path = Icon(); AngelsAutoSort.ProcessPending();
+            var importer = AssetImporter.GetAtPath(path); importer.userData = "Changed after Codex input"; importer.SaveAndReimport();
+            reply.SetResult(GoodReply()); yield return FinishCodex();
+            Assert.That(AngelsAutoRename.Inspect().Paused, Is.True); Assert.That(File.Exists(path), Is.True); Assert.That(NamingStatus(), Does.Contain("changed"));
+        }
+
+        /// <summary>Changing saved naming context while inference runs cannot approve the old result.</summary>
+        [UnityTest] public IEnumerator ChangedContextPausesActiveCodexWork()
+        {
+            var reply = new TaskCompletionSource<AngelsCodexReply>(); AngelsCodexNaming.TransportForTests = (input, token) => reply.Task;
+            EnableCodex(); string path = Icon(); AngelsAutoSort.ProcessPending();
+            var saved = BrickHost.Current.Settings.Load<AngelsAutoSortSettings>(AngelsOperations.PackageId); saved.RenameRules.CodexContext = "Different reviewed domain";
+            BrickHost.Current.Settings.Save(AngelsOperations.PackageId, saved); reply.SetResult(GoodReply()); yield return FinishCodex();
+            Assert.That(AngelsAutoRename.Inspect().Paused, Is.True); Assert.That(File.Exists(path), Is.True);
+        }
+
+        /// <summary>Completed source evidence resumes after reload without another paid naming request.</summary>
+        [Test] public void CompletedCodexEvidenceSurvivesReloadWithoutResend()
+        {
+            EnableCodex(); string path = Icon(); var rules = CodexRules(); var input = AngelsCodexNaming.Prepare(path, rules);
+            var evidence = AngelsCodexNaming.Complete(input, GoodReply(), rules);
+            var cacheType = typeof(AngelsAutoSort).GetNestedType("Cache", BindingFlags.NonPublic);
+            object cache = JsonUtility.FromJson(File.ReadAllText(_cachePath), cacheType);
+            cacheType.GetField("CodexNames").SetValue(cache, new[] { evidence }); File.WriteAllText(_cachePath, JsonUtility.ToJson(cache));
+            int calls = 0; AngelsCodexNaming.TransportForTests = (request, token) => { calls++; return Task.FromResult(GoodReply()); };
+            using (AngelsAutoSort.Attach(BrickHost.Current.Settings))
+            {
+                AngelsAutoSort.ProcessPending(); Assert.That(calls, Is.Zero); Assert.That(AngelsAutoRename.Inspect().Paused, Is.False, NamingStatus());
+                Assert.That(File.Exists(_source + "/TEX_UserInterface_GreenTriangle.png"), Is.True, NamingStatus());
+            }
+        }
+
+        /// <summary>Connection inspection starts no inference; execution shares the reviewed public async connection path without enabling naming.</summary>
+        [UnityTest] public IEnumerator ConnectionOperationChecksWithoutEnablingNaming()
+        {
+            int calls = 0; AngelsCodexNaming.TransportForTests = (input, token) => { Interlocked.Increment(ref calls); return Task.FromResult(new AngelsCodexReply { Json = "{\"Decision\":\"skip\",\"Description\":\"\",\"Reason\":\"Angels connection ready.\"}" }); };
+            var request = new ForgeOperationRequest(AngelsOperations.PackageId, "test_codex_connection", arguments: new Dictionary<string, string> { { "executable", EditorApplication.applicationPath } });
+            Assert.That(ForgeOperations.Inspect(request).Status, Is.EqualTo(FORGE_OPERATION_STATUS.SUCCEEDED)); Assert.That(calls, Is.Zero);
+            var pending = ForgeOperations.ExecuteAsync(request); while (!pending.IsCompleted) yield return null;
+            Assert.That(pending.Result.Status, Is.EqualTo(FORGE_OPERATION_STATUS.SUCCEEDED), pending.Result.Detail);
+            Assert.That(calls, Is.EqualTo(1)); Assert.That(AngelsAutoRename.Inspect().Enabled, Is.False);
+        }
+
+        /// <summary>Opting out cancels active inference and discards late replies.</summary>
+        [UnityTest] public IEnumerator DisableDuringCodexRequestDiscardsLateReply()
+        {
+            var reply = new TaskCompletionSource<AngelsCodexReply>();
+            AngelsCodexNaming.TransportForTests = (input, token) => reply.Task;
+            EnableCodex(); string path = Icon(); AngelsAutoSort.ProcessPending(); AngelsAutoRename.Disable(); reply.SetResult(GoodReply());
+            for (int frame = 0; frame < 5; frame++) { AngelsAutoSort.ProcessPending(); yield return null; }
+            Assert.That(File.Exists(path), Is.True); Assert.That(AngelsAutoRename.Inspect().Enabled, Is.False); Assert.That(AngelsAutoRename.Inspect().Pending, Is.Zero);
+        }
+
+        /// <summary>Reload never resends an interrupted request through the account.</summary>
+        [UnityTest] public IEnumerator ReloadDuringCodexRequestPausesWithoutResend()
+        {
+            int calls = 0; var reply = new TaskCompletionSource<AngelsCodexReply>();
+            AngelsCodexNaming.TransportForTests = (input, token) => { Interlocked.Increment(ref calls); return reply.Task; };
+            EnableCodex(); string path = Icon(); AngelsAutoSort.ProcessPending();
+            double limit = EditorApplication.timeSinceStartup + 5; while (calls == 0 && EditorApplication.timeSinceStartup < limit) yield return null;
+            using (AngelsAutoSort.Attach(BrickHost.Current.Settings))
+            {
+                Assert.That(AngelsAutoRename.Inspect().Paused, Is.True); reply.SetResult(GoodReply());
+                AngelsAutoSort.ProcessPending(); Assert.That(calls, Is.EqualTo(1)); Assert.That(File.Exists(path), Is.True);
+            }
+        }
+
+        /// <summary>Existing/compliant imports and unsupported animation never generate a Codex request.</summary>
+        [UnityTest] public IEnumerator CodexDoesNotQueryOldCompliantOrUnsupportedAssets()
+        {
+            int calls = 0; AngelsCodexNaming.TransportForTests = (input, token) => { Interlocked.Increment(ref calls); return Task.FromResult(GoodReply()); };
+            string old = Icon(); EnableCodex(); AssetDatabase.ImportAsset(old, ImportAssetOptions.ForceUpdate);
+            string compliant = Icon(label: "TEX_UserInterface_Authored" + _suffix);
+            string clip = _source + "/open motion.anim"; AssetDatabase.CreateAsset(new AnimationClip(), clip); Track(clip); AssetDatabase.SaveAssets();
+            yield return FinishCodex(); Assert.That(calls, Is.Zero); Assert.That(File.Exists(old) && File.Exists(compliant) && File.Exists(clip), Is.True);
+        }
+
+        /// <summary>Codex has no project writes, account override environment, external connectors, hooks, shell, browsing or persistent session flags.</summary>
+        [Test] public void CodexArgumentsRetainReadOnlyBoundaries()
+        {
+            var args = AngelsCodexNaming.Arguments("C:/gf/fixture", true);
+            Assert.That(args, Does.Contain("read-only").And.Contain("--ephemeral").And.Contain("--ignore-user-config").And.Contain("--ignore-rules").And.Contain("--image"));
+            Assert.That(args, Does.Not.Contain("danger-full-access"));
+            foreach (string flag in new[] { "shell_tool", "apps", "hooks", "plugins", "multi_agent", "browser_use", "computer_use" }) Assert.That(args, Does.Contain(flag));
+            Assert.That(args, Does.Contain("web_search=\"disabled\"").And.Contain("project_doc_max_bytes=0"));
+        }
+
+        /// <summary>Editor controls save the same Codex rules, expose a sharing warning, and keep opt-out reachable at normal and narrow widths.</summary>
+        [UnityTest] public IEnumerator NoCodeCodexControlsShareSupportedPolicy()
+        {
+            var window = ScriptableObject.CreateInstance<AngelsWindow>();
+            try
+            {
+                window.Show(); yield return null; typeof(AngelsWindow).GetField("_tool", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, 1); window.CreateGUI();
+                var root = window.rootVisualElement; root.Q<ObjectField>("angels_auto_sort_folder").value = AssetDatabase.LoadAssetAtPath<DefaultAsset>(_source);
+                root.Q<TextField>("angels_auto_rename_category").value = "UserInterface"; root.Q<EnumField>("angels_rename_source").value = ANGELS_NAMING_SOURCE.CODEX;
+                root.Q<TextField>("angels_codex_executable").value = EditorApplication.applicationPath;
+                root.Q<TextField>("angels_codex_context").value = "First-party user interface icons";
+                root.Q<Toggle>("angels_auto_sort_first_party").value = true; root.Q<Toggle>("angels_auto_sort_path_review").value = true;
+                var enable = root.Q<Button>("angels_auto_rename_enable"); using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = enable; enable.SendEvent(submit); }
+                Assert.That(AngelsAutoRename.Inspect().Rules.Source, Is.EqualTo(ANGELS_NAMING_SOURCE.CODEX), root.Q<HelpBox>("angels-result").text);
+                foreach (int width in new[] { 900, 540 })
+                {
+                    window.position = new Rect(40, 40, width, 760);
+                    for (int frame = 0; frame < 20; frame++) { window.Repaint(); yield return null; }
+                    var scroll = root.Q<ScrollView>(); scroll.ScrollTo(root.Q<TextField>("angels_codex_executable"));
+                    for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
+                    Capture(window, width, "codex_connection");
+                    scroll.ScrollTo(root.Q<TextField>("angels_codex_context"));
+                    for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
+                    Capture(window, width, "codex_context");
+                    scroll.verticalScroller.value = scroll.verticalScroller.highValue;
+                    for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
+                    Assert.That(root.Q<Button>("angels_auto_rename_disable").worldBound.yMax, Is.LessThanOrEqualTo(760)); Capture(window, width, "codex_actions");
+                }
+            }
+            finally { Object.DestroyImmediate(window); }
+        }
+
+        /// <summary>Opt-in release smoke check asks the real signed-in CLI to identify a synthetic image, without seeding its visible shape/color in context.</summary>
+        [UnityTest] public IEnumerator RealCodexNamesAttachedVisualPreview()
+        {
+            string executable = Environment.GetEnvironmentVariable("GGF_CODEX_REAL");
+            if (string.IsNullOrEmpty(executable)) Assert.Ignore("Real account request is opt-in; set GGF_CODEX_REAL to a signed-in CLI executable for release evidence.");
+            var rules = CodexRules(); rules.CodexExecutable = executable;
+            Assert.That(AngelsAutoRename.Enable(_source, true, rules, true, true), Is.True); string path = Icon(), guid = AssetDatabase.AssetPathToGUID(path);
+            yield return FinishCodex(140);
+            Assert.That(AngelsAutoRename.Inspect().Paused, Is.False, NamingStatus());
+            string target = AssetDatabase.GUIDToAssetPath(guid); Assert.That(target, Does.Contain("TEX_UserInterface_").And.Contain("Green").And.Contain("Triangle"), NamingStatus());
+        }
+    }
+}

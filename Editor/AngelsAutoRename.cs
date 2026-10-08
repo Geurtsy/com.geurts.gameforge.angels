@@ -21,14 +21,27 @@ namespace Geurts.GameForge.Angels.Editor
         [Tooltip("Existing project category spelling in CapitalCamelCase, for example Environment or UserInterface.")] public string Category = "";
         [Tooltip("Choose whether images in this scope are textures/sprites, source artwork/reference, or excluded.")] public ANGELS_IMAGE_PURPOSE Images;
         [Tooltip("Choose the recording purpose for this scope, or exclude ambiguous audio.")] public ANGELS_AUDIO_PURPOSE Audio;
-        internal AngelsRenameRules Copy() => new AngelsRenameRules { Category = Category, Images = Images, Audio = Audio };
-        internal string Identity => Category + "|" + (int)Images + "|" + (int)Audio;
+        [Tooltip("Format the filename locally, or ask Codex for a description using visual evidence.")] public ANGELS_NAMING_SOURCE Source;
+        [Tooltip("Installed signed-in Windows Codex executable. No credentials are stored in Angels.")] public string CodexExecutable = "";
+        [Tooltip("Explicit naming context sent with each visual preview. Do not include private information you do not want sent.")] public string CodexContext = "";
+        internal AngelsRenameRules Copy() => new AngelsRenameRules { Category = Category, Images = Images, Audio = Audio,
+            Source = Source, CodexExecutable = CodexExecutable, CodexContext = CodexContext };
+        internal string Identity => Category + "|" + (int)Images + "|" + (int)Audio + (Source == ANGELS_NAMING_SOURCE.FILENAME ? "" :
+            "|" + (int)Source + "|" + (CodexExecutable ?? "").Length + ":" + CodexExecutable + "|" + (CodexContext ?? "").Length + ":" + CodexContext);
         internal void Validate()
         {
             if (Category == null || !Regex.IsMatch(Category, @"^[A-Z][A-Za-z0-9]*$") || Placeholder(Category))
                 throw new InvalidOperationException("Choose an established, concrete CapitalCamelCase category, such as Environment or UserInterface.");
             if (!Enum.IsDefined(typeof(ANGELS_IMAGE_PURPOSE), Images) || !Enum.IsDefined(typeof(ANGELS_AUDIO_PURPOSE), Audio))
                 throw new InvalidOperationException("Choose a supported image/audio purpose.");
+            if (!Enum.IsDefined(typeof(ANGELS_NAMING_SOURCE), Source)) throw new InvalidOperationException("Choose filename naming or Codex visual naming.");
+            if (Source == ANGELS_NAMING_SOURCE.CODEX)
+            {
+                try { AngelsCodexNaming.ValidateExecutable(CodexExecutable); }
+                catch (Exception error) when (error is ArgumentException || error is IOException) { throw new InvalidOperationException(error.Message); }
+                if (string.IsNullOrWhiteSpace(CodexContext) || CodexContext.Length > 2000 || CodexContext.Any(character => char.IsControl(character) && character != '\n' && character != '\r' && character != '\t'))
+                    throw new InvalidOperationException("Provide useful naming context of 1–2000 characters, such as what these images or materials represent.");
+            }
         }
         internal static bool Placeholder(string value) => Regex.IsMatch(value, @"^(?:New|Final(?:V[0-9]+)?|Stuff|Test|Untitled)(?:[0-9]+)?$", RegexOptions.IgnoreCase);
     }
@@ -84,12 +97,14 @@ namespace Geurts.GameForge.Angels.Editor
     {
         private static readonly Regex _structured = new Regex(@"^[A-Z][A-Z0-9]*_[A-Z][A-Za-z0-9]*_[A-Z][A-Za-z0-9]*$");
         internal static string GuidanceFingerprint() => AngelsAssetMoves.FingerprintWithNaming();
-        internal static void RequireGuidance()
+        internal static void RequireGuidance(bool codex = false)
         {
             string text = CommandmentsIntegration.ReadLocalDocument("GeurtsTechniques/GeurtsForgeSetupTechnique.md");
             var match = Regex.Match(text, @"(?m)^\*\*Version:\*\* (?<value>\d+\.\d+\.\d+)\r?$");
             if (!match.Success || !Version.TryParse(match.Groups["value"].Value, out var version) || version < new Version(1, 2, 0))
                 throw new InvalidOperationException("Update local Commandments to 0.49.0 or newer: automatic renaming requires Forge Setup technique 1.2.0.");
+            if (codex && version < new Version(1, 3, 0))
+                throw new InvalidOperationException("Update local Commandments to 0.50.0 or newer: Codex naming requires Forge Setup technique 1.3.0.");
             string naming = CommandmentsIntegration.ReadLocalDocument("GeurtsTechniques/GeurtsNamingTechnique.md");
             if (!naming.Contains("TYPE_Category_Description")) throw new InvalidOperationException("Compatible local Naming guidance is required.");
         }
@@ -101,6 +116,20 @@ namespace Geurts.GameForge.Angels.Editor
                 throw new InvalidOperationException("Vendor, generated, package and special-folder content is excluded from naming.");
             string prefix = Prefix(path, rules);
             string original = Path.GetFileNameWithoutExtension(path);
+            string existing = ExistingName(path, rules);
+            if (existing != null) return existing;
+            if (rules.Source == ANGELS_NAMING_SOURCE.CODEX) throw new InvalidOperationException("Codex names are resolved asynchronously by the future-import pipeline. This preview only formats filenames.");
+            var words = Regex.Split(original, @"[^A-Za-z0-9]+").Where(word => word.Length > 0).ToArray();
+            if (words.Length == 0 || words.Any(AngelsRenameRules.Placeholder) || !char.IsLetter(words[0][0]))
+                throw new InvalidOperationException("The filename does not establish a concrete description beginning with a letter.");
+            string description = string.Concat(words.Select(word => char.ToUpperInvariant(word[0]) + word.Substring(1)));
+            string proposed = prefix + "_" + rules.Category + "_" + description;
+            if (!_structured.IsMatch(proposed)) throw new InvalidOperationException("The proposed name does not satisfy Commandments naming rules.");
+            return proposed;
+        }
+        internal static string ExistingName(string path, AngelsRenameRules rules)
+        {
+            string prefix = Prefix(path, rules), original = Path.GetFileNameWithoutExtension(path);
             if (_structured.IsMatch(original))
             {
                 if (original.Split('_')[0] != prefix) throw new InvalidOperationException("The existing structured name conflicts with the reviewed asset kind; rename it through a separate authored review.");
@@ -110,15 +139,20 @@ namespace Geurts.GameForge.Angels.Editor
             if (Regex.IsMatch(original, @"^[A-Z][A-Z0-9]*_") || Regex.IsMatch(original, @"^(?:MAT|TEX|SPR|IMG|SND|MUS|VO|AMB|ANIM|ACTRL|AOVR)_", RegexOptions.IgnoreCase) ||
                 original.Any(character => character > 127) || original.Contains("(") || original.Contains(")"))
                 throw new InvalidOperationException("Legacy prefixes, non-ASCII identities and generated duplicate suffixes need a separately authored name.");
-            var words = Regex.Split(original, @"[^A-Za-z0-9]+").Where(word => word.Length > 0).ToArray();
-            if (words.Length == 0 || words.Any(AngelsRenameRules.Placeholder) || !char.IsLetter(words[0][0]))
-                throw new InvalidOperationException("The filename does not establish a concrete description beginning with a letter.");
-            string description = string.Concat(words.Select(word => char.ToUpperInvariant(word[0]) + word.Substring(1)));
-            string proposed = prefix + "_" + rules.Category + "_" + description;
-            if (!_structured.IsMatch(proposed)) throw new InvalidOperationException("The proposed name does not satisfy Commandments naming rules.");
-            return proposed;
+            return null;
         }
-        private static string Prefix(string path, AngelsRenameRules rules)
+        internal static bool ValidDescription(string description) => description != null && Regex.IsMatch(description, @"^[A-Z][A-Za-z0-9]{0,79}$") &&
+            !AngelsRenameRules.Placeholder(description) && !Regex.IsMatch(description, @"^(?:Asset|Image|Texture|Material|Unknown|Untitled)[0-9]*$", RegexOptions.IgnoreCase);
+        internal static void ValidateCodexName(string path, AngelsRenameRules rules, string name)
+        {
+            string prefix = Prefix(path, rules) + "_" + rules.Category + "_";
+            if (rules.Source != ANGELS_NAMING_SOURCE.CODEX || !_structured.IsMatch(name ?? "") || !name.StartsWith(prefix, StringComparison.Ordinal) ||
+                name.Length > 128 || !ValidDescription(name.Substring(prefix.Length)))
+                throw new InvalidOperationException("Codex's proposed description does not satisfy the reviewed type/category and concrete naming rules.");
+            string existing = ExistingName(path, rules);
+            if (existing != null && existing != name) throw new InvalidOperationException("An existing compliant name must remain unchanged.");
+        }
+        internal static string Prefix(string path, AngelsRenameRules rules)
         {
             Type type = AssetDatabase.GetMainAssetTypeAtPath(path);
             if (type == typeof(Material)) return "MAT";

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.4.0",
+  "packageVersion": "0.5.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -31,6 +31,13 @@
       "minimumVersion": "0.47.0",
       "required": true,
       "detail": "Complete compatible project-local Commandments copy; portable root action requires Agent technique 1.3.0. Automatic import sorting requires Forge Setup technique 1.1.0 from Commandments 0.48.0. Automatic renaming requires Forge Setup technique 1.2.0 from Commandments 0.49.0."
+    },
+    {
+      "id": "codex_cli",
+      "kind": "external_tool",
+      "minimumVersion": "",
+      "required": false,
+      "detail": "Optional Windows signed-in Codex executable with exec, structured output, image, ephemeral and ignore-config/rules support. Only explicitly enabled visual naming uses account requests; Commandments 0.50.0 / Forge Setup 1.3.0 required."
     }
   ],
   "features": [
@@ -109,6 +116,22 @@
       "validation": [
         "editor_import_naming_and_reference_preservation",
         "no_code_controls_and_supported_api"
+      ]
+    },
+    {
+      "id": "codex_visual_naming",
+      "description": "Optional reviewed background visual descriptions for future image/material imports through existing Codex sign-in. Fixed type/category, bounded evidence, skip uncertainty, no automatic retry/fallback, source drift and collision guards. Model suggestions are not guaranteed accurate.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [
+        "configure_auto_rename",
+        "test_codex_connection"
+      ],
+      "validation": [
+        "structured_reply_and_source_drift",
+        "cancellation_and_interrupted_request_history",
+        "no_code_controls_and_real_cli_visual_smoke"
       ]
     }
   ],
@@ -200,6 +223,13 @@
     {
       "id": "configure_auto_rename",
       "description": "Enable naming of future first-party imports after explicit category/name-path review, or disable naming and drop queued work.",
+      "source": "Editor/AngelsAutomationProvider.cs",
+      "symbol": "AngelsAutomationProvider",
+      "confirmationRequired": true
+    },
+    {
+      "id": "test_codex_connection",
+      "description": "Review one synthetic asynchronous Codex request through existing sign-in, without sending assets or enabling naming.",
       "source": "Editor/AngelsAutomationProvider.cs",
       "symbol": "AngelsAutomationProvider",
       "confirmationRequired": true

@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
 using Geurts.GameForge.God;
 using Geurts.GameForge.God.Editor;
 using UnityEditor;
@@ -52,6 +54,11 @@ namespace Geurts.GameForge.Angels.Editor
         private static string _pause, _detail = "Automatic sorting is off. Existing assets use the separate reviewed move tool.";
         private static double _nextAttempt;
         private static int _generation;
+        private static readonly Dictionary<string, AngelsCodexName> _codexNames = new Dictionary<string, AngelsCodexName>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, string> _codexSkips = new Dictionary<string, string>(StringComparer.Ordinal);
+        private static Task<AngelsCodexReply> _codexTask;
+        private static AngelsCodexInput _codexInput;
+        private static CancellationTokenSource _codexCancellation;
         public static event Action Changed;
 
         [Serializable]
@@ -63,6 +70,8 @@ namespace Geurts.GameForge.Angels.Editor
             public string NamingPolicy;
             public string[] Known, Pending, Results;
             public string PausedReason;
+            public string CodexInFlight;
+            public AngelsCodexName[] CodexNames;
         }
         private sealed class Lifetime : IDisposable
         {
@@ -124,11 +133,16 @@ namespace Geurts.GameForge.Angels.Editor
             string sourceFolder = settings.SourceFolder; bool includeSubfolders = settings.IncludeSubfolders;
             ValidateScope(sourceFolder); RequireAutoSortGuidance();
             if (settings.Enabled) RequireDestinations();
-            if (settings.RenameEnabled) { settings.RenameRules.Validate(); AngelsAssetNames.RequireGuidance(); }
+            if (settings.RenameEnabled) { settings.RenameRules.Validate(); AngelsAssetNames.RequireGuidance(settings.RenameRules.Source == ANGELS_NAMING_SOURCE.CODEX); }
             string guidance = Fingerprint(settings), folderGuid = AssetDatabase.AssetPathToGUID(sourceFolder);
             string namingPolicy = NamingPolicy(settings);
             string effects = settings.Enabled ? "SORTING: new supported imports move into existing Commandments type folders. Correct type/domain placements remain. " : "Sorting is off; assets retain their folders. ";
             effects += settings.RenameEnabled ? "RENAMING: supported new imports use TYPE_" + settings.RenameRules.Category + "_Description, deriving Description from their filename. Image purpose: " + settings.RenameRules.Images + "; audio purpose: " + settings.RenameRules.Audio + ". Compliant names remain. Prefabs and ambiguous/unsupported names stay unchanged. " : "Renaming is off; filenames remain unchanged. ";
+            if (settings.RenameEnabled && settings.RenameRules.Source == ANGELS_NAMING_SOURCE.CODEX)
+                effects += "\nCODEX VISUAL NAMING replaces filename-derived descriptions for supported images/materials. Automatically apply only concrete suggestions; uncertain suggestions retain the name. " +
+                    "Codex: " + settings.RenameRules.CodexExecutable + "\nNaming context sent with each preview: " + settings.RenameRules.CodexContext +
+                    "\nEach eligible asset sends one preview (at most 512 pixels per side), original filename, reviewed type/category, limited importer/material metadata and this context through your existing Codex sign-in. This uses account usage and sends that content to the service. " +
+                    "No design documents or whole-project scan. Audio/animation are excluded from Codex naming. At most 128 pending imports, one request at a time, 120-second timeout, no automatic retry or local naming fallback. Model suggestions can still be mistaken. ";
             if (!AngelsConfirmation.Confirm("Review automatic asset imports", "Source: " + sourceFolder + (includeSubfolders ? " and ordinary subfolders" : " only") +
                 "\n\n" + effects + "\n\nThese settings share one source scope and baseline. Changing either option replaces that baseline and drops pending work. Only future new imports are eligible; existing assets, reimports, explicit moves and vendor/generated/special content are excluded. GUIDs are retained. Collisions are skipped, never overwritten or renamed to evade a conflict.\n\nYou reviewed string/name/path lookups and external naming contracts for this scope. Saved consent resumes after reload while Angels is enabled. Missing history or changed guidance pauses for review. Earlier changes remain after a failure; no rollback is provided. Disable either option at any time.")) return false;
             return AngelsOperations.Run(() =>
@@ -141,7 +155,7 @@ namespace Geurts.GameForge.Angels.Editor
                 foreach (string guid in baseline) ForgeProjectPaths.SafePath(AngelsOperations.ProjectRoot, AssetDatabase.GUIDToAssetPath(guid));
                 var cache = new Cache { PolicyVersion = Policy, SourceFolder = sourceFolder, SourceGuid = folderGuid, IncludeSubfolders = includeSubfolders,
                     Guidance = guidance, SortingEnabled = settings.Enabled, NamingPolicy = namingPolicy, Known = baseline.Distinct(StringComparer.Ordinal).ToArray(), Pending = Array.Empty<string>(), Results = Array.Empty<string>() };
-                WriteCache(cache); Store.Save(AngelsOperations.PackageId, settings);
+                StopCodex(); WriteCache(cache); Store.Save(AngelsOperations.PackageId, settings);
                 Unschedule(); _settings = settings; _cache = cache; _known.Clear(); _known.UnionWith(cache.Known); _pending.Clear(); _results.Clear(); _pause = null;
                 _detail = "Automatic imports enabled for " + sourceFolder + ". Sort: " + settings.Enabled + "; rename: " + settings.RenameEnabled + ". Existing assets were recorded and will stay unchanged. Waiting for new imports.";
                 Notify(); return true;
@@ -167,7 +181,7 @@ namespace Geurts.GameForge.Angels.Editor
             }
             if (rename) settings.RenameEnabled = false; else settings.Enabled = false;
             Store.Save(AngelsOperations.PackageId, settings);
-            _settings = settings; _pending.Clear(); Unschedule();
+            _settings = settings; _pending.Clear(); Unschedule(); StopCodex();
             // Narrowing an existing consent cannot authorize new content. Preserve a prior pause until a fresh review.
             if (!AnyEnabled(settings)) _pause = null;
             if (_cache != null)
@@ -184,7 +198,9 @@ namespace Geurts.GameForge.Angels.Editor
 
         internal static IDisposable Attach(BrickSettingsStore store)
         {
-            Detach(); _generation++; _store = store; _attached = true;
+            Detach(); AngelsCodexNaming.StartLifetime(); _generation++; _store = store; _attached = true;
+            AssemblyReloadEvents.beforeAssemblyReload += BeforeAssemblyReload;
+            EditorApplication.quitting += BeforeAssemblyReload;
             ForgeLog.RegisterTopics("Angels");
             try
             {
@@ -197,8 +213,17 @@ namespace Geurts.GameForge.Angels.Editor
                     _cache.Known.Concat(_cache.Pending).Any(guid => !ValidGuid(guid)) || _cache.Pending.Except(_cache.Known).Any())
                     throw new IOException("Import history does not match the saved policy. Review and enable again.");
                 _known.UnionWith(_cache.Known); _pending.UnionWith(_cache.Pending);
+                var codex = _cache.CodexNames ?? Array.Empty<AngelsCodexName>();
+                if (codex.Length > AngelsCodexNaming.PendingLimit || codex.Any(name => name == null || !ValidGuid(name.Guid) || !_pending.Contains(name.Guid) ||
+                    name.Source == null || name.Source.Length > 259 || name.Name?.Length > 128 || name.Reason?.Length > 240 ||
+                    !Regex.IsMatch(name.SourceHash ?? "", "^[A-F0-9]{64}$") || !Regex.IsMatch(name.MetaHash ?? "", "^[A-F0-9]{64}$") ||
+                    name.RulesHash != AngelsCodexNaming.TextHash(_settings.RenameRules?.Identity ?? "")) || codex.Select(name => name.Guid).Distinct().Count() != codex.Length)
+                    throw new IOException("Codex naming history is malformed or mismatched. Review enablement again.");
+                foreach (var name in codex) _codexNames.Add(name.Guid, name);
                 _results.AddRange((_cache.Results ?? Array.Empty<string>()).Take(64));
                 _pause = string.IsNullOrEmpty(_cache.PausedReason) ? null : _cache.PausedReason;
+                if (!string.IsNullOrEmpty(_cache.CodexInFlight))
+                    _pause = "A Codex request was interrupted by reload or shutdown. Review enablement again; it will not be resent automatically.";
                 _detail = _pause == null ? "Saved import policy resumed. Existing assets and reimports stay in place." : "Paused: " + _pause;
                 if (_pause == null && _pending.Count > 0) Schedule();
             }
@@ -208,7 +233,16 @@ namespace Geurts.GameForge.Angels.Editor
 
         private static void Detach()
         {
-            Unschedule(); _attached = false; _store = null; _cache = null; _known.Clear(); _pending.Clear(); _results.Clear(); _pause = null;
+            AssemblyReloadEvents.beforeAssemblyReload -= BeforeAssemblyReload;
+            EditorApplication.quitting -= BeforeAssemblyReload;
+            Unschedule(); StopCodex(); AngelsCodexNaming.StopLifetime(); _attached = false; _store = null; _cache = null; _known.Clear(); _pending.Clear(); _results.Clear(); _pause = null;
+        }
+        private static void BeforeAssemblyReload() { AngelsCodexNaming.StopLifetime(); StopCodex(false); }
+        private static void StopCodex(bool clear = true)
+        {
+            _codexCancellation?.Cancel(); _codexCancellation?.Dispose(); _codexCancellation = null;
+            _codexTask = null; _codexInput = null;
+            if (clear) { _codexNames.Clear(); _codexSkips.Clear(); if (_cache != null) _cache.CodexInFlight = ""; }
         }
 
         internal static void OwnerStopping()
@@ -239,7 +273,8 @@ namespace Geurts.GameForge.Angels.Editor
                     changed = true; _pending.Add(guid);
                 }
                 if (!changed) return;
-                if (_known.Count > HistoryLimit || _pending.Count > QueueLimit) { Pause("Import history or queue limit exceeded. Choose a smaller folder and review enablement again.", true); return; }
+                if (_known.Count > HistoryLimit || _pending.Count > QueueLimit || UsesCodex && _pending.Count > AngelsCodexNaming.PendingLimit)
+                { Pause("Import history or queue limit exceeded (Codex supports 128 pending imports). Choose smaller import batches and review enablement again.", true); return; }
                 Persist(); if (_pending.Count > 0 && !_processing) Schedule(); Notify();
             }
             catch (Exception error) { Pause("Could not record new imports: " + error.Message, false); }
@@ -261,6 +296,7 @@ namespace Geurts.GameForge.Angels.Editor
             try
             {
                 RequireConsent();
+                if (UsesCodex && ResolveCodex()) return;
                 var plans = new Dictionary<string, string>(StringComparer.Ordinal);
                 var skips = new Dictionary<string, string>(StringComparer.Ordinal);
                 var namingSkips = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -278,7 +314,22 @@ namespace Geurts.GameForge.Angels.Editor
                         string name = Path.GetFileName(path);
                         if (_settings.RenameEnabled)
                         {
-                            try { name = AngelsAssetNames.Suggest(path, _settings.RenameRules) + Path.GetExtension(path); }
+                            try
+                            {
+                                if (UsesCodex)
+                                {
+                                    string existing = AngelsAssetNames.ExistingName(path, _settings.RenameRules);
+                                    if (existing != null) name = existing + Path.GetExtension(path);
+                                    else if (_codexNames.TryGetValue(guid, out var suggestion))
+                                    {
+                                        suggestion.RequireCurrent(_settings.RenameRules);
+                                        if (string.IsNullOrEmpty(suggestion.Name)) throw new InvalidOperationException("Codex skipped: " + suggestion.Reason);
+                                        name = suggestion.Name + Path.GetExtension(path);
+                                    }
+                                    else throw new InvalidOperationException(_codexSkips.TryGetValue(guid, out string skip) ? skip : "No verified Codex suggestion is available.");
+                                }
+                                else name = AngelsAssetNames.Suggest(path, _settings.RenameRules) + Path.GetExtension(path);
+                            }
                             catch (InvalidOperationException error) { namingSkips[guid] = error.Message; }
                         }
                         string target = folder + "/" + name;
@@ -299,7 +350,8 @@ namespace Geurts.GameForge.Angels.Editor
                     else if (collisions.Contains(path)) Record("Skipped " + path + ": new imports collide at the same destination.");
                     else candidates[path] = plans[path];
                 }
-                var rows = AngelsAssetMoves.PreviewImported(candidates, _settings.RenameEnabled ? _settings.RenameRules : null);
+                var proofs = _codexNames.Values.ToDictionary(name => name.Source, name => name, StringComparer.Ordinal);
+                var rows = AngelsAssetMoves.PreviewImported(candidates, _settings.RenameEnabled ? _settings.RenameRules : null, proofs);
                 foreach (var row in rows)
                     if (string.IsNullOrEmpty(row.Destination)) Record("Skipped " + row.Source + ": " + row.Outcome);
                     else row.PathReferencesReviewed = true; // This exact import scope has saved, reviewed path-loader consent.
@@ -311,13 +363,49 @@ namespace Geurts.GameForge.Angels.Editor
                 finally
                 {
                     foreach (var row in ready) Record(row.Source + " → " + row.Destination + ": " + row.Outcome);
-                    foreach (string guid in batch) _pending.Remove(guid);
+                    foreach (string guid in batch) { _pending.Remove(guid); _codexNames.Remove(guid); _codexSkips.Remove(guid); }
                     Persist();
                 }
                 _detail = "New-import batch checked. " + ready.Count(row => AssetDatabase.GUIDToAssetPath(row.Guid) == row.Destination) + " organized/renamed; " + _pending.Count + " pending. See recent results for exclusions.";
             }
             catch (Exception error) { Pause("Automatic imports stopped: " + error.Message + " Earlier completed moves remain. Review and enable again to resume.", true); }
             finally { _processing = false; if (_pending.Count == 0 || _pause != null) Unschedule(); Notify(); }
+        }
+
+        private static bool UsesCodex => _settings.RenameEnabled && _settings.RenameRules?.Source == ANGELS_NAMING_SOURCE.CODEX;
+        // Resolve the complete bounded pending set before any move, so colliding suggestions cannot choose a winner across batches.
+        private static bool ResolveCodex()
+        {
+            if (_pending.Count > AngelsCodexNaming.PendingLimit) throw new IOException("Codex supports at most 128 pending imports. Review enablement before importing a smaller batch.");
+            if (_codexTask != null)
+            {
+                if (!_codexTask.IsCompleted) return true;
+                var result = AngelsCodexNaming.Complete(_codexInput, _codexTask.GetAwaiter().GetResult(), _settings.RenameRules);
+                if (_pending.Contains(result.Guid))
+                {
+                    _codexNames[result.Guid] = result;
+                    Record((string.IsNullOrEmpty(result.Name) ? "Codex skipped " : "Codex suggested " + result.Name + " for ") + result.Source + ": " + result.Reason);
+                }
+                _cache.CodexInFlight = ""; _codexTask = null; _codexInput = null; _codexCancellation.Dispose(); _codexCancellation = null; Persist();
+            }
+            foreach (string guid in _pending.OrderBy(value => AssetDatabase.GUIDToAssetPath(value), StringComparer.Ordinal))
+            {
+                if (_codexNames.ContainsKey(guid) || _codexSkips.ContainsKey(guid)) continue;
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                try
+                {
+                    if (string.IsNullOrEmpty(path) || !InScope(path) || AngelsAssetMoves.ProtectedLocation(path)) continue;
+                    if (AngelsAssetNames.ExistingName(path, _settings.RenameRules) != null) continue;
+                    var input = AngelsCodexNaming.Prepare(path, _settings.RenameRules);
+                    RequireConsent(); _cache.CodexInFlight = guid; Persist();
+                    _codexInput = input; _codexCancellation = new CancellationTokenSource();
+                    _codexTask = AngelsCodexNaming.RequestAsync(input, _codexCancellation.Token);
+                    _detail = "Asking Codex about " + Path.GetFileName(path) + ". " + _pending.Count + " new imports pending; no assets change until naming checks finish.";
+                    return true;
+                }
+                catch (InvalidOperationException error) { _codexSkips[guid] = error.Message; }
+            }
+            return false;
         }
 
         private static void RequireConsent()
@@ -328,7 +416,7 @@ namespace Geurts.GameForge.Angels.Editor
                 throw new InvalidOperationException("Saved import settings changed. Review enablement again.");
             ValidateScope(_settings.SourceFolder);
             RequireAutoSortGuidance();
-            if (_settings.RenameEnabled) { _settings.RenameRules.Validate(); AngelsAssetNames.RequireGuidance(); }
+            if (_settings.RenameEnabled) { _settings.RenameRules.Validate(); AngelsAssetNames.RequireGuidance(UsesCodex); }
             if (AssetDatabase.AssetPathToGUID(_settings.SourceFolder) != _cache.SourceGuid || Fingerprint(_settings) != _cache.Guidance)
                 throw new InvalidOperationException("The source identity or local guidance changed. Review enablement again.");
             var foundation = CommandmentsIntegration.InspectLocalFoundation();
@@ -378,12 +466,13 @@ namespace Geurts.GameForge.Angels.Editor
         {
             if (_cache == null) return;
             _cache.Known = _known.OrderBy(guid => guid, StringComparer.Ordinal).ToArray(); _cache.Pending = _pending.OrderBy(guid => guid, StringComparer.Ordinal).ToArray();
+            _cache.CodexNames = _codexNames.Values.Select(name => name.Copy()).ToArray();
             _cache.Results = _results.ToArray(); _cache.PausedReason = _pause; WriteCache(_cache);
         }
         private static void Record(string result) { _results.Insert(0, result); if (_results.Count > 64) _results.RemoveAt(64); }
         private static void Pause(string reason, bool persist)
         {
-            _pause = reason; _detail = "Paused: " + reason; Unschedule(); Record(_detail);
+            _pause = reason; _detail = "Paused: " + reason; Unschedule(); StopCodex(false); Record(_detail);
             if (persist) try { Persist(); } catch (Exception error) { _detail += " Import history could not be saved: " + error.Message; }
             if (ForgeLog.CaptureAvailable) ForgeLog.Error(_detail, FORGE_AUDIENCE.DEVELOPER, null, "Angels"); Notify();
         }

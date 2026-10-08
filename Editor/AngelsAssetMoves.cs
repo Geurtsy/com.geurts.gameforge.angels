@@ -27,6 +27,7 @@ namespace Geurts.GameForge.Angels.Editor
         internal byte[] SourceHash, MetaHash;
         internal bool ImportOnly;
         internal AngelsRenameRules RenameRules;
+        internal AngelsCodexName CodexName;
         private void DestinationChanged() { PathReferencesReviewed = false; }
     }
 
@@ -52,8 +53,8 @@ namespace Geurts.GameForge.Angels.Editor
         }
         /// <summary>Previews only explicitly selected regular first-party assets. Unsupported assets remain visible as excluded rows.</summary>
         public static List<AngelsAssetMove> Preview(IEnumerable<string> selectedPaths) => PreviewCore(selectedPaths, null, null);
-        internal static List<AngelsAssetMove> PreviewImported(IReadOnlyDictionary<string, string> destinations, AngelsRenameRules rules) => PreviewCore(destinations.Keys, destinations, rules);
-        private static List<AngelsAssetMove> PreviewCore(IEnumerable<string> selectedPaths, IReadOnlyDictionary<string, string> destinations, AngelsRenameRules rules)
+        internal static List<AngelsAssetMove> PreviewImported(IReadOnlyDictionary<string, string> destinations, AngelsRenameRules rules, IReadOnlyDictionary<string, AngelsCodexName> codex = null) => PreviewCore(destinations.Keys, destinations, rules, codex);
+        private static List<AngelsAssetMove> PreviewCore(IEnumerable<string> selectedPaths, IReadOnlyDictionary<string, string> destinations, AngelsRenameRules rules, IReadOnlyDictionary<string, AngelsCodexName> codex = null)
         {
             string root = AngelsOperations.ProjectRoot;
             var folders = ForgeProjectLayout.Read(root);
@@ -63,6 +64,7 @@ namespace Geurts.GameForge.Angels.Editor
             foreach (string path in selected.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(item => item, StringComparer.Ordinal))
             {
                 var row = new AngelsAssetMove { Source = path, Guid = AssetDatabase.AssetPathToGUID(path), Outcome = "Not applied", ImportOnly = destinations != null, RenameRules = rules?.Copy() };
+                if (codex != null && codex.TryGetValue(path, out var name)) row.CodexName = name.Copy();
                 try
                 {
                     ValidateSource(root, path);
@@ -130,7 +132,7 @@ namespace Geurts.GameForge.Angels.Editor
                 finally { if (review) EditorUtility.ClearProgressBar(); }
             });
         }
-        private static string Identity(AngelsAssetMove row) => row.Source + "\0" + row.Destination + "\0" + row.Guid + "\0" + row.PathReferencesReviewed + "\0" + row.Selected + "\0" + row.ImportOnly + "\0" + row.RenameRules?.Identity;
+        private static string Identity(AngelsAssetMove row) => row.Source + "\0" + row.Destination + "\0" + row.Guid + "\0" + row.PathReferencesReviewed + "\0" + row.Selected + "\0" + row.ImportOnly + "\0" + row.RenameRules?.Identity + "\0" + (row.CodexName == null ? "" : JsonUtility.ToJson(row.CodexName));
         private static void CheckBatch(string root, AngelsAssetMove[] rows, string[] folders)
         {
             if (rows.Select(item => item.Source).Distinct(StringComparer.OrdinalIgnoreCase).Count() != rows.Length || rows.Select(item => item.Destination).Distinct(StringComparer.OrdinalIgnoreCase).Count() != rows.Length)
@@ -164,6 +166,7 @@ namespace Geurts.GameForge.Angels.Editor
             var addressables = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == "com.unity.addressables");
             if (addressables != null) throw new InvalidOperationException("Addressables is installed. This first release cannot certify its selected entry/path state, so asset moves are excluded until a supported scoped integration is available.");
         }
+        internal static void ValidateNamingSource(string path) => ValidateSource(AngelsOperations.ProjectRoot, path);
         private static void ValidateDestination(string root, AngelsAssetMove row, string[] folders)
         {
             string target = ForgeProjectPaths.SafePath(root, row.Destination);
@@ -177,8 +180,15 @@ namespace Geurts.GameForge.Angels.Editor
                 throw new InvalidOperationException("The destination purpose does not match this asset type: " + folder);
             if (row.ImportOnly && row.RenameRules != null && Path.GetFileName(row.Source) != Path.GetFileName(row.Destination))
             {
-                if (Path.GetFileName(row.Destination) != AngelsAssetNames.Suggest(row.Source, row.RenameRules) + Path.GetExtension(row.Source))
-                    throw new InvalidOperationException("The imported naming plan changed. Review the naming policy again.");
+                if (row.RenameRules.Source == ANGELS_NAMING_SOURCE.CODEX)
+                {
+                    if (row.CodexName == null || row.CodexName.Source != row.Source || row.CodexName.Guid != row.Guid ||
+                        Path.GetFileName(row.Destination) != row.CodexName.Name + Path.GetExtension(row.Source))
+                        throw new InvalidOperationException("The Codex naming plan changed or has no matching source evidence.");
+                    row.CodexName.RequireCurrent(row.RenameRules);
+                }
+                else if (Path.GetFileName(row.Destination) != AngelsAssetNames.Suggest(row.Source, row.RenameRules) + Path.GetExtension(row.Source))
+                        throw new InvalidOperationException("The imported naming plan changed. Review the naming policy again.");
             }
             else if (Path.GetFileName(row.Source) != Path.GetFileName(row.Destination)) throw new InvalidOperationException("Reviewed organization moves retain filenames; enable the separate automatic naming policy for new imports.");
             if (string.Equals(row.Source, row.Destination, StringComparison.OrdinalIgnoreCase) || File.Exists(target) || Directory.Exists(target) || File.Exists(target + ".meta") || !string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(row.Destination)))

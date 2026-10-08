@@ -16,13 +16,18 @@ namespace Geurts.GameForge.Angels.Editor
         [SerializeField, Tooltip("Reviewed CapitalCamelCase category for new imported asset names.")] private string _renameCategory = "";
         [SerializeField, Tooltip("Explicit semantic purpose of images in the shared import scope.")] private ANGELS_IMAGE_PURPOSE _renameImages;
         [SerializeField, Tooltip("Explicit semantic purpose of recordings in the shared import scope.")] private ANGELS_AUDIO_PURPOSE _renameAudio;
+        [SerializeField, Tooltip("Local filename formatting or optional Codex visual naming.")] private ANGELS_NAMING_SOURCE _renameSource;
+        [SerializeField, Tooltip("Explicit installed Codex executable used after review.")] private string _renameCodex = "";
+        [SerializeField, Tooltip("Naming context sent with previews after explicit enablement.")] private string _renameContext = "";
         private bool _renameDraftLoaded;
+        private string _codexConnection = "Codex connection not checked.";
 
         private void DrawAutoSort()
         {
             var state = AngelsAutoSort.Inspect();
             var renameState = AngelsAutoRename.Inspect();
-            if (!_renameDraftLoaded) { _renameCategory = renameState.Rules.Category; _renameImages = renameState.Rules.Images; _renameAudio = renameState.Rules.Audio; _renameDraftLoaded = true; }
+            if (!_renameDraftLoaded) { _renameCategory = renameState.Rules.Category; _renameImages = renameState.Rules.Images; _renameAudio = renameState.Rules.Audio;
+                _renameSource = renameState.Rules.Source; _renameCodex = renameState.Rules.CodexExecutable; _renameContext = renameState.Rules.CodexContext; _renameDraftLoaded = true; }
             if (string.IsNullOrEmpty(_sortFolder)) { _sortFolder = state.Settings.SourceFolder; _sortRecursive = state.Settings.IncludeSubfolders; }
             var section = new Foldout { text = "Automatic imports: sorting and renaming" + (state.Paused || renameState.Paused ? " · ⚠ Warning: paused" : ""), value = true, viewDataKey = "angels_auto_sort" };
             section.AddToClassList("forge-card"); _content.Add(section);
@@ -70,11 +75,14 @@ namespace Geurts.GameForge.Angels.Editor
             string status = state.Enabled ? state.Paused ? "Paused" : state.Active ? "Enabled" : "Waiting for Angels" : "Off";
             var statusBox = new HelpBox((state.Paused ? "Warning: " : "Information: ") + status + " — " + state.Detail +
                 (state.Enabled ? "\nSaved source: " + state.SourceFolder + (state.IncludeSubfolders ? " (including subfolders)" : " (this folder only)") +
-                "\nSaved naming category: " + state.Rules.Category + "; images: " + state.Rules.Images + "; audio: " + state.Rules.Audio : ""),
+                "\nSaved naming category: " + state.Rules.Category + "; images: " + state.Rules.Images + "; audio: " + state.Rules.Audio + "; naming source: " + state.Rules.Source : ""),
                 state.Paused ? HelpBoxMessageType.Warning : HelpBoxMessageType.Info) { name = "angels_auto_rename_status" };
             statusBox.style.borderLeftColor = state.Paused ? ForgeEditorTheme.Warning : ForgeEditorTheme.Border; section.Add(statusBox);
             var information = new HelpBox("Information: names use TYPE_Category_Description. Choose your established category spelling. Example: brick wall.mat becomes MAT_Environment_BrickWall.mat. Compliant names retain their category. Prefabs, scripts, scenes, ambiguous names and collisions are skipped. Sorting can still organize an asset whose rename is skipped.", HelpBoxMessageType.Info);
             information.style.borderLeftColor = ForgeEditorTheme.Text; section.Add(information);
+            var source = new EnumField("Choose descriptions using", _renameSource) { name = "angels_rename_source" };
+            source.RegisterValueChangedCallback(evt => { _renameSource = (ANGELS_NAMING_SOURCE)evt.newValue; _sortPathsReviewed = false; Refresh(); });
+            source.style.marginBottom = 8; section.Add(source);
             var category = new TextField("Naming category") { value = _renameCategory, name = "angels_auto_rename_category", isDelayed = true };
             category.RegisterValueChangedCallback(evt => { _renameCategory = evt.newValue; _sortPathsReviewed = false; Refresh(); }); section.Add(category);
             var images = new EnumField("Images in this scope", _renameImages) { name = "angels_auto_rename_images" };
@@ -82,14 +90,15 @@ namespace Geurts.GameForge.Angels.Editor
             var audio = new EnumField("Audio in this scope", _renameAudio) { name = "angels_auto_rename_audio" };
             audio.RegisterValueChangedCallback(evt => { _renameAudio = (ANGELS_AUDIO_PURPOSE)evt.newValue; _sortPathsReviewed = false; Refresh(); }); section.Add(audio);
             foreach (var control in new VisualElement[] { category, images, audio }) control.style.marginBottom = 8;
-            var rules = new AngelsRenameRules { Category = _renameCategory, Images = _renameImages, Audio = _renameAudio };
+            if (_renameSource == ANGELS_NAMING_SOURCE.CODEX) DrawCodexNaming(section);
+            var rules = DraftRenameRules();
             try { rules.Validate(); }
             catch (Exception error)
             {
                 bool warning = state.Enabled || !string.IsNullOrEmpty(_renameCategory);
                 var finding = new HelpBox((warning ? "Warning: " : "Information: ") + error.Message, warning ? HelpBoxMessageType.Warning : HelpBoxMessageType.Info);
                 finding.style.borderLeftColor = warning ? ForgeEditorTheme.Warning : ForgeEditorTheme.Text; section.Add(finding);
-                if (warning) section.text += " · ⚠ Warning: category required";
+                if (warning) section.text += " · ⚠ Warning: check naming settings";
             }
             var enable = new Button(() => Action(() => AngelsAutoRename.Enable(_sortFolder, _sortRecursive, rules, _sortFirstParty, _sortPathsReviewed) ? "Saved automatic naming policy. Existing names remain unchanged." : "Naming review cancelled; saved policy unchanged."))
                 { text = state.Enabled ? "Review and enable naming with these settings" : "Review and enable automatic renaming", name = "angels_auto_rename_enable" };
@@ -102,6 +111,46 @@ namespace Geurts.GameForge.Angels.Editor
                 finally { Refresh(); }
             }) { text = "Disable automatic renaming", name = "angels_auto_rename_disable" };
             disable.SetEnabled(state.Enabled); section.Add(disable);
+        }
+        private AngelsRenameRules DraftRenameRules() => new AngelsRenameRules { Category = _renameCategory, Images = _renameImages, Audio = _renameAudio,
+            Source = _renameSource, CodexExecutable = _renameCodex, CodexContext = _renameContext };
+        private void DrawCodexNaming(VisualElement parent)
+        {
+            var section = new Foldout { text = "Codex connection and naming context", value = true, viewDataKey = "angels_codex_naming" };
+            section.style.marginTop = 16; section.style.marginBottom = 16; parent.Add(section);
+            var warning = new HelpBox("Warning: Codex receives a small image or material preview, original filename, limited metadata, category and the context below through your existing sign-in. This uses account usage. Confident suggestions apply automatically after your enablement review; uncertain names are skipped. Suggestions can still be mistaken. Audio and animation are excluded from Codex naming.", HelpBoxMessageType.Warning);
+            warning.style.borderLeftColor = ForgeEditorTheme.Warning; section.Add(warning);
+            var executable = new TextField("Codex application") { value = _renameCodex, isDelayed = true, name = "angels_codex_executable" };
+            executable.RegisterValueChangedCallback(evt => { _renameCodex = evt.newValue; _sortPathsReviewed = false; _codexConnection = "Codex connection not checked."; Refresh(); }); section.Add(executable);
+            var find = new Button(() => Action(() =>
+            {
+                string found = AngelsCodexNaming.FindExecutable();
+                if (string.IsNullOrEmpty(found)) return "Codex was not found. Choose its installed codex.exe below, sign in through Codex, then test the connection.";
+                _renameCodex = found; _sortPathsReviewed = false; _codexConnection = "Codex found; connection not checked."; return _codexConnection;
+            })) { text = "Find installed Codex", name = "angels_codex_find" };
+            section.Add(find);
+            section.Add(new Button(() => Action(() =>
+            {
+                string selected = EditorUtility.OpenFilePanel("Choose installed Codex application", Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "exe");
+                if (string.IsNullOrEmpty(selected)) return "Codex selection cancelled.";
+                _renameCodex = AngelsCodexNaming.ValidateExecutable(selected); _sortPathsReviewed = false; _codexConnection = "Codex selected; connection not checked."; return _codexConnection;
+            })) { text = "Choose Codex application", name = "angels_codex_choose" });
+            var check = new Button(CheckCodexConnection) { text = "Test Codex connection", name = "angels_codex_check" };
+            check.AddToClassList("angels-mutation"); section.Add(check);
+            section.Add(Wrapped(_codexConnection));
+            var context = new TextField("Naming context") { value = _renameContext, multiline = true, isDelayed = true, maxLength = 2000, name = "angels_codex_context" };
+            context.style.minHeight = 64;
+            context.RegisterValueChangedCallback(evt => { _renameContext = evt.newValue; _sortPathsReviewed = false; Refresh(); }); section.Add(context);
+            var help = new HelpBox("Information: describe what these assets represent and any naming vocabulary. Example: 'Environment surface textures; describe the visible material and retain Albedo or Normal only when evidence supports that map role.' Codex does not read your game-design documents. One request runs at a time, with a two-minute timeout and a limit of 128 pending imports. Connection failures pause the policy until you review it again.", HelpBoxMessageType.Info);
+            help.style.borderLeftColor = ForgeEditorTheme.Text; section.Add(help);
+            foreach (var element in section.Children()) element.style.marginBottom = 8;
+        }
+        private async void CheckCodexConnection()
+        {
+            if (Busy) return;
+            try { _codexConnection = "Checking Codex connection…"; ShowResult(_codexConnection, false); var result = await AngelsCodexNaming.CheckConnectionAsync(_renameCodex, _lifetime.Token); _codexConnection = result.Detail; ShowResult(_codexConnection, false); }
+            catch (Exception error) { _codexConnection = error.Message; ShowResult(_codexConnection, true); }
+            finally { if (this != null) Refresh(); }
         }
     }
 }
