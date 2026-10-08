@@ -353,7 +353,7 @@ namespace Geurts.GameForge.Angels.Editor
                     catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { cleanupFailed = true; }
                 try { ForgeProjectPaths.SafePath(input.Root, relative); if (Directory.Exists(directory)) Directory.Delete(directory, false); }
                 catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { cleanupFailed = true; }
-                if (cleanupFailed) { reply.Json = null; reply.Failure = "Codex temporary preview cleanup could not finish. Review Library/GeurtsGameForge/AngelsCodex before enabling again; no automatic retry occurs."; }
+                if (cleanupFailed) { reply.Cancelled = false; reply.Json = null; reply.Failure = "Codex temporary preview cleanup could not finish. Review Library/GeurtsGameForge/AngelsCodex before enabling again; no automatic retry occurs."; }
             }
             return reply;
         }

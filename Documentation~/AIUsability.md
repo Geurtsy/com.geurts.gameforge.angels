@@ -53,7 +53,7 @@ See [the local Help and setup workflow](../README.md#automatic-asset-sorting). A
 
 ## Codex connection and rules
 
-`AngelsRenameRules.Source` defaults to `FILENAME`. Set `CODEX`, an explicit `CodexExecutable` and bounded `CodexContext` to select the reviewed background visual workflow. This uses the same `configure_auto_rename` operation and automatic import pipeline; `PreviewName` remains a local filename/compliant-name preview and never dispatches an AI request. See [Codex setup, data, usage, supported types and failure behavior](../README.md#codex-assisted-automatic-naming).
+`AngelsRenameRules.Source` defaults to `FILENAME`. Set `CODEX`, an explicit `CodexExecutable` and bounded `CodexContext` to select the reviewed background visual workflow. This uses the same `configure_auto_rename` operation and automatic import pipeline. `PreviewName` never dispatches an AI request: filename mode formats locally; Codex mode preserves compliant names and rejects other names that need asynchronous visual evidence. See [Codex setup, data, usage, supported types and failure behavior](../README.md#codex-assisted-automatic-naming).
 
 `AngelsCodexNaming.FindExecutable()` reads installed Windows paths only. Await `CheckConnectionAsync(executable, cancellation)` for a separately confirmed synthetic request, or await `test_codex_connection` with string argument `executable`. `AngelsCodexConnectionResult` has Connected, Cancelled and Detail. Neither inspection nor connection checking enables naming or queries existing assets. No runtime AI, peer dependency, credential storage or automatic CLI installation is added.
 

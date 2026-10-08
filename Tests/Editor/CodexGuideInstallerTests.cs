@@ -208,7 +208,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
                             root.SendEvent(key);
                         }
                     }
-                    UnityEditor.EditorApplication.delayCall += () => { if (window) window.Close(); };
+                    root.schedule.Execute(window.Close);
                 };
                 Assert.That(CodexGuideInstaller.Install(_project, _destination, CodexGuideConfirmation.Confirm),
                     Is.EqualTo(action == "install"));
