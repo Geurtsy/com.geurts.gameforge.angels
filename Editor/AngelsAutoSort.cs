@@ -109,7 +109,7 @@ namespace Geurts.GameForge.Angels.Editor
                 var cache = new Cache { PolicyVersion = Policy, SourceFolder = sourceFolder, SourceGuid = folderGuid, IncludeSubfolders = includeSubfolders,
                     Guidance = guidance, Known = baseline.Distinct(StringComparer.Ordinal).ToArray(), Pending = Array.Empty<string>(), Results = Array.Empty<string>() };
                 WriteCache(cache);
-                Store.SaveJson(AngelsOperations.PackageId, JsonUtility.ToJson(settings));
+                Store.Save(AngelsOperations.PackageId, settings);
                 Unschedule(); _settings = settings; _cache = cache; _known.Clear(); _known.UnionWith(cache.Known); _pending.Clear(); _results.Clear(); _pause = null;
                 _detail = "Automatic sorting enabled for " + sourceFolder + ". Existing assets were recorded and will stay in place. Waiting for new imports.";
                 Notify(); return true;
@@ -120,7 +120,7 @@ namespace Geurts.GameForge.Angels.Editor
         public static void Disable()
         {
             var settings = Store.Load<AngelsAutoSortSettings>(AngelsOperations.PackageId); settings.Enabled = false;
-            Store.SaveJson(AngelsOperations.PackageId, JsonUtility.ToJson(settings));
+            Store.Save(AngelsOperations.PackageId, settings);
             _settings = settings; _pending.Clear(); _pause = null; Unschedule();
             _detail = "Automatic sorting is off. Earlier completed moves remain."; Notify();
         }
@@ -295,7 +295,7 @@ namespace Geurts.GameForge.Angels.Editor
             try
             {
                 File.WriteAllText(temporary, JsonUtility.ToJson(cache)); CachePath();
-                if (File.Exists(path)) File.Replace(temporary, path, null); else File.Move(temporary, path);
+                File.Move(temporary, path, true);
             }
             finally { if (File.Exists(temporary)) File.Delete(temporary); }
         }

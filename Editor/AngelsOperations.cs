@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.Angels.Editor
 {
-    /// <summary>Single owner gate and retained outcome for explicit Angels operations. No automatic project work.</summary>
+    /// <summary>Single owner gate and retained outcome shared by explicit Angels operations and the reviewed saved import policy.</summary>
     public static class AngelsOperations
     {
         public const string PackageId = "com.geurts.gameforge.angels";

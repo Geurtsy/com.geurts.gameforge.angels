@@ -251,10 +251,12 @@ namespace Geurts.GameForge.Angels.Tests
                 var root = window.rootVisualElement; Assert.That(root.Q<Foldout>("angels-tool-help"), Is.Not.Null);
                 root.Q<ObjectField>("angels_auto_sort_folder").value = AssetDatabase.LoadAssetAtPath<DefaultAsset>(_source);
                 root.Q<Toggle>("angels_auto_sort_first_party").value = true; root.Q<Toggle>("angels_auto_sort_path_review").value = true;
-                using (var submit = NavigationSubmitEvent.GetPooled()) root.Q<Button>("angels_auto_sort_enable").SendEvent(submit);
+                var enable = root.Q<Button>("angels_auto_sort_enable"); Assert.That(enable.enabledInHierarchy, Is.True); Assert.That(root.panel, Is.Not.Null);
+                using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = enable; enable.SendEvent(submit); }
                 Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.True, "Enable through supported UI controls. " + root.Q<HelpBox>("angels-result").text + " " + Status());
                 Assert.That(AngelsAutoSort.Inspect().Settings.SourceFolder, Is.EqualTo(_source));
-                using (var submit = NavigationSubmitEvent.GetPooled()) root.Q<Button>("angels_auto_sort_disable").SendEvent(submit);
+                var disable = root.Q<Button>("angels_auto_sort_disable");
+                using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = disable; disable.SendEvent(submit); }
                 Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.False);
             }
             finally { Object.DestroyImmediate(window); }
