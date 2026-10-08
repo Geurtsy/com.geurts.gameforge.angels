@@ -169,7 +169,7 @@ namespace Geurts.GameForge.Angels.Tests
         public void ProtectedDescendantsAreSkipped(string folder)
         {
             CreateFolder(_source + "/" + folder); Enable(); string path = Material(_source + "/" + folder);
-            AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(path), Is.True); Assert.That(AngelsAutoSort.Inspect().RecentResults.Any(result => result.Contains("protected")), Is.True);
+            AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(path), Is.True); Assert.That(AngelsAutoSort.Inspect().RecentResults.Any(result => result.Contains("protected")), Is.True, Status());
         }
         /// <summary>Multiple new assets with the same proposed destination are all skipped, without choosing or renaming a winner.</summary>
         [Test] public void SameNameNewImportsAreAllSkipped()
@@ -183,7 +183,7 @@ namespace Geurts.GameForge.Angels.Tests
         {
             string target = Material("Assets/_Project/Materials"); byte[] before = File.ReadAllBytes(target); Enable(); string source = Material();
             AngelsAutoSort.ProcessPending(); Assert.That(File.ReadAllBytes(target), Is.EqualTo(before)); Assert.That(File.Exists(source), Is.True);
-            Assert.That(AngelsAutoSort.Inspect().RecentResults.Any(result => result.Contains("occupied")), Is.True);
+            Assert.That(AngelsAutoSort.Inspect().RecentResults.Any(result => result.Contains("occupied")), Is.True, Status());
         }
         /// <summary>Explicit moves into the watched folder are observed but not automatically moved again.</summary>
         [Test] public void UserMoveIntoSourceIsNotANewImport()
@@ -217,9 +217,9 @@ namespace Geurts.GameForge.Angels.Tests
         [Test] public void SpriteImporterUsesSpritesDestination()
         {
             Enable(); string path = _source + "/SPR_AutoSort_" + _suffix + ".png";
-            File.WriteAllBytes(path, Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a+p0AAAAASUVORK5CYII="));
+            var pixels = new Texture2D(2, 2); File.WriteAllBytes(path, pixels.EncodeToPNG()); Object.DestroyImmediate(pixels);
             AssetDatabase.ImportAsset(path); Track(path); var importer = (TextureImporter)AssetImporter.GetAtPath(path); importer.textureType = TextureImporterType.Sprite; importer.SaveAndReimport();
-            string guid = AssetDatabase.AssetPathToGUID(path); AngelsAutoSort.ProcessPending(); Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo("Assets/_Project/Art/Sprites/" + Path.GetFileName(path)));
+            string guid = AssetDatabase.AssetPathToGUID(path); AngelsAutoSort.ProcessPending(); Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo("Assets/_Project/Art/Sprites/" + Path.GetFileName(path)), Status());
         }
         /// <summary>Material and prefab moves preserve a real serialized dependency through both asset moves.</summary>
         [Test] public void PrefabReferenceStillResolvesAfterAutomaticMoves()
@@ -241,22 +241,24 @@ namespace Geurts.GameForge.Angels.Tests
             input.Enabled = false; Assert.That(ForgeOperations.Execute(request).Status, Is.EqualTo(FORGE_OPERATION_STATUS.SUCCEEDED)); Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.False);
         }
         /// <summary>Editor controls expose local Help, acknowledgements and enable/disable actions without editing source or configuration files.</summary>
-        [Test] public void NoCodeControlsConfigureSameImportPolicy()
+        [UnityTest] public IEnumerator NoCodeControlsConfigureSameImportPolicy()
         {
             var window = ScriptableObject.CreateInstance<AngelsWindow>();
             try
             {
+                window.Show(); yield return null;
                 typeof(AngelsWindow).GetField("_tool", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, 1); window.CreateGUI();
                 var root = window.rootVisualElement; Assert.That(root.Q<Foldout>("angels-tool-help"), Is.Not.Null);
                 root.Q<ObjectField>("angels_auto_sort_folder").value = AssetDatabase.LoadAssetAtPath<DefaultAsset>(_source);
                 root.Q<Toggle>("angels_auto_sort_first_party").value = true; root.Q<Toggle>("angels_auto_sort_path_review").value = true;
                 using (var submit = NavigationSubmitEvent.GetPooled()) root.Q<Button>("angels_auto_sort_enable").SendEvent(submit);
-                Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.True, "Enable through supported UI controls.");
+                Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.True, "Enable through supported UI controls. " + root.Q<HelpBox>("angels-result").text + " " + Status());
                 Assert.That(AngelsAutoSort.Inspect().Settings.SourceFolder, Is.EqualTo(_source));
                 using (var submit = NavigationSubmitEvent.GetPooled()) root.Q<Button>("angels_auto_sort_disable").SendEvent(submit);
                 Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.False);
             }
             finally { Object.DestroyImmediate(window); }
         }
+        private static string Status() { var state = AngelsAutoSort.Inspect(); return state.Detail + "\n" + string.Join("\n", state.RecentResults); }
     }
 }

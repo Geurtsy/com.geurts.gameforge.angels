@@ -262,7 +262,7 @@ namespace Geurts.GameForge.Angels.Editor
             string full = ForgeProjectPaths.SafePath(AngelsOperations.ProjectRoot, path);
             if (full.Length + 5 > 259 || !path.StartsWith("Assets/", StringComparison.Ordinal) || !AssetDatabase.IsValidFolder(path) || !Directory.Exists(full) || AngelsAssetMoves.ProtectedLocation(path))
                 throw new InvalidOperationException("Choose an existing first-party folder below Assets, outside protected locations, with room for its metadata within 259 characters.");
-            if (path.StartsWith("Assets/_Project/Testing", StringComparison.Ordinal) || path.StartsWith("Assets/_Project/Scenes", StringComparison.Ordinal) || path.StartsWith("Assets/_Project/Scripts", StringComparison.Ordinal))
+            if (new[] { "Assets/_Project/Testing", "Assets/_Project/Scenes", "Assets/_Project/Scripts" }.Any(folder => path == folder || path.StartsWith(folder + "/", StringComparison.Ordinal)))
                 throw new InvalidOperationException("Choose a content/import folder rather than a scene, script or testing owner.");
         }
 

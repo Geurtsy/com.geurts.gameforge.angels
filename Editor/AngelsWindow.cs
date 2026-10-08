@@ -13,7 +13,7 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.Angels.Editor
 {
-    /// <summary>Seven explicit project workflows. Opening/selection inspect only; each mutation remains a deliberate owner action.</summary>
+    /// <summary>Seven project workflows with deliberate actions and an explicitly enabled, saved new-import policy. Opening/selection inspect only.</summary>
     public sealed partial class AngelsWindow : EditorWindow
     {
         private static readonly string[] Tools = { "Project folders", "Asset organization", "Project Git", "Unity ignore rules", "Codex guide", "Game design context", "FMOD Git attributes" };
