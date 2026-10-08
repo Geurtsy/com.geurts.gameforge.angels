@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.2.0",
+  "packageVersion": "0.3.0",
   "unityVersion": "6000.6.3f1",
-  "sourceFingerprint": "fab6c9ebb7638a4d679d18ccd7bc54f9000ab779cbae42ec6540fe0afcef77dc",
-  "testedCandidateCommit": "90858e5d2a297a6a2ca8134882c88b8ac2274e36",
-  "recordedUtc": "2026-10-07T07:32:46.378663+00:00",
-  "passed": 167,
+  "sourceFingerprint": "15120e554718a0ccc66253fd6b0a0c1d557ad2b01eaf8fb2a1705bc6ac486152",
+  "testedCandidateCommit": "727e9d9a614418951545e0951aeac9e4e9a91707",
+  "recordedUtc": "2026-10-08T03:53:22.487952+00:00",
+  "passed": 202,
   "failed": 0,
   "skipped": 2,
   "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "Installed candidate Git packages; Editor source, owner operations, metadata and existing regression suites. Graphics-enabled hidden Unity batch fixture with separately installed licensed vendors.",
-  "resultFileSha256": "841d9e31fe50cea58500d8ce41e643207016d644288eb65551019e6ca75ce3fa",
+  "scope": "Installed immutable candidate Git package in an isolated graphics-enabled hidden Unity Editor fixture. Real import callbacks and deferred scheduling; saved enablement and owner/reload lifecycle; protected folders, source/guidance drift, collisions, GUID/meta and serialized prefab/material references; supported operations and no-code controls. Final offscreen captures inspected at 900 and 540 points.",
+  "resultFileSha256": "75effa824bdbddcec6d40e1565cc9cfc3c77db38677d55cc9bd4996cc14f5eee",
   "conditionalChecks": [
     {
       "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
@@ -23,10 +23,21 @@
       "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
     }
   ],
+  "dependencies": {
+    "godVersion": "0.35.0",
+    "godCommit": "86143ac85f94de86e3d94155eae9b7313f199725",
+    "odinInspector": "4.0.2.4",
+    "testFramework": "1.8.0"
+  },
+  "renderedCaptures": {
+    "angels_540_actions.png": "7de3949d51900aab9b7dc0de47c890ab2e561fbd33e195f27f7a59872e6766d7",
+    "angels_540_top.png": "7de3949d51900aab9b7dc0de47c890ab2e561fbd33e195f27f7a59872e6766d7",
+    "angels_900_actions.png": "10d7bdc5e2c4d3f55e3da190ade29622563d2215c7310505722a0e4ee400a2d9",
+    "angels_900_top.png": "10d7bdc5e2c4d3f55e3da190ade29622563d2215c7310505722a0e4ee400a2d9"
+  },
   "unverified": [
-    "Physical input and visual acceptance on the user desktop",
-    "Vendor devices, native backend playback and real player behavior",
-    "Unopened scenes and game-design content",
-    "Conditions explicitly skipped by the recorded fixture"
+    "Physical desktop input, docking, alternate Editor skin and high DPI acceptance",
+    "Symbolic-link creation cases explicitly skipped on this host",
+    "Live consumer installation; users update manually"
   ]
 }
