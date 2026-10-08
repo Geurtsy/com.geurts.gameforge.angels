@@ -251,6 +251,7 @@ namespace Geurts.GameForge.Angels.Tests
                 window.Show(); yield return null; typeof(AngelsWindow).GetField("_tool", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, 1); window.CreateGUI();
                 var root = window.rootVisualElement; root.Q<ObjectField>("angels_auto_sort_folder").value = AssetDatabase.LoadAssetAtPath<DefaultAsset>(_source);
                 root.Q<TextField>("angels_auto_rename_category").value = "UserInterface"; root.Q<EnumField>("angels_rename_source").value = ANGELS_NAMING_SOURCE.CODEX;
+                root.Q<EnumField>("angels_auto_rename_images").value = ANGELS_IMAGE_PURPOSE.TEXTURE_OR_SPRITE;
                 root.Q<TextField>("angels_codex_executable").value = EditorApplication.applicationPath;
                 root.Q<TextField>("angels_codex_context").value = "First-party user interface icons";
                 root.Q<Toggle>("angels_auto_sort_first_party").value = true; root.Q<Toggle>("angels_auto_sort_path_review").value = true;

@@ -197,18 +197,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
                     if (action == "install" || action == "cancel")
                     {
                         Button button = root.Q<Button>(action == "install" ? "confirm-install" : "cancel-install");
-                        using (PointerDownEvent down = PointerDownEvent.GetPooled(new Event
-                               { type = EventType.MouseDown, button = 0, mousePosition = button.worldBound.center }))
-                        {
-                            down.target = button;
-                            button.SendEvent(down);
-                        }
-                        using (PointerUpEvent up = PointerUpEvent.GetPooled(new Event
-                               { type = EventType.MouseUp, button = 0, mousePosition = button.worldBound.center }))
-                        {
-                            up.target = button;
-                            button.SendEvent(up);
-                        }
+                        using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = button; button.SendEvent(submit); }
                     }
                     else if (action != "close")
                     {
@@ -219,7 +208,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
                             root.SendEvent(key);
                         }
                     }
-                    root.schedule.Execute(window.Close);
+                    EditorApplication.delayCall += () => { if (window) window.Close(); };
                 };
                 Assert.That(CodexGuideInstaller.Install(_project, _destination, CodexGuideConfirmation.Confirm),
                     Is.EqualTo(action == "install"));

@@ -321,7 +321,7 @@ namespace Geurts.GameForge.Angels.Editor
                             if (File.Exists(outputPath) && new FileInfo(outputPath).Length > 8192) throw new IOException("Codex output exceeded the naming bound.");
                             await Task.Delay(50, timeout.Token).ConfigureAwait(false);
                         }
-                        ForgeProjectPaths.RequireRegularTarget(input.Root, relative + "/result.json", true);
+                        ForgeProjectPaths.RequireRegularTarget(input.Root, relative + "/result.json", false);
                         if (process.ExitCode != 0)
                             reply.Failure = "Codex exited with code " + process.ExitCode + ". Test the connection, update Codex if needed, and check its sign-in. No automatic retry occurs.";
                         else if (!File.Exists(outputPath) || new FileInfo(outputPath).Length > 8192)

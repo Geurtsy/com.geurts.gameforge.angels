@@ -49,11 +49,11 @@ namespace Geurts.GameForge.Angels.Editor
             buttons.style.justifyContent = Justify.FlexEnd;
             buttons.style.marginTop = 12f;
             buttons.style.flexShrink = 0f;
-            Button cancel = new Button(() => root.schedule.Execute(Close)) { text = "Cancel", name = "cancel-install" };
+            Button cancel = new Button(() => EditorApplication.delayCall += Close) { text = "Cancel", name = "cancel-install" };
             Button install = new Button(() =>
             {
                 _confirmed = true;
-                root.schedule.Execute(Close);
+                EditorApplication.delayCall += Close;
             }) { text = "Apply reviewed action", name = "confirm-install" };
             install.AddToClassList("forge-danger");
             cancel.style.minWidth = 100f;
@@ -69,11 +69,12 @@ namespace Geurts.GameForge.Angels.Editor
                     evt.keyCode == KeyCode.KeypadEnter)
                 {
                     evt.StopImmediatePropagation();
-                    root.schedule.Execute(Close);
+                    EditorApplication.delayCall += Close;
                 }
             }, TrickleDown.TrickleDown);
             cancel.schedule.Execute(cancel.Focus);
-            root.schedule.Execute(() => OpenedForTests?.Invoke(this)).StartingIn(100);
+            // Closing a modal inside its panel's scheduled layout pass disposes that pass's LayoutConfig.
+            root.schedule.Execute(() => EditorApplication.delayCall += () => { if (this) OpenedForTests?.Invoke(this); }).StartingIn(100);
         }
     }
 }
