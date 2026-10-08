@@ -40,7 +40,7 @@ namespace Geurts.GameForge.Angels.Editor
     {
         private const int HistoryLimit = 16384;
         private const int QueueLimit = 4096;
-        private const string Policy = "1";
+        private const string Policy = "2";
         private const string CacheRelative = "Library/GeurtsGameForge/AngelsAutoSort.json";
         private static BrickSettingsStore _store;
         private static AngelsAutoSortSettings _settings = new AngelsAutoSortSettings();
@@ -59,6 +59,7 @@ namespace Geurts.GameForge.Angels.Editor
         {
             public string PolicyVersion, SourceFolder, SourceGuid, Guidance;
             public bool IncludeSubfolders;
+            public bool SortingEnabled;
             public string NamingPolicy;
             public string[] Known, Pending, Results;
             public string PausedReason;
@@ -112,6 +113,9 @@ namespace Geurts.GameForge.Angels.Editor
         }
         private static bool AnyEnabled(AngelsAutoSortSettings settings) => settings.Enabled || settings.RenameEnabled;
         private static string NamingPolicy(AngelsAutoSortSettings settings) => settings.RenameEnabled ? "1|" + settings.RenameRules?.Identity : null;
+        private static bool MatchesCache(AngelsAutoSortSettings settings) => _cache != null && _cache.PolicyVersion == Policy &&
+            _cache.SourceFolder == settings.SourceFolder && _cache.IncludeSubfolders == settings.IncludeSubfolders &&
+            _cache.SortingEnabled == settings.Enabled && _cache.NamingPolicy == NamingPolicy(settings);
         private static string Fingerprint(AngelsAutoSortSettings settings) => settings.RenameEnabled ? AngelsAssetNames.GuidanceFingerprint() : AngelsAssetMoves.GuidanceFingerprint();
         private static bool EnablePolicy(AngelsAutoSortSettings settings, bool firstPartyConfirmed, bool referencesReviewed)
         {
@@ -136,7 +140,7 @@ namespace Geurts.GameForge.Angels.Editor
                 if (baseline.Length > HistoryLimit) throw new InvalidOperationException("Choose a smaller source folder: automatic history supports at most " + HistoryLimit + " asset identities.");
                 foreach (string guid in baseline) ForgeProjectPaths.SafePath(AngelsOperations.ProjectRoot, AssetDatabase.GUIDToAssetPath(guid));
                 var cache = new Cache { PolicyVersion = Policy, SourceFolder = sourceFolder, SourceGuid = folderGuid, IncludeSubfolders = includeSubfolders,
-                    Guidance = guidance, NamingPolicy = namingPolicy, Known = baseline.Distinct(StringComparer.Ordinal).ToArray(), Pending = Array.Empty<string>(), Results = Array.Empty<string>() };
+                    Guidance = guidance, SortingEnabled = settings.Enabled, NamingPolicy = namingPolicy, Known = baseline.Distinct(StringComparer.Ordinal).ToArray(), Pending = Array.Empty<string>(), Results = Array.Empty<string>() };
                 WriteCache(cache); Store.Save(AngelsOperations.PackageId, settings);
                 Unschedule(); _settings = settings; _cache = cache; _known.Clear(); _known.UnionWith(cache.Known); _pending.Clear(); _results.Clear(); _pause = null;
                 _detail = "Automatic imports enabled for " + sourceFolder + ". Sort: " + settings.Enabled + "; rename: " + settings.RenameEnabled + ". Existing assets were recorded and will stay unchanged. Waiting for new imports.";
@@ -154,6 +158,7 @@ namespace Geurts.GameForge.Angels.Editor
         {
             if (_processing || AngelsOperations.Busy) throw new InvalidOperationException("Wait for the current Angels operation before disabling automatic imports.");
             var settings = Store.Load<AngelsAutoSortSettings>(AngelsOperations.PackageId);
+            bool previousPolicyMatches = MatchesCache(settings);
             string previousGuidance = null;
             if (_cache != null && AnyEnabled(settings))
             {
@@ -169,10 +174,10 @@ namespace Geurts.GameForge.Angels.Editor
             {
                 if (AnyEnabled(settings))
                 {
-                    if (previousGuidance != _cache.Guidance) _pause = "Guidance changed. Review enablement again before remaining automatic work resumes.";
-                    else _cache.Guidance = Fingerprint(settings);
+                    if (!previousPolicyMatches || previousGuidance != _cache.Guidance) _pause = "Saved policy or guidance changed. Review enablement again before remaining automatic work resumes.";
+                    else { _cache.Guidance = Fingerprint(settings); _cache.NamingPolicy = NamingPolicy(settings); _cache.SortingEnabled = settings.Enabled; }
                 }
-                _cache.NamingPolicy = NamingPolicy(settings); Persist();
+                Persist();
             }
             _detail = _pause != null ? "Paused: " + _pause : "Sort: " + settings.Enabled + "; rename: " + settings.RenameEnabled + ". Queued work dropped; earlier changes remain."; Notify();
         }
@@ -188,8 +193,7 @@ namespace Geurts.GameForge.Angels.Editor
                 string path = CachePath();
                 if (!File.Exists(path) || new FileInfo(path).Length > 4 * 1024 * 1024) throw new IOException("Import history is missing or too large. Review and enable again to record existing assets.");
                 _cache = JsonUtility.FromJson<Cache>(File.ReadAllText(path));
-                if (_cache == null || _cache.PolicyVersion != Policy || _cache.SourceFolder != _settings.SourceFolder || _cache.IncludeSubfolders != _settings.IncludeSubfolders ||
-                    _cache.NamingPolicy != NamingPolicy(_settings) || _cache.Known == null || _cache.Pending == null || _cache.Known.Length > HistoryLimit || _cache.Pending.Length > QueueLimit ||
+                if (!MatchesCache(_settings) || _cache.Known == null || _cache.Pending == null || _cache.Known.Length > HistoryLimit || _cache.Pending.Length > QueueLimit ||
                     _cache.Known.Concat(_cache.Pending).Any(guid => !ValidGuid(guid)) || _cache.Pending.Except(_cache.Known).Any())
                     throw new IOException("Import history does not match the saved policy. Review and enable again.");
                 _known.UnionWith(_cache.Known); _pending.UnionWith(_cache.Pending);

@@ -302,7 +302,7 @@ namespace Geurts.GameForge.Angels.Tests
 
         private AngelsRenameRules Rules() => new AngelsRenameRules { Category = "Environment", Images = ANGELS_IMAGE_PURPOSE.TEXTURE_OR_SPRITE };
         private void EnableNaming(bool recursive = true) => Assert.That(AngelsAutoRename.Enable(_source, recursive, Rules(), true, true), Is.True);
-        private string NamedTarget(string source) => Path.GetDirectoryName(source).Replace('\', '/') + "/MAT_Environment_BrickWall" + _suffix + ".mat";
+        private string NamedTarget(string source) => Path.GetDirectoryName(source).Replace('\\', '/') + "/MAT_Environment_BrickWall" + _suffix + ".mat";
         private string RawMaterial(string directory = null) => Material(directory, "brick wall " + _suffix);
 
         /// <summary>Default-off naming, cancelled consent, category validation and lookup acknowledgements never rename existing content.</summary>
@@ -471,6 +471,77 @@ namespace Geurts.GameForge.Angels.Tests
             finally { Object.DestroyImmediate(window); }
         }
         private static string NamingStatus() { var state = AngelsAutoRename.Inspect(); return state.Detail + "\n" + string.Join("\n", state.RecentResults); }
+
+        /// <summary>Persisted option drift is rejected across reload, and disabling another option cannot approve unreviewed naming rules.</summary>
+        [TestCase(false)] [TestCase(true)] public void OptionDriftCannotBeApprovedByReloadOrDisable(bool disable)
+        {
+            EnableNaming(); var saved = BrickHost.Current.Settings.Load<AngelsAutoSortSettings>(AngelsOperations.PackageId);
+            if (disable) { saved.Enabled = true; saved.RenameRules.Category = "Gameplay"; }
+            else saved.Enabled = true;
+            BrickHost.Current.Settings.Save(AngelsOperations.PackageId, saved);
+            if (disable) AngelsAutoSort.Disable();
+            using (AngelsAutoSort.Attach(BrickHost.Current.Settings))
+            { string raw = RawMaterial(); AngelsAutoSort.ProcessPending(); Assert.That(AngelsAutoRename.Inspect().Paused, Is.True); Assert.That(File.Exists(raw), Is.True); }
+        }
+        /// <summary>Older sort history requires fresh review for the new combined policy rather than guessing unrecorded option consent.</summary>
+        [Test] public void OlderSortCachePausesForFreshConsent()
+        {
+            Enable(); File.WriteAllText(_cachePath, File.ReadAllText(_cachePath).Replace("\"PolicyVersion\":\"2\"", "\"PolicyVersion\":\"1\""));
+            using (AngelsAutoSort.Attach(BrickHost.Current.Settings))
+            { string raw = RawMaterial(); AngelsAutoSort.ProcessPending(); Assert.That(AngelsAutoSort.Inspect().Paused, Is.True); Assert.That(File.Exists(raw), Is.True); }
+        }
+        /// <summary>Both opt-outs remain effective when compatible naming guidance is unavailable.</summary>
+        [Test] public void BothOptionsCanBeDisabledWithoutGuidance()
+        {
+            Enable(); EnableNaming(); string target = Path.Combine(Path.GetDirectoryName(Application.dataPath), "GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsNamingTechnique.md"); byte[] bytes = File.ReadAllBytes(target);
+            try
+            {
+                File.Delete(target); AngelsAutoSort.Disable(); AngelsAutoRename.Disable();
+                Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.False); Assert.That(AngelsAutoRename.Inspect().Enabled, Is.False);
+            }
+            finally { File.WriteAllBytes(target, bytes); }
+        }
+        /// <summary>Audio kind requires an explicit semantic choice and each choice maps to its registered Commandments prefix.</summary>
+        [TestCase(ANGELS_AUDIO_PURPOSE.SOUND_EFFECT, "SND")]
+        [TestCase(ANGELS_AUDIO_PURPOSE.MUSIC, "MUS")]
+        [TestCase(ANGELS_AUDIO_PURPOSE.VOICE, "VO")]
+        [TestCase(ANGELS_AUDIO_PURPOSE.AMBIENCE, "AMB")]
+        public void AudioPurposeControlsRegisteredPrefix(ANGELS_AUDIO_PURPOSE purpose, string prefix)
+        {
+            string path = _source + "/forest dusk " + _suffix + ".wav";
+            using (var stream = File.Create(path)) using (var writer = new BinaryWriter(stream))
+            {
+                writer.Write(System.Text.Encoding.ASCII.GetBytes("RIFF")); writer.Write(36 + 1600); writer.Write(System.Text.Encoding.ASCII.GetBytes("WAVEfmt "));
+                writer.Write(16); writer.Write((short)1); writer.Write((short)1); writer.Write(8000); writer.Write(16000); writer.Write((short)2); writer.Write((short)16);
+                writer.Write(System.Text.Encoding.ASCII.GetBytes("data")); writer.Write(1600); writer.Write(new byte[1600]);
+            }
+            AssetDatabase.ImportAsset(path); Track(path); Assert.That(AssetDatabase.GetMainAssetTypeAtPath(path), Is.EqualTo(typeof(AudioClip)));
+            Assert.Throws<InvalidOperationException>(() => AngelsAutoRename.PreviewName(path, Rules()));
+            var rules = Rules(); rules.Audio = purpose;
+            Assert.That(AngelsAutoRename.PreviewName(path, rules), Is.EqualTo(prefix + "_Environment_ForestDusk" + _suffix));
+            Assert.That(AngelsAutoRename.Enable(_source, true, rules, true, true), Is.True);
+            string fresh = _source + "/forest dawn " + _suffix + ".wav"; File.Copy(path, fresh); AssetDatabase.ImportAsset(fresh); Track(fresh); string guid = AssetDatabase.AssetPathToGUID(fresh);
+            AngelsAutoSort.ProcessPending(); Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(_source + "/" + prefix + "_Environment_ForestDawn" + _suffix + ".wav"), NamingStatus());
+        }
+        /// <summary>Standalone animation/controller types use their registered prefixes rather than an invented generic animation type.</summary>
+        [TestCase("clip", "ANIM", ".anim")]
+        [TestCase("controller", "ACTRL", ".controller")]
+        [TestCase("override", "AOVR", ".overrideController")]
+        public void AnimationKindsUseRegisteredPrefixes(string kind, string prefix, string extension)
+        {
+            EnableNaming(); string path = _source + "/door motion " + _suffix + extension;
+            if (kind == "controller") UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(path);
+            else AssetDatabase.CreateAsset(kind == "clip" ? (Object)new AnimationClip() : new AnimatorOverrideController(), path);
+            AssetDatabase.SaveAssets(); Track(path); string guid = AssetDatabase.AssetPathToGUID(path); AngelsAutoSort.ProcessPending();
+            Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(_source + "/" + prefix + "_Environment_DoorMotion" + _suffix + extension), NamingStatus());
+        }
+        /// <summary>Direct-only naming consent excludes deeper imports and explicit user moves retain their filenames.</summary>
+        [Test] public void NamingScopeAndUserMovesArePreserved()
+        {
+            CreateFolder(_source + "/Nested"); string moved = Material("Assets/_Project/Materials", "user choice " + _suffix); EnableNaming(false);
+            string nested = RawMaterial(_source + "/Nested"), target = _source + "/" + Path.GetFileName(moved); Assert.That(AssetDatabase.MoveAsset(moved, target), Is.Empty);
+            AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(nested) && File.Exists(target), Is.True);
+        }
 
         private static string Status() { var state = AngelsAutoSort.Inspect(); return state.Detail + "\n" + string.Join("\n", state.RecentResults); }
         private static void Capture(EditorWindow window, int width, string position)
