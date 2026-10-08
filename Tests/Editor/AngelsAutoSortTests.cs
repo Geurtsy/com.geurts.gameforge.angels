@@ -273,6 +273,20 @@ namespace Geurts.GameForge.Angels.Tests
                 window.Show(); yield return null;
                 typeof(AngelsWindow).GetField("_tool", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, 1); window.CreateGUI();
                 var root = window.rootVisualElement; Assert.That(root.Q<Foldout>("angels-tool-help"), Is.Not.Null);
+                foreach (int width in new[] { 900, 540 })
+                {
+                    window.position = new Rect(40, 40, width, 760);
+                    root.Q<ScrollView>().scrollOffset = Vector2.zero;
+                    for (int frame = 0; frame < 20; frame++) { window.Repaint(); yield return null; }
+                    foreach (string name in new[] { "angels_auto_sort_folder", "angels_auto_sort_enable", "angels_auto_sort_disable", "angels_auto_sort_first_party", "angels_auto_sort_path_review" })
+                    {
+                        var control = root.Q(name); Assert.That(control.worldBound.width, Is.GreaterThan(0), name);
+                        Assert.That(control.worldBound.xMin, Is.GreaterThanOrEqualTo(0), name); Assert.That(control.worldBound.xMax, Is.LessThanOrEqualTo(width), name);
+                    }
+                    Capture(window, width, "top"); root.Q<ScrollView>().ScrollTo(root.Q<Button>("angels_auto_sort_enable"));
+                    for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
+                    Capture(window, width, "actions");
+                }
                 root.Q<ObjectField>("angels_auto_sort_folder").value = AssetDatabase.LoadAssetAtPath<DefaultAsset>(_source);
                 root.Q<Toggle>("angels_auto_sort_first_party").value = true; root.Q<Toggle>("angels_auto_sort_path_review").value = true;
                 var enable = root.Q<Button>("angels_auto_sort_enable"); Assert.That(enable.enabledInHierarchy, Is.True); Assert.That(root.panel, Is.Not.Null);
@@ -286,5 +300,26 @@ namespace Geurts.GameForge.Angels.Tests
             finally { Object.DestroyImmediate(window); }
         }
         private static string Status() { var state = AngelsAutoSort.Inspect(); return state.Detail + "\n" + string.Join("\n", state.RecentResults); }
+        private static void Capture(EditorWindow window, int width, string position)
+        {
+            string output = Environment.GetEnvironmentVariable("GGF_ANGELS_RENDER"); if (string.IsNullOrEmpty(output)) return;
+            Directory.CreateDirectory(output); const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+            var parent = typeof(EditorWindow).GetField("m_Parent", flags).GetValue(window);
+            var render = new RenderTexture((int)window.position.width, (int)window.position.height, 0); var previous = RenderTexture.active; Texture2D pixels = null;
+            try
+            {
+                render.Create(); parent.GetType().GetMethod("GrabPixels", flags).Invoke(parent, new object[] { render, new Rect(0, 0, render.width, render.height) });
+                RenderTexture.active = render; pixels = new Texture2D(render.width, render.height, TextureFormat.RGB24, false);
+                pixels.ReadPixels(new Rect(0, 0, render.width, render.height), 0, 0); pixels.Apply();
+                if (SystemInfo.graphicsUVStartsAtTop)
+                {
+                    var source = pixels.GetPixels(); var flipped = new Color[source.Length];
+                    for (int y = 0; y < render.height; y++) Array.Copy(source, y * render.width, flipped, (render.height - 1 - y) * render.width, render.width);
+                    pixels.SetPixels(flipped); pixels.Apply();
+                }
+                File.WriteAllBytes(Path.Combine(output, "angels_" + width + "_" + position + ".png"), pixels.EncodeToPNG());
+            }
+            finally { RenderTexture.active = previous; if (pixels) Object.DestroyImmediate(pixels); Object.DestroyImmediate(render); }
+        }
     }
 }
