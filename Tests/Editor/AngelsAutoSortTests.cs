@@ -461,7 +461,7 @@ namespace Geurts.GameForge.Angels.Tests
                 {
                     window.position = new Rect(40, 40, width, 760);
                     for (int frame = 0; frame < 25; frame++) { window.Repaint(); yield return null; }
-                    root.Q<ScrollView>().ScrollTo(root.Q<Button>("angels_auto_rename_disable"));
+                    var scroll = root.Q<ScrollView>(); scroll.verticalScroller.value = scroll.verticalScroller.highValue;
                     for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
                     foreach (string name in new[] { "angels_auto_rename_category", "angels_auto_rename_images", "angels_auto_rename_audio", "angels_auto_rename_enable", "angels_auto_rename_disable" })
                     { var control = root.Q(name); Assert.That(control.worldBound.width, Is.GreaterThan(0), name); Assert.That(control.worldBound.xMin, Is.GreaterThanOrEqualTo(0), name); Assert.That(control.worldBound.xMax, Is.LessThanOrEqualTo(width), name); }
