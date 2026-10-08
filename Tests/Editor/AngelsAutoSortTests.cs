@@ -36,7 +36,7 @@ namespace Geurts.GameForge.Angels.Tests
             _cachePath = Path.Combine(root, "Library/GeurtsGameForge/AngelsAutoSort.json");
             _oldSettings = File.Exists(_settingsPath) ? File.ReadAllBytes(_settingsPath) : null;
             _oldCache = File.Exists(_cachePath) ? File.ReadAllBytes(_cachePath) : null;
-            BrickHost.Initialize(); AngelsAutoSort.Disable();
+            BrickHost.Initialize(); AngelsAutoSort.Disable(); AngelsAutoRename.Disable();
             Assert.That(AngelsOperations.UnavailableReason, Is.Null);
             _suffix = Guid.NewGuid().ToString("N").Substring(0, 8);
             _source = "Assets/AngelsAutoSort_" + _suffix;
@@ -54,7 +54,7 @@ namespace Geurts.GameForge.Angels.Tests
         public void Cleanup()
         {
             AngelsConfirmation.OpenedForTests = null; AngelsAssetMoves.CancelProgress = null;
-            AngelsAutoSort.Disable();
+            AngelsAutoSort.Disable(); AngelsAutoRename.Disable();
             if (_scenes != null && _scenes.Any(scene => scene.isLoaded && scene.isActive && !string.IsNullOrEmpty(scene.path))) EditorSceneManager.RestoreSceneManagerSetup(_scenes);
             else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             foreach (string guid in _guids) { string path = AssetDatabase.GUIDToAssetPath(guid); if (!string.IsNullOrEmpty(path)) AssetDatabase.DeleteAsset(path); }
@@ -299,6 +299,179 @@ namespace Geurts.GameForge.Angels.Tests
             }
             finally { Object.DestroyImmediate(window); }
         }
+
+        private AngelsRenameRules Rules() => new AngelsRenameRules { Category = "Environment", Images = ANGELS_IMAGE_PURPOSE.TEXTURE_OR_SPRITE };
+        private void EnableNaming(bool recursive = true) => Assert.That(AngelsAutoRename.Enable(_source, recursive, Rules(), true, true), Is.True);
+        private string NamedTarget(string source) => Path.GetDirectoryName(source).Replace('\', '/') + "/MAT_Environment_BrickWall" + _suffix + ".mat";
+        private string RawMaterial(string directory = null) => Material(directory, "brick wall " + _suffix);
+
+        /// <summary>Default-off naming, cancelled consent, category validation and lookup acknowledgements never rename existing content.</summary>
+        [Test] public void NamingDefaultOffAndReviewRequired()
+        {
+            string path = RawMaterial(); AngelsAutoSort.ProcessPending(); Assert.That(AngelsAutoRename.Inspect().Enabled, Is.False); Assert.That(File.Exists(path), Is.True);
+            Assert.Throws<InvalidOperationException>(() => AngelsAutoRename.Enable(_source, true, new AngelsRenameRules(), true, true));
+            Assert.Throws<InvalidOperationException>(() => AngelsAutoRename.Enable(_source, true, Rules(), false, true));
+            Assert.Throws<InvalidOperationException>(() => AngelsAutoRename.Enable(_source, true, Rules(), true, false));
+            AngelsConfirmation.OpenedForTests = window => window.Close();
+            Assert.That(AngelsAutoRename.Enable(_source, true, Rules(), true, true), Is.False); Assert.That(AngelsAutoRename.Inspect().Enabled, Is.False);
+        }
+        /// <summary>Real import callbacks rename a new material in place with exact GUID/meta retained, without per-import UI.</summary>
+        [UnityTest] public IEnumerator RenameOnlyDeferredImportRetainsIdentity()
+        {
+            EnableNaming(); Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.False);
+            AngelsConfirmation.OpenedForTests = _ => Assert.Fail("No per-import modal confirmation is allowed.");
+            AngelsAssetMoves.CancelProgress = (_, __, ___) => throw new InvalidOperationException("No per-import progress UI.");
+            string path = RawMaterial(), guid = AssetDatabase.AssetPathToGUID(path), target = NamedTarget(path); byte[] meta = File.ReadAllBytes(path + ".meta");
+            Assert.That(AngelsAutoRename.Inspect().Pending, Is.EqualTo(1)); double limit = EditorApplication.timeSinceStartup + 10;
+            while (AssetDatabase.GUIDToAssetPath(guid) == path && EditorApplication.timeSinceStartup < limit) yield return null;
+            Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(target), NamingStatus()); Assert.That(File.ReadAllBytes(target + ".meta"), Is.EqualTo(meta));
+            AssetDatabase.ImportAsset(target, ImportAssetOptions.ForceUpdate); AngelsAutoSort.ProcessPending(); Assert.That(AngelsAutoRename.Inspect().Pending, Is.Zero);
+        }
+        /// <summary>Existing imports are baselined and compliant new names retain their authored category rather than adopting the configured one.</summary>
+        [Test] public void ExistingAndCompliantNamesRemainUnchanged()
+        {
+            string old = RawMaterial(); EnableNaming(); AssetDatabase.ImportAsset(old, ImportAssetOptions.ForceUpdate);
+            string canonical = Material(name: "MAT_UserInterface_BrickWall" + _suffix); AngelsAutoSort.ProcessPending();
+            Assert.That(File.Exists(old) && File.Exists(canonical), Is.True); Assert.That(AngelsAutoRename.Inspect().Pending, Is.Zero);
+        }
+        /// <summary>Sorting and naming produce a single exact destination while serialized prefab dependencies retain the material identity.</summary>
+        [Test] public void CombinedSortAndRenamePreservesPrefabReference()
+        {
+            Enable(); EnableNaming(); string material = RawMaterial(), guid = AssetDatabase.AssetPathToGUID(material);
+            var instance = GameObject.CreatePrimitive(PrimitiveType.Cube); instance.name = "ENV_Environment_BrickWall" + _suffix;
+            instance.GetComponent<Renderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(material);
+            string prefab = _source + "/" + instance.name + ".prefab"; PrefabUtility.SaveAsPrefabAsset(instance, prefab); Object.DestroyImmediate(instance); Track(prefab);
+            string prefabGuid = AssetDatabase.AssetPathToGUID(prefab); byte[] meta = File.ReadAllBytes(material + ".meta");
+            AssetDatabase.SaveAssets(); EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), _scene); AngelsAutoSort.ProcessPending();
+            string target = "Assets/_Project/Materials/" + Path.GetFileName(NamedTarget(material));
+            Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(target), NamingStatus()); Assert.That(File.ReadAllBytes(target + ".meta"), Is.EqualTo(meta));
+            string prefabTarget = AssetDatabase.GUIDToAssetPath(prefabGuid); var saved = AssetDatabase.LoadAssetAtPath<GameObject>(prefabTarget);
+            Assert.That(Path.GetFileName(prefabTarget), Is.EqualTo(Path.GetFileName(prefab))); Assert.That(saved.name, Is.EqualTo(Path.GetFileNameWithoutExtension(prefab)));
+            Assert.That(AssetDatabase.GetAssetPath(saved.GetComponent<Renderer>().sharedMaterial), Is.EqualTo(target));
+            Assert.That(AngelsAutoRename.Inspect().RecentResults.Any(result => result.Contains("Naming skipped") && result.Contains("Prefabs")), Is.True, NamingStatus());
+        }
+        /// <summary>Distinct original spellings normalizing to one destination all remain unchanged, without choosing a winner or suffix.</summary>
+        [Test] public void NormalizationCollisionsNeverChooseAWinner()
+        {
+            EnableNaming(); string one = RawMaterial(), two = Material(name: "brick_wall_" + _suffix); AngelsAutoSort.ProcessPending();
+            Assert.That(File.Exists(one) && File.Exists(two), Is.True, NamingStatus()); Assert.That(AngelsAutoRename.Inspect().RecentResults.Count(result => result.Contains("collide")), Is.EqualTo(2));
+        }
+        /// <summary>Occupied canonical names, including their metadata, are preserved byte-for-byte.</summary>
+        [Test] public void NamingCollisionPreservesExistingDestination()
+        {
+            string canonical = Material(name: "MAT_Environment_BrickWall" + _suffix); byte[] bytes = File.ReadAllBytes(canonical), meta = File.ReadAllBytes(canonical + ".meta");
+            EnableNaming(); string raw = RawMaterial(); AngelsAutoSort.ProcessPending();
+            Assert.That(File.Exists(raw), Is.True); Assert.That(File.ReadAllBytes(canonical), Is.EqualTo(bytes)); Assert.That(File.ReadAllBytes(canonical + ".meta"), Is.EqualTo(meta));
+            Assert.That(AngelsAutoRename.Inspect().RecentResults.Any(result => result.Contains("occupied")), Is.True, NamingStatus());
+        }
+        /// <summary>Disabling one option leaves the other configured and active, drops queued work and never catches up existing imports.</summary>
+        [TestCase(true)] [TestCase(false)] public void IndependentOptionsShareScopeWithoutReprocessing(bool disableNaming)
+        {
+            Enable(); EnableNaming(); string old = RawMaterial();
+            if (disableNaming) AngelsAutoRename.Disable(); else AngelsAutoSort.Disable();
+            Assert.That(AngelsAutoRename.Inspect().Pending, Is.Zero); Assert.That(File.Exists(old), Is.True);
+            string next = Material(name: "roof tiles " + _suffix), guid = AssetDatabase.AssetPathToGUID(next); AngelsAutoSort.ProcessPending();
+            string expected = disableNaming ? "Assets/_Project/Materials/" + Path.GetFileName(next) : _source + "/MAT_Environment_RoofTiles" + _suffix + ".mat";
+            Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(expected), NamingStatus());
+            Assert.That(disableNaming ? AngelsAutoSort.Inspect().Active : AngelsAutoRename.Inspect().Active, Is.True);
+        }
+        /// <summary>Saved naming rules, existing identities and the pending queue resume without applying a startup catch-up scan.</summary>
+        [Test] public void NamingRulesAndPendingQueueSurviveReload()
+        {
+            string old = Material(name: "old stone " + _suffix); EnableNaming(); string fresh = RawMaterial(), guid = AssetDatabase.AssetPathToGUID(fresh);
+            using (AngelsAutoSort.Attach(BrickHost.Current.Settings))
+            {
+                Assert.That(AngelsAutoRename.Inspect().Rules.Category, Is.EqualTo("Environment")); AngelsAutoSort.ProcessPending();
+                Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(NamedTarget(fresh)), NamingStatus()); Assert.That(File.Exists(old), Is.True);
+            }
+        }
+        /// <summary>Loss of naming history pauses rather than renaming old assets when they reimport.</summary>
+        [TestCase(false)] [TestCase(true)] public void MissingNamingHistoryPauses(bool malformed)
+        {
+            string old = RawMaterial(); EnableNaming(); if (malformed) File.WriteAllText(_cachePath, "{}"); else File.Delete(_cachePath);
+            using (AngelsAutoSort.Attach(BrickHost.Current.Settings))
+            {
+                AssetDatabase.ImportAsset(old, ImportAssetOptions.ForceUpdate); AngelsAutoSort.ProcessPending(); Assert.That(AngelsAutoRename.Inspect().Paused, Is.True); Assert.That(File.Exists(old), Is.True);
+            }
+        }
+        /// <summary>Changing naming guidance or persisted rules invalidates consent before the pending source can be renamed.</summary>
+        [TestCase(false)] [TestCase(true)] public void NamingGuidanceOrSettingsDriftPauses(bool settings)
+        {
+            EnableNaming(); string path = RawMaterial(); string target = settings ? _settingsPath : Path.Combine(Path.GetDirectoryName(Application.dataPath), "GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsNamingTechnique.md");
+            byte[] original = File.ReadAllBytes(target);
+            try
+            {
+                if (settings) { var changed = BrickHost.Current.Settings.Load<AngelsAutoSortSettings>(AngelsOperations.PackageId); changed.RenameRules.Category = "UserInterface"; BrickHost.Current.Settings.Save(AngelsOperations.PackageId, changed); }
+                else File.AppendAllText(target, "\r\n");
+                AngelsAutoSort.ProcessPending(); Assert.That(AngelsAutoRename.Inspect().Paused, Is.True); Assert.That(File.Exists(path), Is.True);
+            }
+            finally { File.WriteAllBytes(target, original); }
+        }
+        /// <summary>Protected descendants retain their original names even when their parent is explicitly first party.</summary>
+        [TestCase("_ThirdParty")] [TestCase("_Generated")] [TestCase("Resources")]
+        public void ProtectedContentIsNeverRenamed(string folder)
+        {
+            CreateFolder(_source + "/" + folder); EnableNaming(); string raw = RawMaterial(_source + "/" + folder); AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(raw), Is.True);
+        }
+        /// <summary>Ambiguous or placeholder identities are excluded rather than inventing an identity or treating a legacy prefix as a description.</summary>
+        [TestCase("New")] [TestCase("FinalV2")] [TestCase("stone (1)")] [TestCase("123stone")] [TestCase("STONE_Environment_Brick")]
+        public void AmbiguousDescriptionsAreSkipped(string name)
+        {
+            EnableNaming(); string path = Material(name: name); AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(path), Is.True, NamingStatus());
+        }
+        /// <summary>Explicit image purpose and sprite import settings select the reviewed semantic prefix while preserving importer metadata.</summary>
+        [TestCase(false)] [TestCase(true)] public void ImagesRequirePurposeAndUseSpriteSettings(bool sprite)
+        {
+            string path = _source + "/wall icon " + _suffix + ".png"; var pixels = new Texture2D(2, 2); File.WriteAllBytes(path, pixels.EncodeToPNG()); Object.DestroyImmediate(pixels); AssetDatabase.ImportAsset(path); Track(path);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path); importer.textureType = sprite ? TextureImporterType.Sprite : TextureImporterType.Default; importer.SaveAndReimport();
+            Assert.Throws<InvalidOperationException>(() => AngelsAutoRename.PreviewName(path, new AngelsRenameRules { Category = "Environment" }));
+            Assert.That(AngelsAutoRename.PreviewName(path, Rules()), Is.EqualTo((sprite ? "SPR" : "TEX") + "_Environment_WallIcon" + _suffix));
+            var artwork = Rules(); artwork.Images = ANGELS_IMAGE_PURPOSE.ARTWORK_OR_REFERENCE; Assert.That(AngelsAutoRename.PreviewName(path, artwork), Does.StartWith("IMG_"));
+            EnableNaming(); string copy = _source + "/surface icon " + _suffix + ".png"; File.Copy(path, copy); AssetDatabase.ImportAsset(copy); Track(copy);
+            var copyImporter = (TextureImporter)AssetImporter.GetAtPath(copy); copyImporter.textureType = sprite ? TextureImporterType.Sprite : TextureImporterType.Default; copyImporter.SaveAndReimport();
+            string guid = AssetDatabase.AssetPathToGUID(copy); byte[] meta = File.ReadAllBytes(copy + ".meta"); AngelsAutoSort.ProcessPending();
+            string target = _source + "/" + (sprite ? "SPR" : "TEX") + "_Environment_SurfaceIcon" + _suffix + ".png";
+            Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(target), NamingStatus()); Assert.That(File.ReadAllBytes(target + ".meta"), Is.EqualTo(meta));
+        }
+        /// <summary>Supported operations and detached rule snapshots cannot bypass review or mutate saved rules through their returned objects.</summary>
+        [Test] public void SupportedNamingOperationAndSnapshotsUseOwnerRules()
+        {
+            var input = new AngelsAutoRenameRequest { Enabled = true, SourceFolder = _source, Rules = Rules(), FirstPartyConfirmed = true, NameAndPathReferencesReviewed = true };
+            var request = new ForgeOperationRequest(AngelsOperations.PackageId, "configure_auto_rename", payload: input);
+            Assert.That(ForgeOperations.Execute(request).Status, Is.EqualTo(FORGE_OPERATION_STATUS.SUCCEEDED));
+            input.Rules.Category = "UserInterface"; var snapshot = AngelsAutoRename.Inspect(); snapshot.Rules.Category = "Gameplay";
+            Assert.That(AngelsAutoRename.Inspect().Rules.Category, Is.EqualTo("Environment"));
+            input.Enabled = false; Assert.That(ForgeOperations.Execute(request).Status, Is.EqualTo(FORGE_OPERATION_STATUS.SUCCEEDED)); Assert.That(AngelsAutoRename.Inspect().Enabled, Is.False);
+        }
+        /// <summary>No-code naming controls persist category/consent and expose reachable normal/narrow controls using the same owner service.</summary>
+        [UnityTest] public IEnumerator NoCodeNamingControlsUseSharedPolicy()
+        {
+            var window = ScriptableObject.CreateInstance<AngelsWindow>();
+            try
+            {
+                window.Show(); yield return null; typeof(AngelsWindow).GetField("_tool", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, 1); window.CreateGUI();
+                var root = window.rootVisualElement; root.Q<ObjectField>("angels_auto_sort_folder").value = AssetDatabase.LoadAssetAtPath<DefaultAsset>(_source);
+                root.Q<TextField>("angels_auto_rename_category").value = "Environment";
+                root.Q<Toggle>("angels_auto_sort_first_party").value = true; root.Q<Toggle>("angels_auto_sort_path_review").value = true;
+                var enable = root.Q<Button>("angels_auto_rename_enable");
+                using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = enable; enable.SendEvent(submit); }
+                Assert.That(AngelsAutoRename.Inspect().Enabled, Is.True, root.Q<HelpBox>("angels-result").text + NamingStatus());
+                Assert.That(AngelsAutoRename.Inspect().Rules.Category, Is.EqualTo("Environment"));
+                foreach (int width in new[] { 900, 540 })
+                {
+                    window.position = new Rect(40, 40, width, 760); root.Q<ScrollView>().ScrollTo(root.Q<Button>("angels_auto_rename_enable"));
+                    for (int frame = 0; frame < 25; frame++) { window.Repaint(); yield return null; }
+                    foreach (string name in new[] { "angels_auto_rename_category", "angels_auto_rename_images", "angels_auto_rename_audio", "angels_auto_rename_enable", "angels_auto_rename_disable" })
+                    { var control = root.Q(name); Assert.That(control.worldBound.width, Is.GreaterThan(0), name); Assert.That(control.worldBound.xMin, Is.GreaterThanOrEqualTo(0), name); Assert.That(control.worldBound.xMax, Is.LessThanOrEqualTo(width), name); }
+                    Capture(window, width, "naming");
+                }
+                var disable = root.Q<Button>("angels_auto_rename_disable"); using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = disable; disable.SendEvent(submit); }
+                Assert.That(AngelsAutoRename.Inspect().Enabled, Is.False);
+            }
+            finally { Object.DestroyImmediate(window); }
+        }
+        private static string NamingStatus() { var state = AngelsAutoRename.Inspect(); return state.Detail + "\n" + string.Join("\n", state.RecentResults); }
+
         private static string Status() { var state = AngelsAutoSort.Inspect(); return state.Detail + "\n" + string.Join("\n", state.RecentResults); }
         private static void Capture(EditorWindow window, int width, string position)
         {

@@ -3,7 +3,7 @@ using Geurts.GameForge.God.Editor;
 using Geurts.GameForge.Angels.Editor;
 using UnityEngine;
 
-/// <summary>Supported source inspection and explicit auto-sort configuration examples. Call deliberately from Editor code.</summary>
+/// <summary>Supported source inspection and explicit automatic import configuration examples. Call deliberately from Editor code.</summary>
 public static class GeurtsGameForgeAngelsAutomationExample
 {
     /// <summary>Returns exact owner source findings for one explicit object, without executing mutations.</summary>
@@ -21,4 +21,11 @@ public static class GeurtsGameForgeAngelsAutomationExample
     /// <returns>The owner's actual configuration result; this does not claim that any asset has been sorted.</returns>
     public static ForgeOperationResult ConfigureAutoSort(AngelsAutoSortRequest policy) => ForgeOperations.Execute(
         new ForgeOperationRequest("com.geurts.gameforge.angels", "configure_auto_sort", payload: policy));
+
+    /// <summary>Requests naming of future imports with explicit category, semantic choices and owner review.</summary>
+    /// <param name="policy">Naming scope and acknowledgements, or Enabled=false to disable naming.</param>
+    /// <returns>The actual owner configuration result; existing assets are not renamed by enablement.</returns>
+    public static ForgeOperationResult ConfigureAutoRename(AngelsAutoRenameRequest policy) => ForgeOperations.Execute(
+        new ForgeOperationRequest("com.geurts.gameforge.angels", "configure_auto_rename", payload: policy));
+
 }

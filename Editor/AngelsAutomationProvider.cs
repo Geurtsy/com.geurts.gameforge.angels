@@ -52,6 +52,16 @@ namespace Geurts.GameForge.Angels.Editor
                     return ForgeOperationResult.For(r, saved ? FORGE_OPERATION_STATUS.SUCCEEDED : FORGE_OPERATION_STATUS.CANCELLED,
                         saved ? AngelsAutoSort.Inspect().Detail : "Automatic sorting review cancelled; saved policy unchanged.", saved ? FORGE_VERIFICATION.VERIFIED : FORGE_VERIFICATION.NOT_APPLICABLE);
                 }, true);
+            yield return new ForgeOperation("configure_auto_rename", "Review naming category and semantic purposes for future imports, or disable naming.",
+                r => { var input = r.RequirePayload<AngelsAutoRenameRequest>(); if (input.Enabled) { AngelsAutoSort.ValidateScope(input.SourceFolder); (input.Rules ?? throw new ArgumentNullException(nameof(input.Rules))).Validate(); } return ForgeAutomationUtility.Available(r, input.Enabled ? "Review automatic naming from " + input.SourceFolder : "Disable automatic naming and drop queued work."); },
+                r =>
+                {
+                    var input = r.RequirePayload<AngelsAutoRenameRequest>(); bool saved = true;
+                    if (input.Enabled) saved = AngelsAutoRename.Enable(input.SourceFolder, input.IncludeSubfolders, input.Rules, input.FirstPartyConfirmed, input.NameAndPathReferencesReviewed);
+                    else AngelsAutoRename.Disable();
+                    return ForgeOperationResult.For(r, saved ? FORGE_OPERATION_STATUS.SUCCEEDED : FORGE_OPERATION_STATUS.CANCELLED,
+                        saved ? AngelsAutoRename.Inspect().Detail : "Automatic naming review cancelled; saved policy unchanged.", saved ? FORGE_VERIFICATION.VERIFIED : FORGE_VERIFICATION.NOT_APPLICABLE);
+                }, true);
             yield return new ForgeOperation("import_game_design", "Import only explicit Markdown sources with the owner's overwrite review.",
                 r => { var input = r.RequirePayload<AngelsAutomationDesignImport>(); return ForgeAutomationUtility.Available(r, string.Join("\n", input.Sources ?? Array.Empty<string>())); },
                 r => { var input = r.RequirePayload<AngelsAutomationDesignImport>(); var paths = AngelsProjectTools.ImportGameDesign(AngelsOperations.ProjectRoot, input.Sources, input.PrimarySource); return new ForgeOperationResult(OwnerPackageId, r.OperationId, paths == null || paths.Length == 0 ? FORGE_OPERATION_STATUS.CANCELLED : FORGE_OPERATION_STATUS.SUCCEEDED, paths == null || paths.Length == 0 ? "Import cancelled or no sources accepted; inspect the owner detail before retrying." : "Explicit import completed.", (paths ?? Array.Empty<string>()).Select(path => ForgeTarget.File(Path.Combine(AngelsOperations.ProjectRoot, path))), FORGE_VERIFICATION.UNKNOWN); }, true);
@@ -93,4 +103,13 @@ namespace Geurts.GameForge.Angels.Editor
         public string SourceFolder = "Assets/_Project";
         public bool IncludeSubfolders = true;
     }
+    /// <summary>Explicit future-import naming request; execution retains the owner's category, lookup and cancel-default scope review.</summary>
+    public sealed class AngelsAutoRenameRequest
+    {
+        public bool Enabled, FirstPartyConfirmed, NameAndPathReferencesReviewed;
+        public string SourceFolder = "Assets/_Project";
+        public bool IncludeSubfolders = true;
+        public AngelsRenameRules Rules = new AngelsRenameRules();
+    }
+
 }

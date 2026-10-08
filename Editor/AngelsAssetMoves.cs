@@ -25,6 +25,8 @@ namespace Geurts.GameForge.Angels.Editor
         [ReadOnly] public string Outcome;
         [LabelText("Reviewed path references")] public bool PathReferencesReviewed;
         internal byte[] SourceHash, MetaHash;
+        internal bool ImportOnly;
+        internal AngelsRenameRules RenameRules;
         private void DestinationChanged() { PathReferencesReviewed = false; }
     }
 
@@ -44,8 +46,14 @@ namespace Geurts.GameForge.Angels.Editor
         {
             using (var hash = SHA256.Create()) return BitConverter.ToString(hash.ComputeHash(Guidance().SelectMany(bytes => bytes).ToArray())).Replace("-", "");
         }
+        internal static string FingerprintWithNaming()
+        {
+            using (var hash = SHA256.Create()) return BitConverter.ToString(hash.ComputeHash(Guidance().SelectMany(bytes => bytes).Concat(CommandmentsIntegration.ReadLocalBytes("GeurtsTechniques/GeurtsNamingTechnique.md")).ToArray())).Replace("-", "");
+        }
         /// <summary>Previews only explicitly selected regular first-party assets. Unsupported assets remain visible as excluded rows.</summary>
-        public static List<AngelsAssetMove> Preview(IEnumerable<string> selectedPaths)
+        public static List<AngelsAssetMove> Preview(IEnumerable<string> selectedPaths) => PreviewCore(selectedPaths, null, null);
+        internal static List<AngelsAssetMove> PreviewImported(IReadOnlyDictionary<string, string> destinations, AngelsRenameRules rules) => PreviewCore(destinations.Keys, destinations, rules);
+        private static List<AngelsAssetMove> PreviewCore(IEnumerable<string> selectedPaths, IReadOnlyDictionary<string, string> destinations, AngelsRenameRules rules)
         {
             string root = AngelsOperations.ProjectRoot;
             var folders = ForgeProjectLayout.Read(root);
@@ -54,13 +62,13 @@ namespace Geurts.GameForge.Angels.Editor
             if (selected.Length > 128) throw new InvalidOperationException("Preview at most 128 explicitly selected files per batch.");
             foreach (string path in selected.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(item => item, StringComparer.Ordinal))
             {
-                var row = new AngelsAssetMove { Source = path, Guid = AssetDatabase.AssetPathToGUID(path), Outcome = "Not applied" };
+                var row = new AngelsAssetMove { Source = path, Guid = AssetDatabase.AssetPathToGUID(path), Outcome = "Not applied", ImportOnly = destinations != null, RenameRules = rules?.Copy() };
                 try
                 {
                     ValidateSource(root, path);
                     string folder = SuggestedFolder(path);
                     if (folder == null || !folders.Contains(folder)) throw new InvalidOperationException("Asset type/domain is ambiguous. This release excludes it; use a separately reviewed supported workflow.");
-                    row.Destination = folder + "/" + Path.GetFileName(path);
+                    row.Destination = destinations != null ? destinations[path] : folder + "/" + Path.GetFileName(path);
                     row.Reason = "Asset type maps to the Commandments folder purpose. Review or edit the destination before applying.";
                     row.Risk = "GUID references can be retained; arbitrary string loaders require your review. No folder deletion, renaming batch or rollback is provided.";
                     row.SourceHash = Hash(ForgeProjectPaths.SafePath(root, path)); row.MetaHash = Hash(ForgeProjectPaths.SafePath(root, path + ".meta"));
@@ -79,6 +87,7 @@ namespace Geurts.GameForge.Angels.Editor
         {
             AngelsOperations.RequireAvailable();
             if (preview == null) throw new ArgumentNullException(nameof(preview));
+            if (review && preview.Any(row => row != null && row.ImportOnly)) throw new InvalidOperationException("Automatic import plans require their saved owner consent.");
             var rows = preview.Where(item => item != null && item.Selected && !string.IsNullOrWhiteSpace(item.Destination)).ToArray();
             if (rows.Length == 0 || rows.Length > 128) throw new InvalidOperationException("No supported selected moves are ready to review.");
             if (rows.Any(item => !item.PathReferencesReviewed)) throw new InvalidOperationException("Review configured string/path loaders for each selected row before applying. Known unsupported special folders and integrations remain excluded.");
@@ -121,7 +130,7 @@ namespace Geurts.GameForge.Angels.Editor
                 finally { if (review) EditorUtility.ClearProgressBar(); }
             });
         }
-        private static string Identity(AngelsAssetMove row) => row.Source + "\0" + row.Destination + "\0" + row.Guid + "\0" + row.PathReferencesReviewed + "\0" + row.Selected;
+        private static string Identity(AngelsAssetMove row) => row.Source + "\0" + row.Destination + "\0" + row.Guid + "\0" + row.PathReferencesReviewed + "\0" + row.Selected + "\0" + row.ImportOnly + "\0" + row.RenameRules?.Identity;
         private static void CheckBatch(string root, AngelsAssetMove[] rows, string[] folders)
         {
             if (rows.Select(item => item.Source).Distinct(StringComparer.OrdinalIgnoreCase).Count() != rows.Length || rows.Select(item => item.Destination).Distinct(StringComparer.OrdinalIgnoreCase).Count() != rows.Length)
@@ -160,12 +169,18 @@ namespace Geurts.GameForge.Angels.Editor
             string target = ForgeProjectPaths.SafePath(root, row.Destination);
             if (target.Length + 5 > 259) throw new IOException("Destination asset/meta path exceeds the 259-character limit: " + target);
             string folder = Path.GetDirectoryName(row.Destination)?.Replace('\\', '/');
-            if (!folders.Contains(folder) || !folder.StartsWith("Assets/_Project/", StringComparison.Ordinal) || !AssetDatabase.IsValidFolder(folder))
+            bool sameImportFolder = row.ImportOnly && folder == Path.GetDirectoryName(row.Source)?.Replace('\\', '/');
+            if (!AssetDatabase.IsValidFolder(folder) || (!sameImportFolder && (!folders.Contains(folder) || !folder.StartsWith("Assets/_Project/", StringComparison.Ordinal))))
                 throw new InvalidOperationException("Choose an existing approved first-party destination folder. Create folders separately first.");
             string purpose = SuggestedFolder(row.Source);
-            if (purpose == null || (folder != purpose && !folder.StartsWith(purpose + "/", StringComparison.Ordinal)))
+            if (purpose == null || (!sameImportFolder && folder != purpose && !folder.StartsWith(purpose + "/", StringComparison.Ordinal)))
                 throw new InvalidOperationException("The destination purpose does not match this asset type: " + folder);
-            if (Path.GetFileName(row.Source) != Path.GetFileName(row.Destination)) throw new InvalidOperationException("This release reorganizes selected files without renaming them.");
+            if (row.ImportOnly && row.RenameRules != null && Path.GetFileName(row.Source) != Path.GetFileName(row.Destination))
+            {
+                if (Path.GetFileName(row.Destination) != AngelsAssetNames.Suggest(row.Source, row.RenameRules) + Path.GetExtension(row.Source))
+                    throw new InvalidOperationException("The imported naming plan changed. Review the naming policy again.");
+            }
+            else if (Path.GetFileName(row.Source) != Path.GetFileName(row.Destination)) throw new InvalidOperationException("Reviewed organization moves retain filenames; enable the separate automatic naming policy for new imports.");
             if (string.Equals(row.Source, row.Destination, StringComparison.OrdinalIgnoreCase) || File.Exists(target) || Directory.Exists(target) || File.Exists(target + ".meta") || !string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(row.Destination)))
                 throw new IOException("Destination is unchanged, case-only, occupied or colliding: " + row.Destination);
         }

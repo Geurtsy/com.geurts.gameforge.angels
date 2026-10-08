@@ -1,8 +1,8 @@
 {
   "name": "com.geurts.gameforge.angels",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "displayName": "Geurts Game Forge Angels",
-  "description": "Optional Editor project tools with opt-in automatic organization of new first-party imports, reviewed existing asset moves, folders, Git, guides and selected document imports. Requires God and separately licensed vendor tools.",
+  "description": "Optional Editor project tools with reviewed automatic sorting and naming of future first-party imports.",
   "unity": "6000.6",
   "unityRelease": "3f1",
   "dependencies": {

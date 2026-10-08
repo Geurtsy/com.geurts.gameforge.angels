@@ -20,9 +20,9 @@ namespace Geurts.GameForge.Angels.Editor
             yield return Step("angels_folders", "Project folders", 100, 0, () => { bool ready = ForgeProjectLayout.Complete(AngelsOperations.ProjectRoot, ForgeProjectLayout.Read(AngelsOperations.ProjectRoot), out string detail); return Assessment(ready, detail); });
             yield return Step("angels_assets", "Asset organization", 110, 1, () =>
             {
-                var state = AngelsAutoSort.Inspect();
+                var state = AngelsAutoSort.InspectPipeline();
                 return new ForgeSetupAssessment(state.Paused ? FORGE_SETUP_STATUS.NEEDS_ACTION : FORGE_SETUP_STATUS.UNKNOWN,
-                    state.Settings.Enabled ? state.Detail : "Automatic new-import sorting is off. Enable it explicitly or review existing selected assets in Angels.");
+                    state.Settings.Enabled || state.Settings.RenameEnabled ? state.Detail : "Automatic new-import sorting and renaming are off. Enable either explicitly or review existing selected assets in Angels.");
             }, new[] { "angels_folders" });
             yield return Step("angels_git", "Inspect project Git", 120, 2, () => new ForgeSetupAssessment(FORGE_SETUP_STATUS.UNKNOWN, "Inspect Git availability and repository ownership in Angels before choosing local initialization."));
             yield return Step("angels_ignore", "Approved Unity ignore rules", 130, 3, () => Assessment(IsGitIgnoreInstalled(AngelsOperations.ProjectRoot), "Existing differing rules are preserved. Open Angels to inspect or install the approved payload."));

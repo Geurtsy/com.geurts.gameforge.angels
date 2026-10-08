@@ -18,6 +18,8 @@ namespace Geurts.GameForge.Angels.Editor
         [Tooltip("Automatically organize new imports only after the folder and path-reference consent are reviewed.")] public bool Enabled;
         [Tooltip("Existing first-party source folder below Assets. Assets itself and protected folders are not allowed.")] public string SourceFolder = "Assets/_Project";
         [Tooltip("Include new assets imported in ordinary children of the selected source folder.")] public bool IncludeSubfolders = true;
+        [Tooltip("Automatically name future imports after a separate category/name-reference review.")] public bool RenameEnabled;
+        [Tooltip("Reviewed naming category and semantic choices for the shared source scope.")] public AngelsRenameRules RenameRules = new AngelsRenameRules();
     }
 
     /// <summary>Read-only snapshot of the saved policy and import owner's actual state; obtaining it never scans or moves assets.</summary>
@@ -57,6 +59,7 @@ namespace Geurts.GameForge.Angels.Editor
         {
             public string PolicyVersion, SourceFolder, SourceGuid, Guidance;
             public bool IncludeSubfolders;
+            public string NamingPolicy;
             public string[] Known, Pending, Results;
             public string PausedReason;
         }
@@ -73,10 +76,17 @@ namespace Geurts.GameForge.Angels.Editor
         /// <returns>A detached configuration and outcome snapshot.</returns>
         public static AngelsAutoSortStatus Inspect()
         {
+            var state = InspectPipeline();
+            state.Active &= state.Settings.Enabled; state.Paused &= state.Settings.Enabled;
+            if (!state.Settings.Enabled) state.Detail = "Automatic sorting is off. Separately enabled renaming retains its own status.";
+            return state;
+        }
+        internal static AngelsAutoSortStatus InspectPipeline()
+        {
             var saved = Store.Load<AngelsAutoSortSettings>(AngelsOperations.PackageId);
-            return new AngelsAutoSortStatus { Settings = saved, Active = saved.Enabled && _attached && _pause == null,
-                Paused = saved.Enabled && _pause != null, Pending = _pending.Count,
-                Detail = !saved.Enabled ? "Automatic sorting is off. Existing assets use the separate reviewed move tool." : !_attached ? "Enable Angels in God to resume the saved import policy." : _detail,
+            return new AngelsAutoSortStatus { Settings = saved, Active = AnyEnabled(saved) && _attached && _pause == null,
+                Paused = AnyEnabled(saved) && _pause != null, Pending = _pending.Count,
+                Detail = !AnyEnabled(saved) ? "Automatic sorting is off. Existing assets use the separate reviewed move tool." : !_attached ? "Enable Angels in God to resume the saved import policy." : _detail,
                 RecentResults = _results.ToArray() };
         }
 
@@ -88,30 +98,48 @@ namespace Geurts.GameForge.Angels.Editor
         /// <returns>True when saved; false when the cancel-default owner review is declined.</returns>
         public static bool Enable(string sourceFolder, bool includeSubfolders, bool firstPartyConfirmed, bool pathReferencesReviewed)
         {
+            var settings = Store.Load<AngelsAutoSortSettings>(AngelsOperations.PackageId);
+            settings.Enabled = true; settings.SourceFolder = sourceFolder; settings.IncludeSubfolders = includeSubfolders;
+            return EnablePolicy(settings, firstPartyConfirmed, pathReferencesReviewed);
+        }
+
+        internal static bool EnableRenaming(string sourceFolder, bool includeSubfolders, AngelsRenameRules rules, bool firstPartyConfirmed, bool referencesReviewed)
+        {
+            var settings = Store.Load<AngelsAutoSortSettings>(AngelsOperations.PackageId);
+            settings.RenameEnabled = true; settings.RenameRules = (rules ?? throw new ArgumentNullException(nameof(rules))).Copy();
+            settings.SourceFolder = sourceFolder; settings.IncludeSubfolders = includeSubfolders;
+            return EnablePolicy(settings, firstPartyConfirmed, referencesReviewed);
+        }
+        private static bool AnyEnabled(AngelsAutoSortSettings settings) => settings.Enabled || settings.RenameEnabled;
+        private static string NamingPolicy(AngelsAutoSortSettings settings) => settings.RenameEnabled ? "1|" + settings.RenameRules?.Identity : null;
+        private static string Fingerprint(AngelsAutoSortSettings settings) => settings.RenameEnabled ? AngelsAssetNames.GuidanceFingerprint() : AngelsAssetMoves.GuidanceFingerprint();
+        private static bool EnablePolicy(AngelsAutoSortSettings settings, bool firstPartyConfirmed, bool referencesReviewed)
+        {
             AngelsOperations.RequireAvailable();
-            if (!firstPartyConfirmed || !pathReferencesReviewed) throw new InvalidOperationException("Confirm first-party ownership and review string/path loaders before enabling automatic sorting.");
-            ValidateScope(sourceFolder);
-            RequireAutoSortGuidance();
-            RequireDestinations();
-            string guidance = AngelsAssetMoves.GuidanceFingerprint();
-            string folderGuid = AssetDatabase.AssetPathToGUID(sourceFolder);
-            if (!AngelsConfirmation.Confirm("Enable automatic asset sorting", "Source: " + sourceFolder + (includeSubfolders ? " and ordinary subfolders" : " only") +
-                "\n\nFuture new imports in this first-party scope will be moved automatically into existing Commandments type folders. Materials, textures/sprites, audio, animations/controllers and prefabs retain their filenames and GUIDs. Existing assets, reimports, explicit moves, vendor/generated/special folders and unsupported assets are excluded. Collisions are skipped, never renamed or overwritten.\n\nYou have reviewed string/path loaders for this scope. Saved consent resumes after reload while Angels is enabled. Missing history or changed guidance pauses sorting for a new review. Earlier moves remain after a failure; there is no rollback. Disable at any time in Angels.")) return false;
+            if (!firstPartyConfirmed || !referencesReviewed) throw new InvalidOperationException("Confirm first-party ownership and review string/name/path loaders before enabling automatic imports.");
+            string sourceFolder = settings.SourceFolder; bool includeSubfolders = settings.IncludeSubfolders;
+            ValidateScope(sourceFolder); RequireAutoSortGuidance();
+            if (settings.Enabled) RequireDestinations();
+            if (settings.RenameEnabled) { settings.RenameRules.Validate(); AngelsAssetNames.RequireGuidance(); }
+            string guidance = Fingerprint(settings), folderGuid = AssetDatabase.AssetPathToGUID(sourceFolder);
+            string namingPolicy = NamingPolicy(settings);
+            string effects = settings.Enabled ? "SORTING: new supported imports move into existing Commandments type folders. Correct type/domain placements remain. " : "Sorting is off; assets retain their folders. ";
+            effects += settings.RenameEnabled ? "RENAMING: supported new imports use TYPE_" + settings.RenameRules.Category + "_Description, deriving Description from their filename. Image purpose: " + settings.RenameRules.Images + "; audio purpose: " + settings.RenameRules.Audio + ". Compliant names remain. Prefabs and ambiguous/unsupported names stay unchanged. " : "Renaming is off; filenames remain unchanged. ";
+            if (!AngelsConfirmation.Confirm("Review automatic asset imports", "Source: " + sourceFolder + (includeSubfolders ? " and ordinary subfolders" : " only") +
+                "\n\n" + effects + "\n\nThese settings share one source scope and baseline. Changing either option replaces that baseline and drops pending work. Only future new imports are eligible; existing assets, reimports, explicit moves and vendor/generated/special content are excluded. GUIDs are retained. Collisions are skipped, never overwritten or renamed to evade a conflict.\n\nYou reviewed string/name/path lookups and external naming contracts for this scope. Saved consent resumes after reload while Angels is enabled. Missing history or changed guidance pauses for review. Earlier changes remain after a failure; no rollback is provided. Disable either option at any time.")) return false;
             return AngelsOperations.Run(() =>
             {
-                ValidateScope(sourceFolder); RequireDestinations();
-                if (AssetDatabase.AssetPathToGUID(sourceFolder) != folderGuid || AngelsAssetMoves.GuidanceFingerprint() != guidance)
-                    throw new InvalidOperationException("The source folder or guidance changed during review. Review enablement again.");
+                ValidateScope(sourceFolder); if (settings.Enabled) RequireDestinations();
+                if (AssetDatabase.AssetPathToGUID(sourceFolder) != folderGuid || Fingerprint(settings) != guidance || NamingPolicy(settings) != namingPolicy)
+                    throw new InvalidOperationException("The source folder, naming rules or guidance changed during review. Review enablement again.");
                 var baseline = AssetDatabase.FindAssets("", new[] { sourceFolder });
                 if (baseline.Length > HistoryLimit) throw new InvalidOperationException("Choose a smaller source folder: automatic history supports at most " + HistoryLimit + " asset identities.");
                 foreach (string guid in baseline) ForgeProjectPaths.SafePath(AngelsOperations.ProjectRoot, AssetDatabase.GUIDToAssetPath(guid));
-                var settings = new AngelsAutoSortSettings { Enabled = true, SourceFolder = sourceFolder, IncludeSubfolders = includeSubfolders };
                 var cache = new Cache { PolicyVersion = Policy, SourceFolder = sourceFolder, SourceGuid = folderGuid, IncludeSubfolders = includeSubfolders,
-                    Guidance = guidance, Known = baseline.Distinct(StringComparer.Ordinal).ToArray(), Pending = Array.Empty<string>(), Results = Array.Empty<string>() };
-                WriteCache(cache);
-                Store.Save(AngelsOperations.PackageId, settings);
+                    Guidance = guidance, NamingPolicy = namingPolicy, Known = baseline.Distinct(StringComparer.Ordinal).ToArray(), Pending = Array.Empty<string>(), Results = Array.Empty<string>() };
+                WriteCache(cache); Store.Save(AngelsOperations.PackageId, settings);
                 Unschedule(); _settings = settings; _cache = cache; _known.Clear(); _known.UnionWith(cache.Known); _pending.Clear(); _results.Clear(); _pause = null;
-                _detail = "Automatic sorting enabled for " + sourceFolder + ". Existing assets were recorded and will stay in place. Waiting for new imports.";
+                _detail = "Automatic imports enabled for " + sourceFolder + ". Sort: " + settings.Enabled + "; rename: " + settings.RenameEnabled + ". Existing assets were recorded and will stay unchanged. Waiting for new imports.";
                 Notify(); return true;
             });
         }
@@ -119,10 +147,34 @@ namespace Geurts.GameForge.Angels.Editor
         /// <summary>Turns off the saved policy and drops queued work. Already completed moves remain. Local guidance is not required to turn it off.</summary>
         public static void Disable()
         {
-            var settings = Store.Load<AngelsAutoSortSettings>(AngelsOperations.PackageId); settings.Enabled = false;
+            DisableOption(false);
+        }
+        internal static void DisableRenaming() => DisableOption(true);
+        private static void DisableOption(bool rename)
+        {
+            if (_processing || AngelsOperations.Busy) throw new InvalidOperationException("Wait for the current Angels operation before disabling automatic imports.");
+            var settings = Store.Load<AngelsAutoSortSettings>(AngelsOperations.PackageId);
+            string previousGuidance = null;
+            if (_cache != null && AnyEnabled(settings))
+            {
+                try { previousGuidance = Fingerprint(settings); }
+                catch (Exception error) { _pause = "Local guidance is unavailable. Review enablement again: " + error.Message; }
+            }
+            if (rename) settings.RenameEnabled = false; else settings.Enabled = false;
             Store.Save(AngelsOperations.PackageId, settings);
-            _settings = settings; _pending.Clear(); _pause = null; Unschedule();
-            _detail = "Automatic sorting is off. Earlier completed moves remain."; Notify();
+            _settings = settings; _pending.Clear(); Unschedule();
+            // Narrowing an existing consent cannot authorize new content. Preserve a prior pause until a fresh review.
+            if (!AnyEnabled(settings)) _pause = null;
+            if (_cache != null)
+            {
+                if (AnyEnabled(settings))
+                {
+                    if (previousGuidance != _cache.Guidance) _pause = "Guidance changed. Review enablement again before remaining automatic work resumes.";
+                    else _cache.Guidance = Fingerprint(settings);
+                }
+                _cache.NamingPolicy = NamingPolicy(settings); Persist();
+            }
+            _detail = _pause != null ? "Paused: " + _pause : "Sort: " + settings.Enabled + "; rename: " + settings.RenameEnabled + ". Queued work dropped; earlier changes remain."; Notify();
         }
 
         internal static IDisposable Attach(BrickSettingsStore store)
@@ -132,12 +184,12 @@ namespace Geurts.GameForge.Angels.Editor
             try
             {
                 _settings = Store.Load<AngelsAutoSortSettings>(AngelsOperations.PackageId);
-                if (!_settings.Enabled) return new Lifetime(_generation);
+                if (!AnyEnabled(_settings)) return new Lifetime(_generation);
                 string path = CachePath();
                 if (!File.Exists(path) || new FileInfo(path).Length > 4 * 1024 * 1024) throw new IOException("Import history is missing or too large. Review and enable again to record existing assets.");
                 _cache = JsonUtility.FromJson<Cache>(File.ReadAllText(path));
                 if (_cache == null || _cache.PolicyVersion != Policy || _cache.SourceFolder != _settings.SourceFolder || _cache.IncludeSubfolders != _settings.IncludeSubfolders ||
-                    _cache.Known == null || _cache.Pending == null || _cache.Known.Length > HistoryLimit || _cache.Pending.Length > QueueLimit ||
+                    _cache.NamingPolicy != NamingPolicy(_settings) || _cache.Known == null || _cache.Pending == null || _cache.Known.Length > HistoryLimit || _cache.Pending.Length > QueueLimit ||
                     _cache.Known.Concat(_cache.Pending).Any(guid => !ValidGuid(guid)) || _cache.Pending.Except(_cache.Known).Any())
                     throw new IOException("Import history does not match the saved policy. Review and enable again.");
                 _known.UnionWith(_cache.Known); _pending.UnionWith(_cache.Pending);
@@ -157,14 +209,14 @@ namespace Geurts.GameForge.Angels.Editor
 
         internal static void OwnerStopping()
         {
-            if (_attached && _settings.Enabled && !Store.Read(AngelsOperations.PackageId).enabled)
+            if (_attached && AnyEnabled(_settings) && !Store.Read(AngelsOperations.PackageId).enabled)
                 Pause("Angels was disabled while automatic sorting was enabled. Review and enable again to record a fresh baseline for imports made while the owner was off.", true);
         }
 
         // Import callbacks record identities only. Unity moves wait until the Editor and owner are idle.
         internal static void ObserveImports(string[] imported, string[] moved)
         {
-            if (!_attached || !_settings.Enabled || _cache == null || _pause != null) return;
+            if (!_attached || !AnyEnabled(_settings) || _cache == null || _pause != null) return;
             try
             {
                 bool changed = false;
@@ -198,37 +250,52 @@ namespace Geurts.GameForge.Angels.Editor
 
         internal static void ProcessPending()
         {
-            if (!_attached || !_settings.Enabled || _cache == null || _pause != null || _processing || _pending.Count == 0) { Unschedule(); return; }
+            if (!_attached || !AnyEnabled(_settings) || _cache == null || _pause != null || _processing || _pending.Count == 0) { Unschedule(); return; }
             string unavailable = AngelsOperations.UnavailableReason;
             if (unavailable != null) { _detail = "Waiting: " + unavailable + " Pending new imports: " + _pending.Count + "."; return; }
             _processing = true;
             try
             {
                 RequireConsent();
-                var paths = _pending.Select(AssetDatabase.GUIDToAssetPath).Where(path => !string.IsNullOrEmpty(path)).OrderBy(path => path, StringComparer.Ordinal).ToArray();
-                var collisions = paths.Where(InScope).Where(path => !AngelsAssetMoves.ProtectedLocation(path))
-                    .Select(path => new { Path = path, Folder = AngelsAssetMoves.SuggestedFolder(path) }).Where(item => item.Folder != null)
-                    .GroupBy(item => item.Folder + "/" + Path.GetFileName(item.Path), StringComparer.OrdinalIgnoreCase).Where(group => group.Count() > 1)
-                    .SelectMany(group => group.Select(item => item.Path)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var plans = new Dictionary<string, string>(StringComparer.Ordinal);
+                var skips = new Dictionary<string, string>(StringComparer.Ordinal);
+                var namingSkips = new Dictionary<string, string>(StringComparer.Ordinal);
+                foreach (string guid in _pending)
+                {
+                    string path = AssetDatabase.GUIDToAssetPath(guid);
+                    if (string.IsNullOrEmpty(path)) { skips[guid] = "asset no longer exists"; continue; }
+                    try
+                    {
+                        if (!InScope(path)) throw new InvalidOperationException("no longer in the approved source scope");
+                        if (AngelsAssetMoves.ProtectedLocation(path)) throw new InvalidOperationException("protected vendor/generated/special location");
+                        string purpose = AngelsAssetMoves.SuggestedFolder(path);
+                        if (purpose == null) throw new InvalidOperationException("unsupported or ambiguous asset type");
+                        string folder = _settings.Enabled && !Organized(path, purpose) ? purpose : Path.GetDirectoryName(path).Replace('\\', '/');
+                        string name = Path.GetFileName(path);
+                        if (_settings.RenameEnabled)
+                        {
+                            try { name = AngelsAssetNames.Suggest(path, _settings.RenameRules) + Path.GetExtension(path); }
+                            catch (InvalidOperationException error) { namingSkips[guid] = error.Message; }
+                        }
+                        string target = folder + "/" + name;
+                        if (target == path) throw new InvalidOperationException("already in its type or authored domain folder; name retained");
+                        plans[path] = target;
+                    }
+                    catch (InvalidOperationException error) { skips[guid] = error.Message; }
+                }
+                var collisions = plans.GroupBy(pair => pair.Value, StringComparer.OrdinalIgnoreCase).Where(group => group.Count() > 1)
+                    .SelectMany(group => group.Select(pair => pair.Key)).ToHashSet(StringComparer.OrdinalIgnoreCase);
                 string[] batch = _pending.OrderBy(guid => AssetDatabase.GUIDToAssetPath(guid), StringComparer.Ordinal).Take(32).ToArray();
-                var candidates = new List<string>();
+                var candidates = new Dictionary<string, string>(StringComparer.Ordinal);
                 foreach (string guid in batch)
                 {
                     string path = AssetDatabase.GUIDToAssetPath(guid);
-                    string skip = null;
-                    if (!InScope(path)) skip = "no longer in the approved source scope";
-                    else if (AngelsAssetMoves.ProtectedLocation(path)) skip = "protected vendor/generated/special location";
-                    else
-                    {
-                        string purpose = AngelsAssetMoves.SuggestedFolder(path);
-                        if (purpose == null) skip = "unsupported or ambiguous asset type";
-                        else if (Organized(path, purpose)) skip = "already in its type or authored domain folder";
-                        else if (collisions.Contains(path)) skip = "new imports collide at the same destination";
-                    }
-                    if (skip != null) Record("Skipped " + (string.IsNullOrEmpty(path) ? guid : path) + ": " + skip + ".");
-                    else candidates.Add(path);
+                    if (namingSkips.TryGetValue(guid, out string namingReason)) Record("Naming skipped " + path + ": " + namingReason);
+                    if (skips.TryGetValue(guid, out string reason)) Record("Skipped " + (string.IsNullOrEmpty(path) ? guid : path) + ": " + reason + ".");
+                    else if (collisions.Contains(path)) Record("Skipped " + path + ": new imports collide at the same destination.");
+                    else candidates[path] = plans[path];
                 }
-                var rows = AngelsAssetMoves.Preview(candidates);
+                var rows = AngelsAssetMoves.PreviewImported(candidates, _settings.RenameEnabled ? _settings.RenameRules : null);
                 foreach (var row in rows)
                     if (string.IsNullOrEmpty(row.Destination)) Record("Skipped " + row.Source + ": " + row.Outcome);
                     else row.PathReferencesReviewed = true; // This exact import scope has saved, reviewed path-loader consent.
@@ -243,21 +310,22 @@ namespace Geurts.GameForge.Angels.Editor
                     foreach (string guid in batch) _pending.Remove(guid);
                     Persist();
                 }
-                _detail = "New-import batch checked. " + ready.Count(row => AssetDatabase.GUIDToAssetPath(row.Guid) == row.Destination) + " moved; " + _pending.Count + " pending. See recent results for exclusions.";
+                _detail = "New-import batch checked. " + ready.Count(row => AssetDatabase.GUIDToAssetPath(row.Guid) == row.Destination) + " organized/renamed; " + _pending.Count + " pending. See recent results for exclusions.";
             }
-            catch (Exception error) { Pause("Automatic sorting stopped: " + error.Message + " Earlier completed moves remain. Review and enable again to resume.", true); }
+            catch (Exception error) { Pause("Automatic imports stopped: " + error.Message + " Earlier completed moves remain. Review and enable again to resume.", true); }
             finally { _processing = false; if (_pending.Count == 0 || _pause != null) Unschedule(); Notify(); }
         }
 
         private static void RequireConsent()
         {
-            if (!_attached || !_settings.Enabled || _pause != null || _cache == null) throw new InvalidOperationException("Automatic sorting is no longer approved.");
+            if (!_attached || !AnyEnabled(_settings) || _pause != null || _cache == null) throw new InvalidOperationException("Automatic sorting is no longer approved.");
             var saved = Store.Load<AngelsAutoSortSettings>(AngelsOperations.PackageId);
-            if (!saved.Enabled || saved.SourceFolder != _settings.SourceFolder || saved.IncludeSubfolders != _settings.IncludeSubfolders)
+            if (saved.Enabled != _settings.Enabled || saved.RenameEnabled != _settings.RenameEnabled || NamingPolicy(saved) != NamingPolicy(_settings) || saved.SourceFolder != _settings.SourceFolder || saved.IncludeSubfolders != _settings.IncludeSubfolders)
                 throw new InvalidOperationException("Saved import settings changed. Review enablement again.");
             ValidateScope(_settings.SourceFolder);
             RequireAutoSortGuidance();
-            if (AssetDatabase.AssetPathToGUID(_settings.SourceFolder) != _cache.SourceGuid || AngelsAssetMoves.GuidanceFingerprint() != _cache.Guidance)
+            if (_settings.RenameEnabled) { _settings.RenameRules.Validate(); AngelsAssetNames.RequireGuidance(); }
+            if (AssetDatabase.AssetPathToGUID(_settings.SourceFolder) != _cache.SourceGuid || Fingerprint(_settings) != _cache.Guidance)
                 throw new InvalidOperationException("The source identity or local guidance changed. Review enablement again.");
             var foundation = CommandmentsIntegration.InspectLocalFoundation();
             if (!foundation.Ready) throw new InvalidOperationException(foundation.Reason);

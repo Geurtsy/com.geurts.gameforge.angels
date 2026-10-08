@@ -4,9 +4,17 @@ See [release capabilities and supported AI usage](Documentation~/AIUsability.md)
 
 This release requires **God 0.35.0**. Optional peer integrations retain their existing boundaries.
 
-**Package:** com.geurts.gameforge.angels · **Version:** 0.3.0 · **Unity:** 6000.6.3f1
+**Package:** com.geurts.gameforge.angels · **Version:** 0.4.0 · **Unity:** 6000.6.3f1
 
 Optional Editor-only project tools. God 0.35.0 and compatible local Commandments are required. Portable root onboarding additionally requires Agent technique 1.3.0, introduced in Commandments 0.47.0. Licensed Odin Inspector is used for destination review; no runtime assembly or player documentation dependency is added.
+
+## Automatic asset renaming
+
+Renaming is **off by default** and requires local **Commandments 0.49.0 or newer** (Forge Setup technique 1.2.0). In **Asset organization > Automatic imports: sorting and renaming > Automatic renaming**, choose an established CapitalCamelCase category, such as `Environment` or `UserInterface`. Choose the purpose of images and audio in that source scope, or leave them at **Skip**. A material named `brick wall.mat` becomes `MAT_Environment_BrickWall.mat`. The description comes from the existing filename; Angels does not invent content identities.
+
+Review first-party ownership and string/name/path lookups and external naming contracts, then choose **Review and enable automatic renaming** and accept the cancel-default scope confirmation. Existing assets and reimports stay unchanged. Compliant names retain their deliberate category and description. Materials, explicitly classified images/audio, standalone animation clips and animator/override controllers are supported. Prefabs require an authored role and matching root name, so naming them is excluded. Scripts, scenes, sub-assets, vendor/generated/special content, legacy prefixes, non-ASCII identities, placeholders and generated duplicate suffixes are excluded. Inspect **Recent automatic-import results** for exact skips and failures.
+
+Sorting and renaming are separate saved options with **one shared source scope and history**. Renaming works alone in the source folder; with sorting enabled, both changes use one exact Unity asset move and retain GUIDs. Enabling/changing either reviews both saved options, records a new baseline and drops pending work, leaving those assets unchanged. Disabling either drops queued work; the other option remains configured. Missing/mismatched history, changed naming guidance/rules or unsafe state pauses for a new review. Collisions are skipped without overwriting or adding suffixes; there is no rollback. Disabling both remains available without local guidance.
 
 ## Help
 
@@ -18,7 +26,7 @@ Opening Angels changes no project artifacts. Disabling Angels stops the saved im
 
 ## Automatic asset sorting
 
-Automatic sorting is **off by default**. Update local Commandments to **0.48.0 or newer** (Forge Setup technique 1.1.0), create the approved project folders, and save or close dirty/untitled scenes. In **Asset organization > Automatic sorting of new imports**, choose an existing first-party source folder, select whether to include subfolders, acknowledge ownership and review string/path loaders, then choose **Review and enable automatic sorting**. The default source is `Assets/_Project`; `Assets` itself is not an allowed scope.
+Automatic sorting is **off by default**. Update local Commandments to **0.48.0 or newer** (Forge Setup technique 1.1.0), create the approved project folders, and save or close dirty/untitled scenes. In **Asset organization > Automatic imports: sorting and renaming**, choose an existing first-party source folder, select whether to include subfolders, acknowledge ownership and review string/path loaders, then choose **Review and enable automatic sorting**. The default source is `Assets/_Project`; `Assets` itself is not an allowed scope.
 
 Only assets newly imported after enablement are queued. Materials go to `Materials`, sprite textures to `Art/Sprites`, other textures to `Art/Textures`, audio clips to `Audio`, animations/controllers to `Art/Animations`, and ordinary prefabs to `Prefabs`, all under `Assets/_Project`. Existing type/domain placements, including UI, VFX, concept art and test fixtures, stay in place. Filenames and GUIDs are retained through Unity's move API. Source and metadata bytes are checked before each move.
 
@@ -30,7 +38,7 @@ The queue handles up to 4,096 new identities in batches of 32; the baseline/hist
 
 ## Extensions and migration
 
-Editor-only integrations use AngelsProjectTools 1.1.0, AngelsAssetMoves, AngelsAutoSort or AngelsGit. Mutations target the active Unity project and recheck owner, foundation, operation and target state. God's legacy project-tool APIs forward to Angels when available and explain its absence otherwise.
+Editor-only integrations use AngelsProjectTools 1.1.0, AngelsAssetMoves, AngelsAutoSort, AngelsAutoRename or AngelsGit. Mutations target the active Unity project and recheck owner, foundation, operation and target state. God's legacy project-tool APIs forward to Angels when available and explain its absence otherwise.
 
 See [historical integrated setup and validation](Documentation~/IntegratedSetup.md). Users install/update manually. Source is published in this private owning repository; commercial assets and consumer project files are excluded.
 
@@ -40,7 +48,7 @@ Portable onboarding: use the explicit **Install portable project-root AGENTS.md*
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.3.0",
+  "packageVersion": "0.4.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0"
   }
