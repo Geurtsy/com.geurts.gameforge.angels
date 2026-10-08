@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.3.0",
+  "packageVersion": "0.4.0",
   "unityVersion": "6000.6.3f1",
-  "sourceFingerprint": "15120e554718a0ccc66253fd6b0a0c1d557ad2b01eaf8fb2a1705bc6ac486152",
-  "testedCandidateCommit": "727e9d9a614418951545e0951aeac9e4e9a91707",
-  "recordedUtc": "2026-10-08T03:53:22.487952+00:00",
-  "passed": 202,
+  "sourceFingerprint": "00ddb8c3649c5a8aa466165414a106177ad9ce1a1742bacdd1f6cb051ade85fa",
+  "testedCandidateCommit": "a9ea04508d5e1dff0042c4c6c2773a6541372cbc",
+  "recordedUtc": "2026-10-08T04:32:59.719925+00:00",
+  "passed": 240,
   "failed": 0,
   "skipped": 2,
   "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "Installed immutable candidate Git package in an isolated graphics-enabled hidden Unity Editor fixture. Real import callbacks and deferred scheduling; saved enablement and owner/reload lifecycle; protected folders, source/guidance drift, collisions, GUID/meta and serialized prefab/material references; supported operations and no-code controls. Final offscreen captures inspected at 900 and 540 points.",
-  "resultFileSha256": "75effa824bdbddcec6d40e1565cc9cfc3c77db38677d55cc9bd4996cc14f5eee",
+  "scope": "Installed immutable candidate Git package in an isolated graphics-enabled hidden Unity Editor fixture. Real rename-only and combined sort/rename callbacks and deferred scheduling; explicit semantic classification and compliant-name preservation; saved enablement and owner/reload lifecycle; protected folders, source/guidance drift, collisions, GUID/meta and serialized prefab/material references; supported operations and no-code controls. Final offscreen captures inspected at 900 and 540 points.",
+  "resultFileSha256": "0379359c36e5e7f925d22b38c3d1f914734a48860fd50c4949f8b3a5d3ef6d29",
   "conditionalChecks": [
     {
       "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
@@ -30,11 +30,16 @@
     "testFramework": "1.8.0"
   },
   "renderedCaptures": {
-    "angels_540_actions.png": "7de3949d51900aab9b7dc0de47c890ab2e561fbd33e195f27f7a59872e6766d7",
-    "angels_540_top.png": "7de3949d51900aab9b7dc0de47c890ab2e561fbd33e195f27f7a59872e6766d7",
-    "angels_900_actions.png": "10d7bdc5e2c4d3f55e3da190ade29622563d2215c7310505722a0e4ee400a2d9",
-    "angels_900_top.png": "10d7bdc5e2c4d3f55e3da190ade29622563d2215c7310505722a0e4ee400a2d9"
+    "angels_540_actions.png": "62d626de07064d9c5bf8ba5278791581872d77ec499862bd99a781ff8c09c567",
+    "angels_540_naming.png": "ee0d647be09b8659f6a054d4aca5d4c6297ebaaa3102c143727608a6a6158e67",
+    "angels_540_top.png": "62d626de07064d9c5bf8ba5278791581872d77ec499862bd99a781ff8c09c567",
+    "angels_900_actions.png": "d2f91f03bd12457bd66799e25d3c9d42c9d66a2008b13e7cdb0cf52dc3821652",
+    "angels_900_naming.png": "1b944b5d0991c24bf3fa67e884cee104b98173581a1ef4baec58a2793cb4073d",
+    "angels_900_top.png": "d2f91f03bd12457bd66799e25d3c9d42c9d66a2008b13e7cdb0cf52dc3821652"
   },
+  "fixtureWarnings": [
+    "An unchanged disposable IntegratedFixture.cs helper uses obsolete AssetDatabase.ImportPackage; no Angels implementation deprecation warnings were emitted."
+  ],
   "unverified": [
     "Physical desktop input, docking, alternate Editor skin and high DPI acceptance",
     "Symbolic-link creation cases explicitly skipped on this host",
