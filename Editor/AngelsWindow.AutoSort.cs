@@ -66,7 +66,10 @@ namespace Geurts.GameForge.Angels.Editor
             var section = new Foldout { text = "Automatic renaming" + (state.Paused ? " · ⚠ Warning: paused" : ""), value = true, viewDataKey = "angels_auto_rename" };
             parent.Add(section);
             string status = state.Enabled ? state.Paused ? "Paused" : state.Active ? "Enabled" : "Waiting for Angels" : "Off";
-            var statusBox = new HelpBox((state.Paused ? "Warning: " : "Information: ") + status + " — " + state.Detail, state.Paused ? HelpBoxMessageType.Warning : HelpBoxMessageType.Info) { name = "angels_auto_rename_status" };
+            var statusBox = new HelpBox((state.Paused ? "Warning: " : "Information: ") + status + " — " + state.Detail +
+                (state.Enabled ? "\nSaved source: " + state.SourceFolder + (state.IncludeSubfolders ? " (including subfolders)" : " (this folder only)") +
+                "\nSaved naming category: " + state.Rules.Category + "; images: " + state.Rules.Images + "; audio: " + state.Rules.Audio : ""),
+                state.Paused ? HelpBoxMessageType.Warning : HelpBoxMessageType.Info) { name = "angels_auto_rename_status" };
             statusBox.style.borderLeftColor = state.Paused ? ForgeEditorTheme.Warning : ForgeEditorTheme.Border; section.Add(statusBox);
             var information = new HelpBox("Information: names use TYPE_Category_Description. Choose your established category spelling. Example: brick wall.mat becomes MAT_Environment_BrickWall.mat. Compliant names retain their category. Prefabs, scripts, scenes, ambiguous names and collisions are skipped. Sorting can still organize an asset whose rename is skipped.", HelpBoxMessageType.Info);
             information.style.borderLeftColor = ForgeEditorTheme.Text; section.Add(information);

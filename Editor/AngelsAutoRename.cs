@@ -107,7 +107,8 @@ namespace Geurts.GameForge.Angels.Editor
                 if (original.Split('_').Skip(1).Any(AngelsRenameRules.Placeholder)) throw new InvalidOperationException("The existing name contains a placeholder; choose a concrete authored identity.");
                 return original; // Preserve existing category vocabulary and deliberate variant spelling.
             }
-            if (Regex.IsMatch(original, @"^[A-Z][A-Z0-9]*_") || original.Any(character => character > 127) || original.Contains("(") || original.Contains(")"))
+            if (Regex.IsMatch(original, @"^[A-Z][A-Z0-9]*_") || Regex.IsMatch(original, @"^(?:MAT|TEX|SPR|IMG|SND|MUS|VO|AMB|ANIM|ACTRL|AOVR)_", RegexOptions.IgnoreCase) ||
+                original.Any(character => character > 127) || original.Contains("(") || original.Contains(")"))
                 throw new InvalidOperationException("Legacy prefixes, non-ASCII identities and generated duplicate suffixes need a separately authored name.");
             var words = Regex.Split(original, @"[^A-Za-z0-9]+").Where(word => word.Length > 0).ToArray();
             if (words.Length == 0 || words.Any(AngelsRenameRules.Placeholder) || !char.IsLetter(words[0][0]))

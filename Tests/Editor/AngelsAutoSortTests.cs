@@ -38,7 +38,7 @@ namespace Geurts.GameForge.Angels.Tests
             _oldCache = File.Exists(_cachePath) ? File.ReadAllBytes(_cachePath) : null;
             BrickHost.Initialize(); AngelsAutoSort.Disable(); AngelsAutoRename.Disable();
             Assert.That(AngelsOperations.UnavailableReason, Is.Null);
-            _suffix = Guid.NewGuid().ToString("N").Substring(0, 8);
+            _suffix = Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant();
             _source = "Assets/AngelsAutoSort_" + _suffix;
             _scene = _source + "/SCN_AutoSort_Fixture.unity";
             AssetDatabase.CreateFolder("Assets", Path.GetFileName(_source));
@@ -414,7 +414,7 @@ namespace Geurts.GameForge.Angels.Tests
             CreateFolder(_source + "/" + folder); EnableNaming(); string raw = RawMaterial(_source + "/" + folder); AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(raw), Is.True);
         }
         /// <summary>Ambiguous or placeholder identities are excluded rather than inventing an identity or treating a legacy prefix as a description.</summary>
-        [TestCase("New")] [TestCase("FinalV2")] [TestCase("stone (1)")] [TestCase("123stone")] [TestCase("STONE_Environment_Brick")]
+        [TestCase("New")] [TestCase("FinalV2")] [TestCase("stone (1)")] [TestCase("123stone")] [TestCase("STONE_Environment_Brick")] [TestCase("mat_environment_brickWall")]
         public void AmbiguousDescriptionsAreSkipped(string name)
         {
             EnableNaming(); string path = Material(name: name); AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(path), Is.True, NamingStatus());

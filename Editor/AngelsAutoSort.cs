@@ -112,7 +112,7 @@ namespace Geurts.GameForge.Angels.Editor
             return EnablePolicy(settings, firstPartyConfirmed, referencesReviewed);
         }
         private static bool AnyEnabled(AngelsAutoSortSettings settings) => settings.Enabled || settings.RenameEnabled;
-        private static string NamingPolicy(AngelsAutoSortSettings settings) => settings.RenameEnabled ? "1|" + settings.RenameRules?.Identity : null;
+        private static string NamingPolicy(AngelsAutoSortSettings settings) => settings.RenameEnabled ? "1|" + settings.RenameRules?.Identity : "";
         private static bool MatchesCache(AngelsAutoSortSettings settings) => _cache != null && _cache.PolicyVersion == Policy &&
             _cache.SourceFolder == settings.SourceFolder && _cache.IncludeSubfolders == settings.IncludeSubfolders &&
             _cache.SortingEnabled == settings.Enabled && _cache.NamingPolicy == NamingPolicy(settings);
