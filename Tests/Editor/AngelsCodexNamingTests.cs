@@ -288,5 +288,44 @@ namespace Geurts.GameForge.Angels.Tests
             string jobs = Path.Combine(Path.GetDirectoryName(Application.dataPath), "Library/GeurtsGameForge/AngelsCodex");
             Assert.That(Directory.Exists(jobs) ? Directory.GetDirectories(jobs).Length : 0, Is.Zero, "Real inference must remove its temporary preview and response.");
         }
+
+        /// <summary>Actual Windows child-process cancellation/timeout drains large output, stops only the owned child and removes request files without account usage.</summary>
+        [UnityTest] public IEnumerator CodexProcessCancellationStopsOwnedChild() => CheckOwnedProcess(false);
+
+        /// <summary>The production 120-second timeout ends a nonresponsive executable without a naming result, account request or automatic retry.</summary>
+        [UnityTest] public IEnumerator CodexProcessTimeoutStopsOwnedChild() => CheckOwnedProcess(true);
+
+        private IEnumerator CheckOwnedProcess(bool timeout)
+        {
+            string executable = Environment.GetEnvironmentVariable("GGF_CODEX_PROCESS_EXE"), readiness = Environment.GetEnvironmentVariable("GGF_CODEX_PROCESS_READY");
+            if (string.IsNullOrEmpty(executable) || string.IsNullOrEmpty(readiness)) Assert.Ignore("Opt-in process fixture requires GGF_CODEX_PROCESS_EXE and GGF_CODEX_PROCESS_READY; compile Tools~/Validation/CodexProcessFixture.cs outside the project.");
+            if (File.Exists(readiness)) File.Delete(readiness);
+            using (var cancel = new CancellationTokenSource())
+            {
+                var pending = AngelsCodexNaming.RequestAsync(new AngelsCodexInput { Root = AngelsOperations.ProjectRoot, Executable = executable, Prompt = "Disposable lifecycle test; use no account." }, cancel.Token);
+                try
+                {
+                    double started = EditorApplication.timeSinceStartup;
+                    while (!File.Exists(readiness) && !pending.IsCompleted && EditorApplication.timeSinceStartup - started < 15) yield return null;
+                    Assert.That(File.Exists(readiness), Is.True, "Controlled executable did not signal readiness.");
+                    int id = int.Parse(File.ReadAllText(readiness));
+                    using (var child = System.Diagnostics.Process.GetProcessById(id))
+                    {
+                        Assert.That(Path.GetFullPath(child.MainModule.FileName), Is.EqualTo(Path.GetFullPath(executable)).IgnoreCase);
+                        if (!timeout) cancel.Cancel();
+                        double deadline = started + (timeout ? 140 : 25);
+                        while (!pending.IsCompleted && EditorApplication.timeSinceStartup < deadline) yield return null;
+                        Assert.That(pending.IsCompleted, Is.True, "Owned process did not finish within its bound.");
+                        var reply = pending.GetAwaiter().GetResult();
+                        Assert.That(reply.Json, Is.Null); Assert.That(reply.Cancelled, Is.EqualTo(!timeout));
+                        if (timeout) Assert.That(reply.Failure, Does.Contain("120 seconds")); else Assert.That(reply.Failure, Is.Null);
+                        Assert.That(child.HasExited, Is.True, "Cancellation/timeout must stop the exact fixture child.");
+                    }
+                    string jobs = Path.Combine(AngelsOperations.ProjectRoot, "Library/GeurtsGameForge/AngelsCodex");
+                    Assert.That(Directory.Exists(jobs) ? Directory.GetDirectories(jobs).Length : 0, Is.Zero, "Request files must be removed after owned process termination.");
+                }
+                finally { cancel.Cancel(); if (File.Exists(readiness)) File.Delete(readiness); }
+            }
+        }
     }
 }
