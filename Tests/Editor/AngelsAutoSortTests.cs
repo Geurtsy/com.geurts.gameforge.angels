@@ -192,13 +192,37 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(AssetDatabase.MoveAsset(old, target), Is.Empty); AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(target), Is.True);
         }
         /// <summary>Missing import history pauses safely rather than treating all existing assets as new.</summary>
-        [Test] public void MissingHistoryPausesWithoutSortingReimports()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void MissingOrMalformedHistoryPausesWithoutSortingReimports(bool malformed)
         {
-            string old = Material(); Enable(); File.Delete(_cachePath);
+            string old = Material(); Enable();
+            if (malformed) File.WriteAllText(_cachePath, "{\"PolicyVersion\":\"1\",\"Known\":["); else File.Delete(_cachePath);
             using (AngelsAutoSort.Attach(BrickHost.Current.Settings))
             {
                 Assert.That(AngelsAutoSort.Inspect().Paused, Is.True); AssetDatabase.ImportAsset(old, ImportAssetOptions.ForceUpdate); AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(old), Is.True);
             }
+        }
+        /// <summary>A replaced source directory cannot reuse another directory's saved automatic consent.</summary>
+        [Test] public void ReplacedSourceIdentityPausesBeforeMoving()
+        {
+            Enable(); string retained = _source + "_Retained";
+            Assert.That(AssetDatabase.MoveAsset(_source, retained), Is.Empty);
+            try
+            {
+                CreateFolder(_source); string path = Material(); AngelsAutoSort.ProcessPending();
+                Assert.That(File.Exists(path), Is.True); Assert.That(AngelsAutoSort.Inspect().Paused, Is.True); Assert.That(AngelsAutoSort.Inspect().Detail, Does.Contain("source identity"));
+            }
+            finally { AssetDatabase.DeleteAsset(_source); Assert.That(AssetDatabase.MoveAsset(retained, _source), Is.Empty); }
+        }
+        /// <summary>Disabling the owner stops imports and requires a fresh review before it can resume after an observation gap.</summary>
+        [Test] public void OwnerDisableCannotTurnLaterReimportsIntoNewAssets()
+        {
+            Enable(); var registry = BrickHost.Current; registry.SetEnabled(AngelsOperations.PackageId, false);
+            Assert.That(AngelsAutoSort.Inspect().Active, Is.False); string path = Material(); AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(path), Is.True);
+            registry.SetEnabled(AngelsOperations.PackageId, true); AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate); AngelsAutoSort.ProcessPending();
+            Assert.That(AngelsAutoSort.Inspect().Paused, Is.True); Assert.That(File.Exists(path), Is.True);
+            Enable(); AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate); AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(path), Is.True);
         }
         /// <summary>Changed guidance invalidates saved automatic consent before any asset moves.</summary>
         [Test] public void GuidanceDriftPausesNewImports()

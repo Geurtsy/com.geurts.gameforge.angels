@@ -68,6 +68,6 @@ namespace Geurts.GameForge.Angels.Editor
             context.Own(AngelsAutoSort.Attach(context.Settings));
         }
         /// <summary>The God context releases its operation guard and import scheduler. Existing project artifacts are retained.</summary>
-        public void Stop() { }
+        public void Stop() => AngelsAutoSort.OwnerStopping();
     }
 }

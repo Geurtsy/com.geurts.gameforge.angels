@@ -155,6 +155,12 @@ namespace Geurts.GameForge.Angels.Editor
             Unschedule(); _attached = false; _store = null; _cache = null; _known.Clear(); _pending.Clear(); _results.Clear(); _pause = null;
         }
 
+        internal static void OwnerStopping()
+        {
+            if (_attached && _settings.Enabled && !Store.Read(AngelsOperations.PackageId).enabled)
+                Pause("Angels was disabled while automatic sorting was enabled. Review and enable again to record a fresh baseline for imports made while the owner was off.", true);
+        }
+
         // Import callbacks record identities only. Unity moves wait until the Editor and owner are idle.
         internal static void ObserveImports(string[] imported, string[] moved)
         {
