@@ -35,7 +35,7 @@ namespace Geurts.GameForge.Angels.Editor
             var paths = new Toggle("I reviewed string/path loaders for this scope") { value = _sortPathsReviewed, name = "angels_auto_sort_path_review" };
             paths.RegisterValueChangedCallback(evt => _sortPathsReviewed = evt.newValue); section.Add(paths);
             var warning = new HelpBox("Warning: save or close dirty/untitled scenes before imports are sorted. Vendor/generated/special folders and Addressables are excluded. Missing destinations and collisions are skipped. A failed or paused batch needs a new explicit review; earlier moves remain.", HelpBoxMessageType.Warning);
-            warning.AddToClassList("forge-warning"); section.Add(warning);
+            warning.style.borderLeftColor = ForgeEditorTheme.Warning; section.Add(warning);
             var enable = new Button(() => Action(() => AngelsAutoSort.Enable(_sortFolder, _sortRecursive, _sortFirstParty, _sortPathsReviewed) ? "Saved automatic import policy. Existing assets remain in place." : "Enablement cancelled; saved policy unchanged."))
                 { text = state.Settings.Enabled ? "Review and enable with these settings" : "Review and enable automatic sorting", name = "angels_auto_sort_enable" };
             enable.AddToClassList("angels-mutation"); section.Add(enable);
