@@ -41,6 +41,17 @@ namespace Geurts.GameForge.Angels.Editor
                 r => AngelsProjectTools.InstallFmodAttributesOperation(r), true);
             yield return new ForgeOperation("move_assets", "Apply an explicit AngelsAssetMove preview with per-row path review and GUID preservation.",
                 r => { var rows = r.RequirePayload<List<AngelsAssetMove>>(); return ForgeAutomationUtility.Available(r, string.Join("\n", rows.Select(row => row.Source + " -> " + row.Destination))); }, ApplyMoves, true);
+            yield return new ForgeOperation("configure_auto_sort", "Explicitly enable a reviewed new-import policy or turn it off; existing assets stay in place.",
+                r => { var input = r.RequirePayload<AngelsAutoSortRequest>(); if (input.Enabled) AngelsAutoSort.ValidateScope(input.SourceFolder); return ForgeAutomationUtility.Available(r, input.Enabled ? "Review automatic imports from " + input.SourceFolder : "Disable automatic sorting and drop pending work."); },
+                r =>
+                {
+                    var input = r.RequirePayload<AngelsAutoSortRequest>();
+                    bool saved = true;
+                    if (input.Enabled) saved = AngelsAutoSort.Enable(input.SourceFolder, input.IncludeSubfolders, input.FirstPartyConfirmed, input.PathReferencesReviewed);
+                    else AngelsAutoSort.Disable();
+                    return ForgeOperationResult.For(r, saved ? FORGE_OPERATION_STATUS.SUCCEEDED : FORGE_OPERATION_STATUS.CANCELLED,
+                        saved ? AngelsAutoSort.Inspect().Detail : "Automatic sorting review cancelled; saved policy unchanged.", saved ? FORGE_VERIFICATION.VERIFIED : FORGE_VERIFICATION.NOT_APPLICABLE);
+                }, true);
             yield return new ForgeOperation("import_game_design", "Import only explicit Markdown sources with the owner's overwrite review.",
                 r => { var input = r.RequirePayload<AngelsAutomationDesignImport>(); return ForgeAutomationUtility.Available(r, string.Join("\n", input.Sources ?? Array.Empty<string>())); },
                 r => { var input = r.RequirePayload<AngelsAutomationDesignImport>(); var paths = AngelsProjectTools.ImportGameDesign(AngelsOperations.ProjectRoot, input.Sources, input.PrimarySource); return new ForgeOperationResult(OwnerPackageId, r.OperationId, paths == null || paths.Length == 0 ? FORGE_OPERATION_STATUS.CANCELLED : FORGE_OPERATION_STATUS.SUCCEEDED, paths == null || paths.Length == 0 ? "Import cancelled or no sources accepted; inspect the owner detail before retrying." : "Explicit import completed.", (paths ?? Array.Empty<string>()).Select(path => ForgeTarget.File(Path.Combine(AngelsOperations.ProjectRoot, path))), FORGE_VERIFICATION.UNKNOWN); }, true);
@@ -61,13 +72,13 @@ namespace Geurts.GameForge.Angels.Editor
         }
         private static ForgeOperationResult ApplyMoves(ForgeOperationRequest request)
         {
-            var rows = request.RequirePayload<List<AngelsAssetMove>>();
-            var before = rows.Where(row => row != null).ToDictionary(row => row.Guid, row => AssetDatabase.GUIDToAssetPath(row.Guid));
+            var rows = request.RequirePayload<List<AngelsAssetMove>>().Where(row => row != null && row.Selected && !string.IsNullOrEmpty(row.Destination)).ToArray();
+            var before = rows.Select(row => new { Row = row, Path = AssetDatabase.GUIDToAssetPath(row.Guid) }).ToArray();
             string detail; bool failed = false;
             try { detail = AngelsAssetMoves.Apply(rows); }
             catch (Exception error) { detail = error.GetBaseException().Message; failed = true; }
             var actual = rows.Where(row => row != null).Select(row => new { Row = row, Path = AssetDatabase.GUIDToAssetPath(row.Guid) }).ToArray();
-            int changed = actual.Count(value => value.Path != before[value.Row.Guid]);
+            int changed = actual.Count(value => value.Path != before.First(item => ReferenceEquals(item.Row, value.Row)).Path);
             bool complete = actual.Length > 0 && actual.All(value => value.Path == value.Row.Destination && AssetDatabase.AssetPathToGUID(value.Path) == value.Row.Guid);
             return new ForgeOperationResult(request.OwnerPackageId, request.OperationId, complete && !failed ? FORGE_OPERATION_STATUS.SUCCEEDED : changed > 0 ? FORGE_OPERATION_STATUS.PARTIAL : failed ? FORGE_OPERATION_STATUS.FAILED : FORGE_OPERATION_STATUS.CANCELLED,
                 detail, actual.Select(value => ForgeTarget.File(value.Path)), complete ? FORGE_VERIFICATION.VERIFIED : FORGE_VERIFICATION.UNKNOWN);
@@ -75,4 +86,11 @@ namespace Geurts.GameForge.Angels.Editor
     }
     /// <summary>Explicit import queue; inspecting this payload never reads or discovers design document content.</summary>
     public sealed class AngelsAutomationDesignImport { public string[] Sources; public string PrimarySource; }
+    /// <summary>Explicit saved import-policy request; enabling requires both acknowledgements and the owner's cancel-default confirmation.</summary>
+    public sealed class AngelsAutoSortRequest
+    {
+        public bool Enabled, FirstPartyConfirmed, PathReferencesReviewed;
+        public string SourceFolder = "Assets/_Project";
+        public bool IncludeSubfolders = true;
+    }
 }

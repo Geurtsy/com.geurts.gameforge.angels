@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.2.0",
+  "packageVersion": "0.3.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -30,7 +30,7 @@
       "kind": "local_documentation",
       "minimumVersion": "0.47.0",
       "required": true,
-      "detail": "Complete compatible project-local Commandments copy; portable root action requires Agent technique 1.3.0."
+      "detail": "Complete compatible project-local Commandments copy; portable root action requires Agent technique 1.3.0. Automatic import sorting requires Forge Setup technique 1.1.0 from Commandments 0.48.0."
     }
   ],
   "features": [
@@ -78,6 +78,23 @@
       ],
       "validation": [
         "editor_source_and_contracts"
+      ]
+    },
+    {
+      "id": "automatic_import_sorting",
+      "description": "Default-off reviewed first-party folder policy automatically organizes only new imports; preserves existing assets, names, GUIDs, authored domain folders and protected content. Requires Forge Setup technique 1.1.0 from Commandments 0.48.0.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [
+        "configure_auto_sort"
+      ],
+      "validation": [
+        "editor_import_callbacks",
+        "saved_policy_and_lifecycle",
+        "guid_and_serialized_references",
+        "no_code_controls",
+        "collision_and_failure_paths"
       ]
     }
   ],
@@ -158,6 +175,13 @@
       "source": "Editor/AngelsAutomationProvider.cs",
       "symbol": "AngelsAutomationProvider",
       "confirmationRequired": false
+    },
+    {
+      "id": "configure_auto_sort",
+      "description": "Enable automatic new-import organization only after scoped ownership/path review, or disable and drop pending work. Existing assets stay in place.",
+      "source": "Editor/AngelsAutomationProvider.cs",
+      "symbol": "AngelsAutomationProvider",
+      "confirmationRequired": true
     }
   ],
   "validation": {

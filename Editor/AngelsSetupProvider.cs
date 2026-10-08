@@ -18,7 +18,12 @@ namespace Geurts.GameForge.Angels.Editor
         public IEnumerable<ForgeSetupStep> GetSteps()
         {
             yield return Step("angels_folders", "Project folders", 100, 0, () => { bool ready = ForgeProjectLayout.Complete(AngelsOperations.ProjectRoot, ForgeProjectLayout.Read(AngelsOperations.ProjectRoot), out string detail); return Assessment(ready, detail); });
-            yield return Step("angels_assets", "Review selected asset organization", 110, 1, () => new ForgeSetupAssessment(FORGE_SETUP_STATUS.UNKNOWN, "Select first-party assets and review destinations in Angels. Selection does not move them."), new[] { "angels_folders" });
+            yield return Step("angels_assets", "Asset organization", 110, 1, () =>
+            {
+                var state = AngelsAutoSort.Inspect();
+                return new ForgeSetupAssessment(state.Paused ? FORGE_SETUP_STATUS.NEEDS_ACTION : FORGE_SETUP_STATUS.UNKNOWN,
+                    state.Settings.Enabled ? state.Detail : "Automatic new-import sorting is off. Enable it explicitly or review existing selected assets in Angels.");
+            }, new[] { "angels_folders" });
             yield return Step("angels_git", "Inspect project Git", 120, 2, () => new ForgeSetupAssessment(FORGE_SETUP_STATUS.UNKNOWN, "Inspect Git availability and repository ownership in Angels before choosing local initialization."));
             yield return Step("angels_ignore", "Approved Unity ignore rules", 130, 3, () => Assessment(IsGitIgnoreInstalled(AngelsOperations.ProjectRoot), "Existing differing rules are preserved. Open Angels to inspect or install the approved payload."));
             yield return Step("angels_guide", "Codex guide", 140, 4, () => new ForgeSetupAssessment(FORGE_SETUP_STATUS.UNKNOWN, "Choose an existing destination folder in Angels. No guide location is assumed."));

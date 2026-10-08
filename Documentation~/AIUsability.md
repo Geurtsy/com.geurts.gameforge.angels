@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Angels
 
-Release 0.2.0. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.3.0. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -14,6 +14,7 @@ Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(req
 - `install_selected_guide`: Legacy selected-folder whole-guide replacement with its existing overwrite warning.
 - `install_git_ignore`: Create only a missing approved .gitignore; preserve differing user content.
 - `install_fmod_attributes`: Append only reviewed applicable FMOD attributes through Angels.
+- `configure_auto_sort`: Save a reviewed first-party new-import policy, or disable it and drop pending work.
 - `move_assets`: Apply an explicit AngelsAssetMove preview with per-row path review and GUID preservation.
 - `import_game_design`: Import only explicit Markdown sources with the owner's overwrite review.
 - `make_primary_game_design`: Make one explicit imported design primary through the existing reviewed owner service.
@@ -31,6 +32,7 @@ Omit `targets` for an owner-wide source inspection. An explicitly empty collecti
 | `install_selected_guide` | Argument `target`: exact selected AGENTS.md file path. | Execute; explicit overwrite confirmation |
 | `install_git_ignore` | No inputs. Active project-root .gitignore. | Execute; explicit confirmation |
 | `install_fmod_attributes` | No inputs. Owner rechecks FMOD applicability and current .gitattributes. | Execute; explicit confirmation |
+| `configure_auto_sort` | Payload: `AngelsAutoSortRequest` with Enabled, exact SourceFolder, IncludeSubfolders, FirstPartyConfirmed and PathReferencesReviewed. | Execute; enabling has cancel-default review |
 | `move_assets` | Payload: `List<AngelsAssetMove>` from the owner preview; retain Source, Destination and Guid. | Execute; per-row review |
 | `import_game_design` | Payload: `AngelsAutomationDesignImport` with explicit `Sources` and `PrimarySource`. | Execute; owner overwrite review |
 | `make_primary_game_design` | Argument `path`: an explicitly registered project-relative design document. | Execute |
@@ -38,6 +40,10 @@ Omit `targets` for an owner-wide source inspection. An explicitly empty collecti
 | `initialize_git` | Argument `initial_branch`, default `main`. Active project; existing/enclosing Git ownership is rechecked. | ExecuteAsync; explicit confirmation |
 
 The [owner adapter](../Editor/AngelsAutomationProvider.cs) defines the supported payload types and delegates to the existing owner services. Check `Status`, `Verification`, `Findings` and actual `Targets`; unknown verification never implies rollback. Read-only project reports do not execute any of these actions.
+
+## Automatic import policy
+
+See [the local Help and setup workflow](../README.md#automatic-asset-sorting). Automatic organization requires Commandments 0.48.0 / Forge Setup technique 1.1.0. `AngelsAutoSort.Inspect()` reads configuration and outcomes without scanning. `Enable(sourceFolder, includeSubfolders, firstPartyConfirmed, pathReferencesReviewed)` baselines existing identities only after explicit review; `Disable()` drops pending work and needs no local guidance. New imports share `AngelsAssetMoves` validation and GUID-preserving moves. Cached history is Editor-only; its loss pauses rather than sorting existing reimports. Saved policy changes or guidance/source drift require a new review. No background source discovery or per-frame scan occurs.
 
 ## Compile-checked example
 
@@ -47,9 +53,10 @@ The source below is copied into the isolated Unity Editor fixture and compiled b
 ```csharp
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using Geurts.GameForge.God.Editor;
+using Geurts.GameForge.Angels.Editor;
 using UnityEngine;
 
-/// <summary>Supported read-only automation example. Call explicitly from Editor code.</summary>
+/// <summary>Supported source inspection and explicit auto-sort configuration examples. Call deliberately from Editor code.</summary>
 public static class GeurtsGameForgeAngelsAutomationExample
 {
     /// <summary>Returns exact owner source findings for one explicit object, without executing mutations.</summary>
@@ -58,6 +65,15 @@ public static class GeurtsGameForgeAngelsAutomationExample
         var request = new ForgeOperationRequest("com.geurts.gameforge.angels", "inspect_sources", new[] { selected });
         return ForgeOperations.Inspect(request);
     }
+    /// <summary>Reads the saved import policy and recent outcomes without scanning or moving assets.</summary>
+    /// <returns>The current import-owner snapshot.</returns>
+    public static AngelsAutoSortStatus InspectAutoSort() => AngelsAutoSort.Inspect();
+
+    /// <summary>Requests a saved import policy. Enabling retains the owner's ownership/path acknowledgements and cancel-default review.</summary>
+    /// <param name="policy">Explicit source scope and acknowledgements, or Enabled=false to turn off sorting.</param>
+    /// <returns>The owner's actual configuration result; this does not claim that any asset has been sorted.</returns>
+    public static ForgeOperationResult ConfigureAutoSort(AngelsAutoSortRequest policy) => ForgeOperations.Execute(
+        new ForgeOperationRequest("com.geurts.gameforge.angels", "configure_auto_sort", payload: policy));
 }
 ```
 
@@ -69,7 +85,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.2.0",
+  "packageVersion": "0.3.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0"
   }

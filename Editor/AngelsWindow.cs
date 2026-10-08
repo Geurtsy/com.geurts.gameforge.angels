@@ -16,7 +16,7 @@ namespace Geurts.GameForge.Angels.Editor
     /// <summary>Seven explicit project workflows. Opening/selection inspect only; each mutation remains a deliberate owner action.</summary>
     public sealed partial class AngelsWindow : EditorWindow
     {
-        private static readonly string[] Tools = { "Project folders", "Review asset organization", "Project Git", "Unity ignore rules", "Codex guide", "Game design context", "FMOD Git attributes" };
+        private static readonly string[] Tools = { "Project folders", "Asset organization", "Project Git", "Unity ignore rules", "Codex guide", "Game design context", "FMOD Git attributes" };
         [SerializeField] private int _tool;
         private CommandmentsReadiness _foundation;
         private VisualElement _content;
@@ -53,12 +53,12 @@ namespace Geurts.GameForge.Angels.Editor
         {
             _lifetime = new CancellationTokenSource();
             BindRegistry();
-            AngelsOperations.Changed += ScheduleRefresh; CommandmentsIntegration.Changed += ScheduleRefresh;
+            AngelsOperations.Changed += ScheduleRefresh; CommandmentsIntegration.Changed += ScheduleRefresh; AngelsAutoSort.Changed += ScheduleRefresh;
             EditorApplication.projectChanged += ScheduleRefresh;
         }
         private void OnDisable()
         {
-            AngelsOperations.Changed -= ScheduleRefresh; CommandmentsIntegration.Changed -= ScheduleRefresh;
+            AngelsOperations.Changed -= ScheduleRefresh; CommandmentsIntegration.Changed -= ScheduleRefresh; AngelsAutoSort.Changed -= ScheduleRefresh;
             EditorApplication.projectChanged -= ScheduleRefresh; EditorApplication.delayCall -= Refresh;
             if (_registry != null) _registry.Changed -= ScheduleRefresh; _registry = null;
             _lifetime?.Cancel(); _lifetime?.Dispose(); _lifetime = null;
@@ -127,7 +127,7 @@ namespace Geurts.GameForge.Angels.Editor
             const string prerequisite = "Enable Angels in God and acquire compatible local Commandments first. ";
             string[] usage = {
                 "Create only the approved missing full-project folders. Example: create the structure before reviewing material destinations. Existing contents remain intact. Resolve occupied files or linked/case-colliding paths before retrying. Bootstrap remains a separate God action.",
-                "Select individual first-party files, preview their proposed destinations, then explicitly review path-based references for each row. Example: move a material into the existing Materials folder while retaining its GUID. Excluded files explain why; create missing folders separately. Cancellation stops future moves and earlier completed moves remain. Public extension: AngelsAssetMoves.Preview and Apply.",
+                "Automatic sorting is off by default. Create the project folders, save/close dirty or untitled scenes, choose an existing first-party import folder, confirm ownership and review string/path loaders, then enable. Example: new materials imported into Assets/_Project are moved to Materials while retaining filenames and GUIDs. Existing assets, reimports and explicit moves stay in place. Vendor/generated/special folders, scripts, scenes and unsupported assets are excluded; Addressables blocks moves until supported. Missing history, changed guidance or unsafe state pauses automatic work; review and enable again. Disable drops queued work; earlier moves remain. Recent results explain skips and failures. Existing assets use the separate selected preview/apply workflow with per-row path review. Public APIs: AngelsAutoSort.Inspect, Enable, Disable; AngelsAssetMoves.Preview and Apply.",
                 "Inspect Git availability and repository ownership. If the active Unity project has no current or enclosing repository, review local initialization with main as its default branch. Example: create metadata for a new project. This does not stage files, commit or create a remote. Existing repositories receive inspection only. Public extension: AngelsGit.",
                 "Install the approved Unity ignore payload only when the project-root file is absent. Example: protect generated Unity files before your own first commit. Existing differing rules are preserved and require manual review; an equivalent file needs no write.",
                 "Choose an existing folder explicitly, including an outside-project folder if intended, then review its exact AGENTS.md target and overwrite. Example: install the guide beside your Unity project. Its absolute Commandments entry path must be reinstalled if the project moves. Enter, Escape and closing decline. Codex global settings are unchanged.",
@@ -163,6 +163,12 @@ namespace Geurts.GameForge.Angels.Editor
         }
         private void DrawAssetReview()
         {
+            DrawAutoSort();
+            var manual = new Foldout { text = "Review existing selected assets", value = false, viewDataKey = "angels_manual_assets" };
+            _content.Add(manual);
+            var originalContent = _content; _content = manual;
+            try
+            {
             _content.Add(Wrapped("Select individual first-party asset files in the Project window, then generate a preview. Review destinations and configured path references for each row. Resources, StreamingAssets, Addressables, scripts, scenes and vendor/generated assets are excluded."));
             _content.Add(new Button(() =>
             {
@@ -178,6 +184,8 @@ namespace Geurts.GameForge.Angels.Editor
             }) { text = "Preview selected assets", name = "angels-preview-assets" });
             var table = new IMGUIContainer(() => { _theme = _theme ?? new ForgeEditorTheme(); using (_theme.Scope()) _moveTree?.Draw(false); }); _content.Add(table);
             ActionButton("Review and apply selected moves", "angels-apply-assets", () => Action(() => AngelsAssetMoves.Apply(_review ? _review.Moves : Array.Empty<AngelsAssetMove>())));
+            }
+            finally { _content = originalContent; }
         }
         private void DrawGit()
         {

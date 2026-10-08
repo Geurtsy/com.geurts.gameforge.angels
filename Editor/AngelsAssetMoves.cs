@@ -16,6 +16,7 @@ namespace Geurts.GameForge.Angels.Editor
     [Serializable]
     public sealed class AngelsAssetMove
     {
+        [Tooltip("Include this supported row in the reviewed move batch.")] public bool Selected = true;
         [ReadOnly] public string Source;
         [OnValueChanged(nameof(DestinationChanged))] public string Destination;
         [ReadOnly] public string Guid;
@@ -32,10 +33,17 @@ namespace Geurts.GameForge.Angels.Editor
     {
         internal static Func<string, string, float, bool> CancelProgress;
         private static bool Progress(string source, string destination, float completed) => CancelProgress?.Invoke(source, destination, completed) ?? EditorUtility.DisplayCancelableProgressBar("Angels asset moves", source + " → " + destination, completed);
-        private static readonly string[] GuidancePaths = { "GeurtsTechniques/GeurtsFolderStructureDefinition.json", "GeurtsTechniques/GeurtsFolderStructureTechnique.md", "GeurtsTechniqueManifest.md", "GeurtsTechniques/GeurtsForgeSetupContract.json" };
+        private static readonly string[] GuidancePaths = { "GeurtsTechniques/GeurtsFolderStructureDefinition.json", "GeurtsTechniques/GeurtsFolderStructureTechnique.md", "GeurtsTechniqueManifest.md", "GeurtsTechniques/GeurtsForgeSetupContract.json", "GeurtsTechniques/GeurtsForgeSetupTechnique.md" };
         private static byte[][] Guidance() => GuidancePaths.Select(CommandmentsIntegration.ReadLocalBytes).ToArray();
         private static bool SameGuidance(byte[][] expected) { var current = Guidance(); return Enumerable.Range(0, expected.Length).All(index => current[index].SequenceEqual(expected[index])); }
         private static readonly string[] _protected = { "Assets/Plugins", "Assets/_ThirdParty", "Assets/_Generated", "Assets/_Addressables", "Assets/TextMesh Pro", "Assets/Gizmos" };
+        private static readonly string[] _protectedSegments = { "Resources", "StreamingAssets", "Editor", "Plugins", "_ThirdParty", "_Generated", "_Addressables", "TextMesh Pro" };
+        internal static bool ProtectedLocation(string path) => _protected.Any(folder => Within(path, folder)) ||
+            path.Split('/').Any(part => _protectedSegments.Contains(part, StringComparer.OrdinalIgnoreCase));
+        internal static string GuidanceFingerprint()
+        {
+            using (var hash = SHA256.Create()) return BitConverter.ToString(hash.ComputeHash(Guidance().SelectMany(bytes => bytes).ToArray())).Replace("-", "");
+        }
         /// <summary>Previews only explicitly selected regular first-party assets. Unsupported assets remain visible as excluded rows.</summary>
         public static List<AngelsAssetMove> Preview(IEnumerable<string> selectedPaths)
         {
@@ -64,23 +72,29 @@ namespace Geurts.GameForge.Angels.Editor
             return result;
         }
         /// <summary>Reviews the exact selected moves, rechecks guidance and every row, then uses Unity's asset API.</summary>
-        public static string Apply(IReadOnlyList<AngelsAssetMove> preview)
+        public static string Apply(IReadOnlyList<AngelsAssetMove> preview) => ApplyCore(preview, true, null);
+        // Only the import owner may reuse its saved, folder-scoped consent instead of per-batch review.
+        internal static string ApplyImported(IReadOnlyList<AngelsAssetMove> preview, Action requireConsent) => ApplyCore(preview, false, requireConsent ?? throw new ArgumentNullException(nameof(requireConsent)));
+        private static string ApplyCore(IReadOnlyList<AngelsAssetMove> preview, bool review, Action requireConsent)
         {
             AngelsOperations.RequireAvailable();
-            var rows = preview.Where(item => item != null && !string.IsNullOrWhiteSpace(item.Destination)).ToArray();
+            if (preview == null) throw new ArgumentNullException(nameof(preview));
+            var rows = preview.Where(item => item != null && item.Selected && !string.IsNullOrWhiteSpace(item.Destination)).ToArray();
             if (rows.Length == 0 || rows.Length > 128) throw new InvalidOperationException("No supported selected moves are ready to review.");
             if (rows.Any(item => !item.PathReferencesReviewed)) throw new InvalidOperationException("Review configured string/path loaders for each selected row before applying. Known unsupported special folders and integrations remain excluded.");
             string root = AngelsOperations.ProjectRoot;
             var folders = ForgeProjectLayout.Read(root);
             byte[][] guidance = Guidance();
+            requireConsent?.Invoke();
             CheckBatch(root, rows, folders);
             string[] approved = rows.Select(Identity).ToArray();
             string plan = string.Join("\n", rows.Select(item => item.Source + " → " + item.Destination + " [" + item.Guid + "]"));
-            if (!AngelsConfirmation.Confirm("Review selected asset moves", plan + "\n\nOnly these selected files will be moved through Unity. Review any string-based loaders. Earlier moves can remain after a failure or cancellation; no rollback or general Undo is promised."))
+            if (review && !AngelsConfirmation.Confirm("Review selected asset moves", plan + "\n\nOnly these selected files will be moved through Unity. Review any string-based loaders. Earlier moves can remain after a failure or cancellation; no rollback or general Undo is promised."))
                 return "Asset moves cancelled; no assets changed.";
             return AngelsOperations.Run(() =>
             {
                 CheckBatch(root, rows, folders);
+                requireConsent?.Invoke();
                 if (!rows.Select(Identity).SequenceEqual(approved)) throw new InvalidOperationException("The selected plan changed during review. Generate a new preview.");
                 if (!SameGuidance(guidance)) throw new InvalidOperationException("Guidance changed after review. Generate a new preview.");
                 int completed = 0;
@@ -89,7 +103,8 @@ namespace Geurts.GameForge.Angels.Editor
                     foreach (var row in rows)
                     {
                         if (!rows.Select(Identity).SequenceEqual(approved)) throw new InvalidOperationException("The selected plan changed during the batch.");
-                        if (Progress(row.Source, row.Destination, (float)completed / rows.Length))
+                        requireConsent?.Invoke();
+                        if (review && Progress(row.Source, row.Destination, (float)completed / rows.Length))
                             return "Cancelled after " + completed + " moves. Earlier moves remain; " + (rows.Length - completed) + " remaining. Generate a new preview.";
                         if (!SameGuidance(guidance)) throw new InvalidOperationException("Guidance changed during the batch.");
                         ValidateSource(root, row.Source); ValidateDestination(root, row, folders); CheckIdentity(root, row);
@@ -103,10 +118,10 @@ namespace Geurts.GameForge.Angels.Editor
                     return "Verified " + completed + " asset moves with retained GUIDs. Review representative references and any configured string loaders before use.";
                 }
                 catch (Exception error) { throw new IOException("Asset moves stopped after " + completed + " completed; " + (rows.Length - completed) + " failed or remaining. Earlier moves remain. Generate a new preview. " + error.Message, error); }
-                finally { EditorUtility.ClearProgressBar(); }
+                finally { if (review) EditorUtility.ClearProgressBar(); }
             });
         }
-        private static string Identity(AngelsAssetMove row) => row.Source + "\0" + row.Destination + "\0" + row.Guid + "\0" + row.PathReferencesReviewed;
+        private static string Identity(AngelsAssetMove row) => row.Source + "\0" + row.Destination + "\0" + row.Guid + "\0" + row.PathReferencesReviewed + "\0" + row.Selected;
         private static void CheckBatch(string root, AngelsAssetMove[] rows, string[] folders)
         {
             if (rows.Select(item => item.Source).Distinct(StringComparer.OrdinalIgnoreCase).Count() != rows.Length || rows.Select(item => item.Destination).Distinct(StringComparer.OrdinalIgnoreCase).Count() != rows.Length)
@@ -128,8 +143,9 @@ namespace Geurts.GameForge.Angels.Editor
         private static void ValidateSource(string root, string path)
         {
             string full = ForgeProjectPaths.SafePath(root, path);
+            if (full.Length + 5 > 259) throw new IOException("Selected asset/meta path exceeds the 259-character limit: " + full);
             if (!path.StartsWith("Assets/", StringComparison.Ordinal) || !File.Exists(full) || AssetDatabase.IsValidFolder(path)) throw new InvalidOperationException("Select individual regular Unity asset files.");
-            if (_protected.Any(folder => Within(path, folder)) || path.Split('/').Any(part => part == "Resources" || part == "StreamingAssets" || part == "Editor") ||
+            if (ProtectedLocation(path) ||
                 path == BuildForgeSetup.BootScenePath || path == BuildForgeSetup.DevelopmentScenePath)
                 throw new InvalidOperationException("Vendor, generated, special-folder or bootstrap assets are excluded: " + path);
             if (!AssetDatabase.IsOpenForEdit(path) || !AssetDatabase.IsOpenForEdit(path + ".meta") || (File.GetAttributes(full) & FileAttributes.ReadOnly) != 0 || (File.GetAttributes(full + ".meta") & FileAttributes.ReadOnly) != 0)
@@ -142,6 +158,7 @@ namespace Geurts.GameForge.Angels.Editor
         private static void ValidateDestination(string root, AngelsAssetMove row, string[] folders)
         {
             string target = ForgeProjectPaths.SafePath(root, row.Destination);
+            if (target.Length + 5 > 259) throw new IOException("Destination asset/meta path exceeds the 259-character limit: " + target);
             string folder = Path.GetDirectoryName(row.Destination)?.Replace('\\', '/');
             if (!folders.Contains(folder) || !folder.StartsWith("Assets/_Project/", StringComparison.Ordinal) || !AssetDatabase.IsValidFolder(folder))
                 throw new InvalidOperationException("Choose an existing approved first-party destination folder. Create folders separately first.");
@@ -153,11 +170,11 @@ namespace Geurts.GameForge.Angels.Editor
                 throw new IOException("Destination is unchanged, case-only, occupied or colliding: " + row.Destination);
         }
         private static bool Within(string path, string folder) => path == folder || path.StartsWith(folder + "/", StringComparison.OrdinalIgnoreCase);
-        private static string SuggestedFolder(string path)
+        internal static string SuggestedFolder(string path)
         {
             Type type = AssetDatabase.GetMainAssetTypeAtPath(path);
             if (type == typeof(Material)) return "Assets/_Project/Materials";
-            if (type == typeof(Texture2D)) return "Assets/_Project/Art/Textures";
+            if (type == typeof(Texture2D) || type == typeof(Sprite)) return AssetImporter.GetAtPath(path) is TextureImporter texture && texture.textureType == TextureImporterType.Sprite ? "Assets/_Project/Art/Sprites" : "Assets/_Project/Art/Textures";
             if (type == typeof(AudioClip)) return "Assets/_Project/Audio";
             if (type == typeof(AnimationClip) || type == typeof(RuntimeAnimatorController) || (type != null && typeof(RuntimeAnimatorController).IsAssignableFrom(type))) return "Assets/_Project/Art/Animations";
             if (type == typeof(GameObject) && Path.GetExtension(path).Equals(".prefab", StringComparison.OrdinalIgnoreCase)) return "Assets/_Project/Prefabs";

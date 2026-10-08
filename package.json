@@ -1,8 +1,8 @@
 {
   "name": "com.geurts.gameforge.angels",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "displayName": "Geurts Game Forge Angels",
-  "description": "Optional Editor-only project folders, reviewed asset organization, local Git, ignore rules, Codex guide, selected GDD imports and FMOD attributes. Requires God, compatible local Commandments and separately licensed Odin Inspector and Quantum Console.",
+  "description": "Optional Editor project tools with opt-in automatic organization of new first-party imports, reviewed existing asset moves, folders, Git, guides and selected document imports. Requires God and separately licensed vendor tools.",
   "unity": "6000.6",
   "unityRelease": "3f1",
   "dependencies": {
@@ -16,6 +16,6 @@
     "type": "git",
     "url": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git"
   },
-  "documentationUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/main/Documentation~/GettingStarted.md",
+  "documentationUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/main/README.md",
   "changelogUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels/blob/main/CHANGELOG.md"
 }

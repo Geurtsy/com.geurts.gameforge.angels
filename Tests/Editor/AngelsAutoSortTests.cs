@@ -1,0 +1,262 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Geurts.GameForge.Angels.Editor;
+using Geurts.GameForge.God;
+using Geurts.GameForge.God.Editor;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEditor.UIElements;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+using Object = UnityEngine.Object;
+
+namespace Geurts.GameForge.Angels.Tests
+{
+    /// <summary>Isolated import/lifecycle, preserving moves, saved consent and no-code control regressions for automatic asset organization.</summary>
+    public sealed class AngelsAutoSortTests
+    {
+        private string _source, _scene, _suffix, _settingsPath, _cachePath;
+        private byte[] _oldSettings, _oldCache;
+        private SceneSetup[] _scenes;
+        private readonly List<string> _guids = new List<string>();
+
+        /// <summary>Creates only disposable fixture content and retains prior settings, import cache and scene setup.</summary>
+        [SetUp]
+        public void Setup()
+        {
+            string root = Path.GetDirectoryName(Application.dataPath);
+            _settingsPath = Path.Combine(root, "ProjectSettings/GeurtsGameForge/com.geurts.gameforge.angels.json");
+            _cachePath = Path.Combine(root, "Library/GeurtsGameForge/AngelsAutoSort.json");
+            _oldSettings = File.Exists(_settingsPath) ? File.ReadAllBytes(_settingsPath) : null;
+            _oldCache = File.Exists(_cachePath) ? File.ReadAllBytes(_cachePath) : null;
+            BrickHost.Initialize(); AngelsAutoSort.Disable();
+            Assert.That(AngelsOperations.UnavailableReason, Is.Null);
+            _suffix = Guid.NewGuid().ToString("N").Substring(0, 8);
+            _source = "Assets/AngelsAutoSort_" + _suffix;
+            _scene = _source + "/SCN_AutoSort_Fixture.unity";
+            AssetDatabase.CreateFolder("Assets", Path.GetFileName(_source));
+            foreach (string folder in new[] { "Assets/_Project/Materials", "Assets/_Project/Art/Textures", "Assets/_Project/Art/Sprites", "Assets/_Project/Audio", "Assets/_Project/Art/Animations", "Assets/_Project/Prefabs" }) CreateFolder(folder);
+            _scenes = EditorSceneManager.GetSceneManagerSetup();
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            Assert.That(EditorSceneManager.SaveScene(scene, _scene), Is.True);
+            AngelsConfirmation.OpenedForTests = Accept;
+        }
+
+        /// <summary>Removes only fixture identities and restores earlier settings, cache and loaded scene setup.</summary>
+        [TearDown]
+        public void Cleanup()
+        {
+            AngelsConfirmation.OpenedForTests = null; AngelsAssetMoves.CancelProgress = null;
+            AngelsAutoSort.Disable();
+            if (_scenes != null && _scenes.Any(scene => scene.isLoaded && scene.isActive && !string.IsNullOrEmpty(scene.path))) EditorSceneManager.RestoreSceneManagerSetup(_scenes);
+            else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            foreach (string guid in _guids) { string path = AssetDatabase.GUIDToAssetPath(guid); if (!string.IsNullOrEmpty(path)) AssetDatabase.DeleteAsset(path); }
+            _guids.Clear(); if (!string.IsNullOrEmpty(_source)) AssetDatabase.DeleteAsset(_source);
+            Restore(_settingsPath, _oldSettings); Restore(_cachePath, _oldCache); BrickHost.Initialize();
+        }
+        private static void Restore(string path, byte[] bytes) { if (bytes != null) File.WriteAllBytes(path, bytes); else if (File.Exists(path)) File.Delete(path); }
+        private static void CreateFolder(string path)
+        {
+            if (AssetDatabase.IsValidFolder(path)) return;
+            string parent = path.Substring(0, path.LastIndexOf('/')); CreateFolder(parent);
+            Assert.That(AssetDatabase.GUIDToAssetPath(AssetDatabase.CreateFolder(parent, Path.GetFileName(path))), Is.EqualTo(path));
+        }
+        private static void Accept(AngelsConfirmation window) { typeof(AngelsConfirmation).GetField("_confirmed", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, true); window.Close(); }
+        private string Material(string directory = null, string name = null)
+        {
+            string path = (directory ?? _source) + "/" + (name ?? "MAT_AutoSort_" + _suffix) + ".mat";
+            AssetDatabase.CreateAsset(new Material(Shader.Find("Hidden/InternalErrorShader")), path); AssetDatabase.SaveAssets(); Track(path); return path;
+        }
+        private void Track(string path) { string guid = AssetDatabase.AssetPathToGUID(path); Assert.That(guid, Has.Length.EqualTo(32)); _guids.Add(guid); }
+        private void Enable(bool recursive = true) => Assert.That(AngelsAutoSort.Enable(_source, recursive, true, true), Is.True);
+
+        /// <summary>Imports remain unchanged while the saved policy is off.</summary>
+        [Test] public void OffByDefaultDoesNotMoveOrQueueImports()
+        {
+            string path = Material(); AngelsAutoSort.ProcessPending();
+            Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.False); Assert.That(AngelsAutoSort.Inspect().Pending, Is.Zero); Assert.That(File.Exists(path), Is.True);
+        }
+        /// <summary>Missing acknowledgements and cancelled review leave configuration and assets unchanged.</summary>
+        [Test] public void EnableRequiresBothAcknowledgementsAndCancelDefaultsToOff()
+        {
+            Assert.Throws<InvalidOperationException>(() => AngelsAutoSort.Enable(_source, true, false, true));
+            Assert.Throws<InvalidOperationException>(() => AngelsAutoSort.Enable(_source, true, true, false));
+            AngelsConfirmation.OpenedForTests = window => window.Close();
+            Assert.That(AngelsAutoSort.Enable(_source, true, true, true), Is.False); Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.False);
+        }
+        /// <summary>Root, vendor and special folders cannot acquire automatic import consent.</summary>
+        [TestCase("Assets")]
+        [TestCase("Assets/Plugins")]
+        [TestCase("Assets/_ThirdParty")]
+        [TestCase("Assets/_Generated")]
+        [TestCase("Assets/_Addressables")]
+        [TestCase("Assets/_Project/Scripts")]
+        [TestCase("Assets/../Packages")]
+        public void UnsafeScopeIsRejected(string scope) => Assert.Throws<InvalidOperationException>(() => AngelsAutoSort.Enable(scope, true, true, true));
+
+        /// <summary>The enablement baseline protects old assets and later reimports from being reorganized.</summary>
+        [Test] public void ExistingAssetAndReimportStayInPlace()
+        {
+            string path = Material(); Enable(); AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate); AngelsAutoSort.ProcessPending();
+            Assert.That(File.Exists(path), Is.True); Assert.That(AngelsAutoSort.Inspect().Pending, Is.Zero);
+        }
+        /// <summary>The real postprocessor and deferred Editor scheduler move a new material with exact metadata retained.</summary>
+        [UnityTest] public IEnumerator NewImportAutomaticallyMovesAndRetainsGuidAndMeta()
+        {
+            Enable(); AngelsConfirmation.OpenedForTests = _ => Assert.Fail("Automatic imports must reuse saved consent without another modal review.");
+            AngelsAssetMoves.CancelProgress = (_, __, ___) => throw new InvalidOperationException("Automatic work must not show progress UI.");
+            string path = Material(); string guid = AssetDatabase.AssetPathToGUID(path); byte[] meta = File.ReadAllBytes(path + ".meta");
+            Assert.That(AngelsAutoSort.Inspect().Pending, Is.EqualTo(1), "Real Unity import callback must queue the new identity.");
+            double limit = EditorApplication.timeSinceStartup + 10;
+            while (AssetDatabase.GUIDToAssetPath(guid) == path && EditorApplication.timeSinceStartup < limit) yield return null;
+            string target = "Assets/_Project/Materials/" + Path.GetFileName(path);
+            Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(target), AngelsAutoSort.Inspect().Detail);
+            Assert.That(File.ReadAllBytes(target + ".meta"), Is.EqualTo(meta)); Assert.That(File.Exists(path), Is.False);
+            AssetDatabase.ImportAsset(target, ImportAssetOptions.ForceUpdate); AngelsAutoSort.ProcessPending();
+            Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(target)); Assert.That(AngelsAutoSort.Inspect().Pending, Is.Zero);
+        }
+        /// <summary>Copied import policy and history resume after the owner lifecycle restarts without scanning/reorganizing old content.</summary>
+        [Test] public void SavedPolicyAndKnownIdentitiesSurviveLifecycleRestart()
+        {
+            string old = Material(name: "MAT_AutoSortOld_" + _suffix); Enable();
+            using (AngelsAutoSort.Attach(BrickHost.Current.Settings))
+            {
+                Assert.That(AngelsAutoSort.Inspect().Active, Is.True, AngelsAutoSort.Inspect().Detail);
+                AssetDatabase.ImportAsset(old, ImportAssetOptions.ForceUpdate); string fresh = Material(); AngelsAutoSort.ProcessPending();
+                Assert.That(File.Exists(old), Is.True); Assert.That(File.Exists(fresh), Is.False); Assert.That(AngelsAutoSort.Inspect().Paused, Is.False);
+            }
+        }
+        /// <summary>A pending import is persisted and processed once after an owner restart.</summary>
+        [Test] public void PendingImportsSurviveReloadAndDoNotLoop()
+        {
+            Enable(); string path = Material(); string guid = AssetDatabase.AssetPathToGUID(path);
+            using (AngelsAutoSort.Attach(BrickHost.Current.Settings))
+            {
+                Assert.That(AngelsAutoSort.Inspect().Pending, Is.EqualTo(1)); AngelsAutoSort.ProcessPending();
+                Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo("Assets/_Project/Materials/" + Path.GetFileName(path)));
+                Assert.That(AngelsAutoSort.Inspect().Pending, Is.Zero); AngelsAutoSort.ProcessPending(); Assert.That(AngelsAutoSort.Inspect().Paused, Is.False);
+            }
+        }
+        /// <summary>Disabling drops pending imports, and a later enablement treats them as existing.</summary>
+        [Test] public void DisableDropsQueueAndReenableDoesNotCatchUp()
+        {
+            Enable(); string path = Material(); AngelsAutoSort.Disable(); AngelsAutoSort.ProcessPending(); Enable();
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate); AngelsAutoSort.ProcessPending();
+            Assert.That(File.Exists(path), Is.True); Assert.That(AngelsAutoSort.Inspect().Pending, Is.Zero);
+        }
+        /// <summary>Direct-only source scope excludes assets in deeper children.</summary>
+        [Test] public void SubfolderOptionControlsImportScope()
+        {
+            string child = _source + "/Art"; CreateFolder(child); Enable(false);
+            string nested = Material(child, "MAT_AutoSortNested_" + _suffix); string direct = Material(); AngelsAutoSort.ProcessPending();
+            Assert.That(File.Exists(nested), Is.True); Assert.That(File.Exists(direct), Is.False);
+        }
+        /// <summary>Known protected descendants remain untouched even inside an explicitly first-party source scope.</summary>
+        [TestCase("_ThirdParty")]
+        [TestCase("_Generated")]
+        [TestCase("_Addressables")]
+        [TestCase("Plugins")]
+        [TestCase("Resources")]
+        [TestCase("StreamingAssets")]
+        [TestCase("Editor")]
+        public void ProtectedDescendantsAreSkipped(string folder)
+        {
+            CreateFolder(_source + "/" + folder); Enable(); string path = Material(_source + "/" + folder);
+            AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(path), Is.True); Assert.That(AngelsAutoSort.Inspect().RecentResults.Any(result => result.Contains("protected")), Is.True);
+        }
+        /// <summary>Multiple new assets with the same proposed destination are all skipped, without choosing or renaming a winner.</summary>
+        [Test] public void SameNameNewImportsAreAllSkipped()
+        {
+            CreateFolder(_source + "/A"); CreateFolder(_source + "/B"); Enable();
+            string one = Material(_source + "/A"), two = Material(_source + "/B"); AngelsAutoSort.ProcessPending();
+            Assert.That(File.Exists(one) && File.Exists(two), Is.True); Assert.That(AngelsAutoSort.Inspect().RecentResults.Count(result => result.Contains("collide")), Is.EqualTo(2));
+        }
+        /// <summary>Occupied destinations are preserved byte-for-byte and the new source remains in place.</summary>
+        [Test] public void OccupiedDestinationIsNeverOverwritten()
+        {
+            string target = Material("Assets/_Project/Materials"); byte[] before = File.ReadAllBytes(target); Enable(); string source = Material();
+            AngelsAutoSort.ProcessPending(); Assert.That(File.ReadAllBytes(target), Is.EqualTo(before)); Assert.That(File.Exists(source), Is.True);
+            Assert.That(AngelsAutoSort.Inspect().RecentResults.Any(result => result.Contains("occupied")), Is.True);
+        }
+        /// <summary>Explicit moves into the watched folder are observed but not automatically moved again.</summary>
+        [Test] public void UserMoveIntoSourceIsNotANewImport()
+        {
+            string old = Material("Assets/_Project/Materials"); Enable(); string target = _source + "/" + Path.GetFileName(old);
+            Assert.That(AssetDatabase.MoveAsset(old, target), Is.Empty); AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(target), Is.True);
+        }
+        /// <summary>Missing import history pauses safely rather than treating all existing assets as new.</summary>
+        [Test] public void MissingHistoryPausesWithoutSortingReimports()
+        {
+            string old = Material(); Enable(); File.Delete(_cachePath);
+            using (AngelsAutoSort.Attach(BrickHost.Current.Settings))
+            {
+                Assert.That(AngelsAutoSort.Inspect().Paused, Is.True); AssetDatabase.ImportAsset(old, ImportAssetOptions.ForceUpdate); AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(old), Is.True);
+            }
+        }
+        /// <summary>Changed guidance invalidates saved automatic consent before any asset moves.</summary>
+        [Test] public void GuidanceDriftPausesNewImports()
+        {
+            Enable(); string path = Material(); string guidance = Path.Combine(Path.GetDirectoryName(Application.dataPath), "GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md"); byte[] bytes = File.ReadAllBytes(guidance);
+            try { File.AppendAllText(guidance, "\r\n"); AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(path), Is.True); Assert.That(AngelsAutoSort.Inspect().Paused, Is.True); }
+            finally { File.WriteAllBytes(guidance, bytes); }
+        }
+        /// <summary>Dirty scenes pause the batch with an actionable outcome and no claim of rollback.</summary>
+        [Test] public void DirtyScenePausesBeforeMoving()
+        {
+            Enable(); string path = Material(); EditorSceneManager.MarkSceneDirty(UnityEngine.SceneManagement.SceneManager.GetActiveScene()); AngelsAutoSort.ProcessPending();
+            Assert.That(File.Exists(path), Is.True); Assert.That(AngelsAutoSort.Inspect().Paused, Is.True); Assert.That(AngelsAutoSort.Inspect().Detail, Does.Contain("dirty/untitled"));
+        }
+        /// <summary>Sprite import settings select the sprite folder instead of the general texture folder.</summary>
+        [Test] public void SpriteImporterUsesSpritesDestination()
+        {
+            Enable(); string path = _source + "/SPR_AutoSort_" + _suffix + ".png";
+            File.WriteAllBytes(path, Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a+p0AAAAASUVORK5CYII="));
+            AssetDatabase.ImportAsset(path); Track(path); var importer = (TextureImporter)AssetImporter.GetAtPath(path); importer.textureType = TextureImporterType.Sprite; importer.SaveAndReimport();
+            string guid = AssetDatabase.AssetPathToGUID(path); AngelsAutoSort.ProcessPending(); Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo("Assets/_Project/Art/Sprites/" + Path.GetFileName(path)));
+        }
+        /// <summary>Material and prefab moves preserve a real serialized dependency through both asset moves.</summary>
+        [Test] public void PrefabReferenceStillResolvesAfterAutomaticMoves()
+        {
+            Enable(); string material = Material(); var instance = GameObject.CreatePrimitive(PrimitiveType.Cube); instance.GetComponent<Renderer>().sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(material);
+            string prefab = _source + "/PROP_AutoSort_" + _suffix + ".prefab"; PrefabUtility.SaveAsPrefabAsset(instance, prefab); Object.DestroyImmediate(instance); Track(prefab);
+            EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(), _scene); AssetDatabase.SaveAssets();
+            string materialGuid = AssetDatabase.AssetPathToGUID(material), prefabGuid = AssetDatabase.AssetPathToGUID(prefab); AngelsAutoSort.ProcessPending();
+            var saved = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(prefabGuid));
+            Assert.That(AssetDatabase.GetAssetPath(saved.GetComponent<Renderer>().sharedMaterial), Is.EqualTo(AssetDatabase.GUIDToAssetPath(materialGuid)));
+            Assert.That(AssetDatabase.GUIDToAssetPath(materialGuid), Does.StartWith("Assets/_Project/Materials/")); Assert.That(AssetDatabase.GUIDToAssetPath(prefabGuid), Does.StartWith("Assets/_Project/Prefabs/"));
+        }
+        /// <summary>The supported owner operation uses the same confirmation and saved configuration as the window.</summary>
+        [Test] public void SupportedOperationConfiguresAndDisablesPolicy()
+        {
+            var input = new AngelsAutoSortRequest { Enabled = true, SourceFolder = _source, FirstPartyConfirmed = true, PathReferencesReviewed = true };
+            var request = new ForgeOperationRequest(AngelsOperations.PackageId, "configure_auto_sort", payload: input);
+            Assert.That(ForgeOperations.Execute(request).Status, Is.EqualTo(FORGE_OPERATION_STATUS.SUCCEEDED)); Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.True);
+            input.Enabled = false; Assert.That(ForgeOperations.Execute(request).Status, Is.EqualTo(FORGE_OPERATION_STATUS.SUCCEEDED)); Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.False);
+        }
+        /// <summary>Editor controls expose local Help, acknowledgements and enable/disable actions without editing source or configuration files.</summary>
+        [Test] public void NoCodeControlsConfigureSameImportPolicy()
+        {
+            var window = ScriptableObject.CreateInstance<AngelsWindow>();
+            try
+            {
+                typeof(AngelsWindow).GetField("_tool", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, 1); window.CreateGUI();
+                var root = window.rootVisualElement; Assert.That(root.Q<Foldout>("angels-tool-help"), Is.Not.Null);
+                root.Q<ObjectField>("angels_auto_sort_folder").value = AssetDatabase.LoadAssetAtPath<DefaultAsset>(_source);
+                root.Q<Toggle>("angels_auto_sort_first_party").value = true; root.Q<Toggle>("angels_auto_sort_path_review").value = true;
+                using (var submit = NavigationSubmitEvent.GetPooled()) root.Q<Button>("angels_auto_sort_enable").SendEvent(submit);
+                Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.True, "Enable through supported UI controls.");
+                Assert.That(AngelsAutoSort.Inspect().Settings.SourceFolder, Is.EqualTo(_source));
+                using (var submit = NavigationSubmitEvent.GetPooled()) root.Q<Button>("angels_auto_sort_disable").SendEvent(submit);
+                Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.False);
+            }
+            finally { Object.DestroyImmediate(window); }
+        }
+    }
+}
