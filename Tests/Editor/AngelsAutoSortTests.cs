@@ -459,10 +459,13 @@ namespace Geurts.GameForge.Angels.Tests
                 Assert.That(AngelsAutoRename.Inspect().Rules.Category, Is.EqualTo("Environment"));
                 foreach (int width in new[] { 900, 540 })
                 {
-                    window.position = new Rect(40, 40, width, 760); root.Q<ScrollView>().ScrollTo(root.Q<Button>("angels_auto_rename_enable"));
+                    window.position = new Rect(40, 40, width, 760);
                     for (int frame = 0; frame < 25; frame++) { window.Repaint(); yield return null; }
+                    root.Q<ScrollView>().ScrollTo(root.Q<Button>("angels_auto_rename_disable"));
+                    for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
                     foreach (string name in new[] { "angels_auto_rename_category", "angels_auto_rename_images", "angels_auto_rename_audio", "angels_auto_rename_enable", "angels_auto_rename_disable" })
                     { var control = root.Q(name); Assert.That(control.worldBound.width, Is.GreaterThan(0), name); Assert.That(control.worldBound.xMin, Is.GreaterThanOrEqualTo(0), name); Assert.That(control.worldBound.xMax, Is.LessThanOrEqualTo(width), name); }
+                    Assert.That(root.Q<Button>("angels_auto_rename_disable").worldBound.yMax, Is.LessThanOrEqualTo(760), "Naming opt-out must be reachable by scrolling.");
                     Capture(window, width, "naming");
                 }
                 var disable = root.Q<Button>("angels_auto_rename_disable"); using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = disable; disable.SendEvent(submit); }

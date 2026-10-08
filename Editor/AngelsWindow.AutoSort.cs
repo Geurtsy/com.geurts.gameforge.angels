@@ -40,6 +40,7 @@ namespace Geurts.GameForge.Angels.Editor
             ownership.RegisterValueChangedCallback(evt => _sortFirstParty = evt.newValue); section.Add(ownership);
             var paths = new Toggle("I reviewed string/name/path lookups and contracts") { value = _sortPathsReviewed, name = "angels_auto_sort_path_review" };
             paths.RegisterValueChangedCallback(evt => _sortPathsReviewed = evt.newValue); section.Add(paths);
+            foreach (var control in new VisualElement[] { folder, children, ownership, paths }) control.style.marginBottom = 8;
             var warning = new HelpBox("Warning: save or close dirty/untitled scenes before imports are sorted. Vendor/generated/special folders and Addressables are excluded. Missing destinations and collisions are skipped. A failed or paused batch needs a new explicit review; earlier moves remain.", HelpBoxMessageType.Warning);
             warning.style.borderLeftColor = ForgeEditorTheme.Warning; section.Add(warning);
             var enable = new Button(() => Action(() => AngelsAutoSort.Enable(_sortFolder, _sortRecursive, _sortFirstParty, _sortPathsReviewed) ? "Saved automatic import policy. Existing assets remain in place." : "Enablement cancelled; saved policy unchanged."))
@@ -64,6 +65,7 @@ namespace Geurts.GameForge.Angels.Editor
         private void DrawAutoRename(VisualElement parent, AngelsAutoRenameStatus state)
         {
             var section = new Foldout { text = "Automatic renaming" + (state.Paused ? " · ⚠ Warning: paused" : ""), value = true, viewDataKey = "angels_auto_rename" };
+            section.style.marginTop = 16;
             parent.Add(section);
             string status = state.Enabled ? state.Paused ? "Paused" : state.Active ? "Enabled" : "Waiting for Angels" : "Off";
             var statusBox = new HelpBox((state.Paused ? "Warning: " : "Information: ") + status + " — " + state.Detail +
@@ -79,6 +81,7 @@ namespace Geurts.GameForge.Angels.Editor
             images.RegisterValueChangedCallback(evt => { _renameImages = (ANGELS_IMAGE_PURPOSE)evt.newValue; _sortPathsReviewed = false; Refresh(); }); section.Add(images);
             var audio = new EnumField("Audio in this scope", _renameAudio) { name = "angels_auto_rename_audio" };
             audio.RegisterValueChangedCallback(evt => { _renameAudio = (ANGELS_AUDIO_PURPOSE)evt.newValue; _sortPathsReviewed = false; Refresh(); }); section.Add(audio);
+            foreach (var control in new VisualElement[] { category, images, audio }) control.style.marginBottom = 8;
             var rules = new AngelsRenameRules { Category = _renameCategory, Images = _renameImages, Audio = _renameAudio };
             try { rules.Validate(); }
             catch (Exception error)
