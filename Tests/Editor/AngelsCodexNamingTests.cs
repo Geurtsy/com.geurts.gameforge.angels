@@ -38,7 +38,9 @@ namespace Geurts.GameForge.Angels.Tests
                 pixels.SetPixels(colors); pixels.Apply(); File.WriteAllBytes(path, pixels.EncodeToPNG());
             }
             finally { Object.DestroyImmediate(pixels); }
-            AssetDatabase.ImportAsset(path); Track(path); return path;
+            AssetDatabase.ImportAsset(path);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path); importer.textureType = TextureImporterType.Default; importer.SaveAndReimport();
+            Track(path); return path;
         }
         private static AngelsCodexReply GoodReply(string description = "GreenTriangle") => new AngelsCodexReply
         { Json = "{\"Decision\":\"rename\",\"Description\":\"" + description + "\",\"Reason\":\"The preview shows a green triangle icon.\"}" };
@@ -132,6 +134,32 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(AngelsAutoRename.Inspect().Paused, Is.True); Assert.That(File.Exists(path), Is.True); Assert.That(NamingStatus(), Does.Contain("changed"));
         }
 
+        /// <summary>A material suggestion includes its source texture snapshot, so changing that texture invalidates the detached visual evidence.</summary>
+        [Test] public void ChangedMaterialTextureDiscardsCodexReply()
+        {
+            string texture = Icon(), path = _source + "/surface sample.mat";
+            var material = new Material(Shader.Find("Unlit/Texture")); material.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(texture);
+            AssetDatabase.CreateAsset(material, path); AssetDatabase.SaveAssets(); Track(path);
+            var rules = CodexRules(); var input = AngelsCodexNaming.Prepare(path, rules);
+            Assert.That(input.Evidence.VisualSource, Is.EqualTo(texture));
+            File.AppendAllText(texture + ".meta", "\n");
+            Assert.Throws<InvalidOperationException>(() => AngelsCodexNaming.Complete(input, GoodReply(), rules));
+            Assert.That(File.Exists(path), Is.True);
+        }
+
+        /// <summary>An explicit user move cancels pending inference and never applies a late naming reply to the moved asset.</summary>
+        [UnityTest] public IEnumerator MovingAssetCancelsItsCodexRequest()
+        {
+            var reply = new TaskCompletionSource<AngelsCodexReply>(); CancellationToken captured = default; int calls = 0;
+            AngelsCodexNaming.TransportForTests = (input, token) => { captured = token; Interlocked.Increment(ref calls); return reply.Task; };
+            EnableCodex(); string path = Icon(); AngelsAutoSort.ProcessPending();
+            double limit = EditorApplication.timeSinceStartup + 5; while (calls == 0 && EditorApplication.timeSinceStartup < limit) yield return null;
+            string moved = _source + "/AuthoredLocation.png"; Assert.That(AssetDatabase.MoveAsset(path, moved), Is.Empty);
+            Assert.That(captured.IsCancellationRequested, Is.True); reply.SetResult(GoodReply());
+            for (int frame = 0; frame < 5; frame++) { AngelsAutoSort.ProcessPending(); yield return null; }
+            Assert.That(File.Exists(moved), Is.True); Assert.That(AngelsAutoRename.Inspect().Pending, Is.Zero);
+        }
+
         /// <summary>Changing saved naming context while inference runs cannot approve the old result.</summary>
         [UnityTest] public IEnumerator ChangedContextPausesActiveCodexWork()
         {
@@ -211,6 +239,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(args, Does.Not.Contain("danger-full-access"));
             foreach (string flag in new[] { "shell_tool", "apps", "hooks", "plugins", "multi_agent", "browser_use", "computer_use" }) Assert.That(args, Does.Contain(flag));
             Assert.That(args, Does.Contain("web_search=\"disabled\"").And.Contain("project_doc_max_bytes=0"));
+            Assert.That(args.Skip(args.Length - 2), Is.EqualTo(new[] { "--", "-" }), "Image paths must not consume the stdin prompt marker.");
         }
 
         /// <summary>Editor controls save the same Codex rules, expose a sharing warning, and keep opt-out reachable at normal and narrow widths.</summary>
@@ -242,7 +271,7 @@ namespace Geurts.GameForge.Angels.Tests
                     Assert.That(root.Q<Button>("angels_auto_rename_disable").worldBound.yMax, Is.LessThanOrEqualTo(760)); Capture(window, width, "codex_actions");
                 }
             }
-            finally { Object.DestroyImmediate(window); }
+            finally { window.Close(); }
         }
 
         /// <summary>Opt-in release smoke check asks the real signed-in CLI to identify a synthetic image, without seeding its visible shape/color in context.</summary>
@@ -255,6 +284,8 @@ namespace Geurts.GameForge.Angels.Tests
             yield return FinishCodex(140);
             Assert.That(AngelsAutoRename.Inspect().Paused, Is.False, NamingStatus());
             string target = AssetDatabase.GUIDToAssetPath(guid); Assert.That(target, Does.Contain("TEX_UserInterface_").And.Contain("Green").And.Contain("Triangle"), NamingStatus());
+            string jobs = Path.Combine(Path.GetDirectoryName(Application.dataPath), "Library/GeurtsGameForge/AngelsCodex");
+            Assert.That(Directory.Exists(jobs) ? Directory.GetDirectories(jobs).Length : 0, Is.Zero, "Real inference must remove its temporary preview and response.");
         }
     }
 }

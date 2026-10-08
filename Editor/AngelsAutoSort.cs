@@ -216,6 +216,8 @@ namespace Geurts.GameForge.Angels.Editor
                 var codex = _cache.CodexNames ?? Array.Empty<AngelsCodexName>();
                 if (codex.Length > AngelsCodexNaming.PendingLimit || codex.Any(name => name == null || !ValidGuid(name.Guid) || !_pending.Contains(name.Guid) ||
                     name.Source == null || name.Source.Length > 259 || name.Name?.Length > 128 || name.Reason?.Length > 240 ||
+                    name.VisualSource?.Length > 259 || !string.IsNullOrEmpty(name.VisualSource) &&
+                    (!Regex.IsMatch(name.VisualHash ?? "", "^[A-F0-9]{64}$") || !Regex.IsMatch(name.VisualMetaHash ?? "", "^[A-F0-9]{64}$")) ||
                     !Regex.IsMatch(name.SourceHash ?? "", "^[A-F0-9]{64}$") || !Regex.IsMatch(name.MetaHash ?? "", "^[A-F0-9]{64}$") ||
                     name.RulesHash != AngelsCodexNaming.TextHash(_settings.RenameRules?.Identity ?? "")) || codex.Select(name => name.Guid).Distinct().Count() != codex.Length)
                     throw new IOException("Codex naming history is malformed or mismatched. Review enablement again.");
@@ -263,6 +265,8 @@ namespace Geurts.GameForge.Angels.Editor
                 {
                     string guid = AssetDatabase.AssetPathToGUID(path);
                     changed |= _pending.Remove(guid);
+                    _codexNames.Remove(guid); _codexSkips.Remove(guid);
+                    if (_codexInput?.Evidence.Guid == guid) { StopCodex(false); _cache.CodexInFlight = ""; }
                     if (InScope(path) && ValidGuid(guid)) changed |= _known.Add(guid);
                 }
                 foreach (string path in imported ?? Array.Empty<string>())
@@ -392,18 +396,19 @@ namespace Geurts.GameForge.Angels.Editor
             {
                 if (_codexNames.ContainsKey(guid) || _codexSkips.ContainsKey(guid)) continue;
                 string path = AssetDatabase.GUIDToAssetPath(guid);
+                AngelsCodexInput input;
                 try
                 {
                     if (string.IsNullOrEmpty(path) || !InScope(path) || AngelsAssetMoves.ProtectedLocation(path)) continue;
                     if (AngelsAssetNames.ExistingName(path, _settings.RenameRules) != null) continue;
-                    var input = AngelsCodexNaming.Prepare(path, _settings.RenameRules);
-                    RequireConsent(); _cache.CodexInFlight = guid; Persist();
-                    _codexInput = input; _codexCancellation = new CancellationTokenSource();
-                    _codexTask = AngelsCodexNaming.RequestAsync(input, _codexCancellation.Token);
-                    _detail = "Asking Codex about " + Path.GetFileName(path) + ". " + _pending.Count + " new imports pending; no assets change until naming checks finish.";
-                    return true;
+                    input = AngelsCodexNaming.Prepare(path, _settings.RenameRules);
                 }
-                catch (InvalidOperationException error) { _codexSkips[guid] = error.Message; }
+                catch (InvalidOperationException error) { _codexSkips[guid] = error.Message; continue; }
+                RequireConsent(); _cache.CodexInFlight = guid; Persist();
+                _codexInput = input; _codexCancellation = new CancellationTokenSource();
+                _codexTask = AngelsCodexNaming.RequestAsync(input, _codexCancellation.Token);
+                _detail = "Asking Codex about " + Path.GetFileName(path) + ". " + _pending.Count + " new imports pending; no assets change until naming checks finish.";
+                return true;
             }
             return false;
         }

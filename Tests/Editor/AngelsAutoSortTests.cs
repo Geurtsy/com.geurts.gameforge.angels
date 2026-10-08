@@ -299,7 +299,7 @@ namespace Geurts.GameForge.Angels.Tests
                 using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = disable; disable.SendEvent(submit); }
                 Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.False);
             }
-            finally { Object.DestroyImmediate(window); }
+            finally { window.Close(); }
         }
 
         private AngelsRenameRules Rules() => new AngelsRenameRules { Category = "Environment", Images = ANGELS_IMAGE_PURPOSE.TEXTURE_OR_SPRITE };
@@ -473,7 +473,7 @@ namespace Geurts.GameForge.Angels.Tests
                 var disable = root.Q<Button>("angels_auto_rename_disable"); using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = disable; disable.SendEvent(submit); }
                 Assert.That(AngelsAutoRename.Inspect().Enabled, Is.False);
             }
-            finally { Object.DestroyImmediate(window); }
+            finally { window.Close(); }
         }
         private static string NamingStatus() { var state = AngelsAutoRename.Inspect(); return state.Detail + "\n" + string.Join("\n", state.RecentResults); }
 

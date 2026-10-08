@@ -24,14 +24,22 @@ namespace Geurts.GameForge.Angels.Editor
     internal sealed class AngelsCodexName
     {
         public string Guid, Source, SourceHash, MetaHash, RulesHash, Name, Reason;
+        public string VisualSource, VisualHash, VisualMetaHash;
         internal AngelsCodexName Copy() => (AngelsCodexName)MemberwiseClone();
         internal void RequireCurrent(AngelsRenameRules rules)
         {
+            AngelsAssetMoves.ValidateNamingSource(Source);
+            if (!string.IsNullOrEmpty(VisualSource))
+            {
+                AngelsAssetMoves.ValidateNamingSource(VisualSource);
+                if (VisualHash != AngelsCodexNaming.FileHash(ForgeProjectPaths.SafePath(AngelsOperations.ProjectRoot, VisualSource)) ||
+                    VisualMetaHash != AngelsCodexNaming.FileHash(ForgeProjectPaths.SafePath(AngelsOperations.ProjectRoot, VisualSource + ".meta")))
+                    throw new InvalidOperationException("The material's preview texture changed while Codex was working. Import left unchanged; review a fresh baseline.");
+            }
             if (RulesHash != AngelsCodexNaming.TextHash(rules.Identity) || AssetDatabase.AssetPathToGUID(Source) != Guid ||
                 SourceHash != AngelsCodexNaming.FileHash(ForgeProjectPaths.SafePath(AngelsOperations.ProjectRoot, Source)) ||
                 MetaHash != AngelsCodexNaming.FileHash(ForgeProjectPaths.SafePath(AngelsOperations.ProjectRoot, Source + ".meta")))
                 throw new InvalidOperationException("The asset, metadata or naming context changed while Codex was working. Import left unchanged; review a fresh baseline.");
-            AngelsAssetMoves.ValidateNamingSource(Source);
             if (!string.IsNullOrEmpty(Name)) AngelsAssetNames.ValidateCodexName(Source, rules, Name);
         }
     }
@@ -152,11 +160,20 @@ namespace Geurts.GameForge.Angels.Editor
                 if (prefix == "MAT")
                 {
                     var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+                    if (!material) throw new InvalidOperationException("The material preview is unavailable; provide an authored name instead.");
                     preview = material.mainTexture;
                     Color color = material.HasProperty("_BaseColor") ? material.GetColor("_BaseColor") : material.HasProperty("_Color") ? material.color : Color.white;
                     context.Metadata = "Material shader: " + (material.shader ? material.shader.name : "missing") + "; main color: " + ColorUtility.ToHtmlStringRGBA(color);
+                    if (context.Metadata.Length > 512) throw new InvalidOperationException("Material metadata exceeds the bounded naming context; provide an authored name instead.");
                     context.PreviewMeaning = "Main texture only, not a shader render. Color and texture do not establish a gameplay identity.";
-                    if (!(preview is Texture2D))
+                    if (preview is Texture2D)
+                    {
+                        evidence.VisualSource = AssetDatabase.GetAssetPath(preview);
+                        AngelsAssetMoves.ValidateNamingSource(evidence.VisualSource);
+                        evidence.VisualHash = FileHash(ForgeProjectPaths.SafePath(root, evidence.VisualSource));
+                        evidence.VisualMetaHash = FileHash(ForgeProjectPaths.SafePath(root, evidence.VisualSource + ".meta"));
+                    }
+                    else
                     {
                         swatch = new Texture2D(16, 16, TextureFormat.RGBA32, false);
                         swatch.SetPixels(Enumerable.Repeat(color, 256).ToArray()); swatch.Apply(); preview = swatch;
@@ -166,6 +183,7 @@ namespace Geurts.GameForge.Angels.Editor
                 else
                 {
                     preview = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+                    if (!preview) throw new InvalidOperationException("The image preview is unavailable; provide an authored name instead.");
                     var importer = AssetImporter.GetAtPath(path) as TextureImporter;
                     context.Metadata = "Image dimensions: " + preview.width + " x " + preview.height + "; importer type: " + importer?.textureType;
                     context.PreviewMeaning = "Downscaled source image. Importer settings and reviewed type control texture/sprite/artwork classification.";
@@ -238,12 +256,19 @@ namespace Geurts.GameForge.Angels.Editor
         internal static Task<AngelsCodexReply> RequestAsync(AngelsCodexInput input, CancellationToken cancellation)
         {
             var lifetime = _lifetime.Token;
+            var transport = TransportForTests;
             return Task.Run(async () =>
             {
                 using (var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellation, lifetime))
                 {
-                    if (TransportForTests != null) return await TransportForTests(input, linked.Token).ConfigureAwait(false);
-                    return await RunProcess(input, linked.Token).ConfigureAwait(false);
+                    try
+                    {
+                        linked.Token.ThrowIfCancellationRequested();
+                        if (transport != null) return await transport(input, linked.Token).ConfigureAwait(false);
+                        return await RunProcess(input, linked.Token).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException) { return new AngelsCodexReply { Cancelled = true }; }
+                    catch (Exception) { return new AngelsCodexReply { Failure = "Codex naming could not complete. Test the connection and review enablement; no automatic retry occurs." }; }
                 }
             });
         }
@@ -255,16 +280,20 @@ namespace Geurts.GameForge.Angels.Editor
             { args.Add("--disable"); args.Add(feature); }
             args.AddRange(new[] { "-c", "approval_policy=\"never\"", "-c", "web_search=\"disabled\"", "-c", "project_doc_max_bytes=0" });
             if (image) args.AddRange(new[] { "--image", Path.Combine(directory, "preview.png") });
-            args.Add("-"); return args.ToArray();
+            // --image accepts multiple paths; terminate options before the stdin prompt marker.
+            args.Add("--"); args.Add("-"); return args.ToArray();
         }
         private static async Task<AngelsCodexReply> RunProcess(AngelsCodexInput input, CancellationToken cancellation)
         {
             string relative = "Library/GeurtsGameForge/AngelsCodex/" + System.Guid.NewGuid().ToString("N");
             string directory = ForgeProjectPaths.SafePath(input.Root, relative);
             if (directory.Length + 13 > 259) return new AngelsCodexReply { Failure = "Codex temporary paths exceed 259 characters. Use a shorter project root before enabling." };
+            var reply = new AngelsCodexReply();
             try
             {
                 cancellation.ThrowIfCancellationRequested();
+                if (Encoding.UTF8.GetByteCount(input.Prompt) > 16384 || input.Preview?.Length > 2 * 1024 * 1024)
+                    throw new IOException("Codex input exceeds the naming bound.");
                 Directory.CreateDirectory(directory); ForgeProjectPaths.SafePath(input.Root, relative);
                 File.WriteAllText(ForgeProjectPaths.RequireRegularTarget(input.Root, relative + "/schema.json", false), Schema, new UTF8Encoding(false));
                 if (input.Preview != null) File.WriteAllBytes(ForgeProjectPaths.RequireRegularTarget(input.Root, relative + "/preview.png", false), input.Preview);
@@ -279,41 +308,60 @@ namespace Geurts.GameForge.Angels.Editor
                 using (var process = new Process { StartInfo = start })
                 {
                     timeout.CancelAfter(TimeSpan.FromSeconds(TimeoutSeconds)); bool started = false;
+                    Task output = null, error = null, writing = null;
                     try
                     {
                         started = process.Start(); if (!started) throw new IOException("Codex process did not start.");
-                        var output = Drain(process.StandardOutput); var error = Drain(process.StandardError);
-                        await process.StandardInput.WriteAsync(input.Prompt).ConfigureAwait(false); process.StandardInput.Close();
+                        output = Drain(process.StandardOutput); error = Drain(process.StandardError);
+                        writing = process.StandardInput.WriteAsync(input.Prompt);
+                        while (!writing.IsCompleted) await Task.Delay(50, timeout.Token).ConfigureAwait(false);
+                        await writing.ConfigureAwait(false); process.StandardInput.Close();
                         while (!process.HasExited)
                         {
                             if (File.Exists(outputPath) && new FileInfo(outputPath).Length > 8192) throw new IOException("Codex output exceeded the naming bound.");
                             await Task.Delay(50, timeout.Token).ConfigureAwait(false);
                         }
-                        await output.ConfigureAwait(false); await error.ConfigureAwait(false);
                         ForgeProjectPaths.RequireRegularTarget(input.Root, relative + "/result.json", true);
-                        if (process.ExitCode != 0 || !File.Exists(outputPath) || new FileInfo(outputPath).Length > 8192)
+                        if (process.ExitCode != 0)
+                            reply.Failure = "Codex exited with code " + process.ExitCode + ". Test the connection, update Codex if needed, and check its sign-in. No automatic retry occurs.";
+                        else if (!File.Exists(outputPath) || new FileInfo(outputPath).Length > 8192)
                             throw new IOException("Codex could not finish this request.");
-                        return new AngelsCodexReply { Json = File.ReadAllText(outputPath, Encoding.UTF8) };
+                        else reply.Json = File.ReadAllText(outputPath, Encoding.UTF8);
                     }
-                    finally { if (started && !process.HasExited) { process.Kill(); process.WaitForExit(3000); } }
+                    finally
+                    {
+                        if (started)
+                        {
+                            if (!process.HasExited) { process.Kill(); process.WaitForExit(3000); }
+                            process.StandardInput.Close(); process.StandardOutput.Close(); process.StandardError.Close();
+                        }
+                        if (writing != null) try { await writing.ConfigureAwait(false); } catch (IOException) { } catch (ObjectDisposedException) { }
+                        if (output != null) await output.ConfigureAwait(false);
+                        if (error != null) await error.ConfigureAwait(false);
+                    }
                 }
             }
-            catch (OperationCanceledException) { return new AngelsCodexReply { Cancelled = cancellation.IsCancellationRequested, Failure = cancellation.IsCancellationRequested ? null : "Codex naming timed out after 120 seconds. Review enablement to try future imports again; no automatic retry occurs." }; }
+            catch (OperationCanceledException) { reply.Cancelled = cancellation.IsCancellationRequested; reply.Failure = cancellation.IsCancellationRequested ? null : "Codex naming timed out after 120 seconds. Review enablement to try future imports again; no automatic retry occurs."; }
             catch (Exception error) when (error is IOException || error is System.ComponentModel.Win32Exception || error is UnauthorizedAccessException || error is ArgumentException)
-            { return new AngelsCodexReply { Failure = "Codex naming could not complete. Test the connection, update Codex if needed, and sign in through Codex. No naming fallback or automatic retry occurs." }; }
+            { reply.Failure = "Codex naming could not complete. Test the connection, update Codex if needed, and sign in through Codex. No naming fallback or automatic retry occurs."; }
             finally
             {
                 // Delete only this request's exact regular files; never recurse through a changed directory/link.
+                bool cleanupFailed = false;
                 foreach (string name in new[] { "schema.json", "preview.png", "result.json" })
                     try { string path = ForgeProjectPaths.RequireRegularTarget(input.Root, relative + "/" + name, false); if (File.Exists(path)) File.Delete(path); }
-                    catch (IOException) { }
-                try { ForgeProjectPaths.SafePath(input.Root, relative); if (Directory.Exists(directory)) Directory.Delete(directory, false); } catch (IOException) { }
+                    catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { cleanupFailed = true; }
+                try { ForgeProjectPaths.SafePath(input.Root, relative); if (Directory.Exists(directory)) Directory.Delete(directory, false); }
+                catch (Exception error) when (error is IOException || error is UnauthorizedAccessException) { cleanupFailed = true; }
+                if (cleanupFailed) { reply.Json = null; reply.Failure = "Codex temporary preview cleanup could not finish. Review Library/GeurtsGameForge/AngelsCodex before enabling again; no automatic retry occurs."; }
             }
+            return reply;
         }
         private static async Task Drain(StreamReader reader)
         {
             var buffer = new char[4096];
-            while (await reader.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false) > 0) { }
+            try { while (await reader.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false) > 0) { } }
+            catch (IOException) { } catch (ObjectDisposedException) { }
         }
         internal static string FileHash(string path)
         {

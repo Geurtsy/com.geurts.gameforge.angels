@@ -37,6 +37,7 @@ namespace Geurts.GameForge.Angels.Editor
             if (!Enum.IsDefined(typeof(ANGELS_NAMING_SOURCE), Source)) throw new InvalidOperationException("Choose filename naming or Codex visual naming.");
             if (Source == ANGELS_NAMING_SOURCE.CODEX)
             {
+                if (Category.Length > 40) throw new InvalidOperationException("Choose a naming category of at most 40 characters for bounded Codex context.");
                 try { AngelsCodexNaming.ValidateExecutable(CodexExecutable); }
                 catch (Exception error) when (error is ArgumentException || error is IOException) { throw new InvalidOperationException(error.Message); }
                 if (string.IsNullOrWhiteSpace(CodexContext) || CodexContext.Length > 2000 || CodexContext.Any(character => char.IsControl(character) && character != '\n' && character != '\r' && character != '\t'))
