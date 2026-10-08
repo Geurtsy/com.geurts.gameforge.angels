@@ -14,7 +14,8 @@ internal static class CodexProcessFixture
         string readiness = Environment.GetEnvironmentVariable("GGF_CODEX_PROCESS_READY");
         if (string.IsNullOrEmpty(readiness)) return 2;
         Console.In.ReadToEnd();
-        File.WriteAllText(readiness, Process.GetCurrentProcess().Id.ToString());
+        File.WriteAllText(readiness + ".tmp", Process.GetCurrentProcess().Id.ToString());
+        File.Move(readiness + ".tmp", readiness);
         Console.Out.Write(new string('O', 20000)); Console.Out.Flush();
         Console.Error.Write(new string('E', 20000)); Console.Error.Flush();
         Thread.Sleep(Timeout.Infinite);

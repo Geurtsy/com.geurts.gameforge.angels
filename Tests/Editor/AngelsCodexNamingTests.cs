@@ -324,7 +324,7 @@ namespace Geurts.GameForge.Angels.Tests
                     string jobs = Path.Combine(AngelsOperations.ProjectRoot, "Library/GeurtsGameForge/AngelsCodex");
                     Assert.That(Directory.Exists(jobs) ? Directory.GetDirectories(jobs).Length : 0, Is.Zero, "Request files must be removed after owned process termination.");
                 }
-                finally { cancel.Cancel(); if (File.Exists(readiness)) File.Delete(readiness); }
+                finally { cancel.Cancel(); if (File.Exists(readiness)) File.Delete(readiness); if (File.Exists(readiness + ".tmp")) File.Delete(readiness + ".tmp"); }
             }
         }
     }
