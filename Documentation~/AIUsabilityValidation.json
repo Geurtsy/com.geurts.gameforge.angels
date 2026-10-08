@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.4.0",
+  "packageVersion": "0.5.0",
   "unityVersion": "6000.6.3f1",
-  "sourceFingerprint": "00ddb8c3649c5a8aa466165414a106177ad9ce1a1742bacdd1f6cb051ade85fa",
-  "testedCandidateCommit": "a9ea04508d5e1dff0042c4c6c2773a6541372cbc",
-  "recordedUtc": "2026-10-08T04:32:59.719925+00:00",
-  "passed": 240,
+  "sourceFingerprint": "cd92931237ea8416c68b443a3dd67ab4c35e81020eaca657e60f4924dad4109a",
+  "testedCandidateCommit": "f52b96719f13b542ca4d682a1607bbf0eebd3e99",
+  "recordedUtc": "2026-10-08T11:36:09.930078+00:00",
+  "passed": 267,
   "failed": 0,
   "skipped": 2,
   "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "Installed immutable candidate Git package in an isolated graphics-enabled hidden Unity Editor fixture. Real rename-only and combined sort/rename callbacks and deferred scheduling; explicit semantic classification and compliant-name preservation; saved enablement and owner/reload lifecycle; protected folders, source/guidance drift, collisions, GUID/meta and serialized prefab/material references; supported operations and no-code controls. Final offscreen captures inspected at 900 and 540 points.",
-  "resultFileSha256": "0379359c36e5e7f925d22b38c3d1f914734a48860fd50c4949f8b3a5d3ef6d29",
+  "scope": "Immutable Git candidate in a hidden, graphics-enabled isolated Unity Editor. Real image/material import callbacks, deferred sort/name pipeline, GUID/meta/reference preservation, default-off consent, protected content and collisions. Codex bounded visual evidence and strict replies; importer, material texture and context drift; explicit moves, opt-out, reload without resending, owner lifetime and late replies. Actual signed-in CLI image naming of an unseeded synthetic icon. Actual child-process output draining, cancellation, 120-second timeout and temporary-file cleanup using a compiled local fixture without account usage. Compile-checked supported operations and no-code controls; twelve final 900/540-point rendered captures inspected.",
+  "resultFileSha256": "0f7e44e340cdb9150d41f57d2a7d1acbb75f28d175669ad1ea7a12c9f0609fc8",
   "conditionalChecks": [
     {
       "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
@@ -29,20 +29,40 @@
     "odinInspector": "4.0.2.4",
     "testFramework": "1.8.0"
   },
+  "codex": {
+    "cliVersion": "0.162.0-alpha.2",
+    "authentication": "Existing ChatGPT sign-in; credentials were not read or copied",
+    "model": "Codex CLI default with user configuration excluded; not pinned by Angels",
+    "realVisualSmoke": "Passed: concrete green triangle identified from attached synthetic image without seeding shape/color in filename or context",
+    "limitations": "Images and bounded material main-texture/color previews only; audio and animation excluded. Model confidence and semantic accuracy are not calibrated or guaranteed. Request content uses the account service and its usage."
+  },
+  "processFixture": {
+    "source": "Tools~/Validation/CodexProcessFixture.cs",
+    "compiler": "Windows .NET Framework 4 C# compiler",
+    "executableSha256": "1750b76403da78d50859b0354b255a1dbe38b5c36aad4f837c9641e2245cab18",
+    "accountRequests": 0
+  },
   "renderedCaptures": {
-    "angels_540_actions.png": "62d626de07064d9c5bf8ba5278791581872d77ec499862bd99a781ff8c09c567",
-    "angels_540_naming.png": "ee0d647be09b8659f6a054d4aca5d4c6297ebaaa3102c143727608a6a6158e67",
-    "angels_540_top.png": "62d626de07064d9c5bf8ba5278791581872d77ec499862bd99a781ff8c09c567",
-    "angels_900_actions.png": "d2f91f03bd12457bd66799e25d3c9d42c9d66a2008b13e7cdb0cf52dc3821652",
-    "angels_900_naming.png": "1b944b5d0991c24bf3fa67e884cee104b98173581a1ef4baec58a2793cb4073d",
-    "angels_900_top.png": "d2f91f03bd12457bd66799e25d3c9d42c9d66a2008b13e7cdb0cf52dc3821652"
+    "angels_540_actions.png": "c12c1b76ead81e81aa32251f0e6877c4d7785ab6592d587d7da9fe22cf1f47f4",
+    "angels_540_codex_actions.png": "f1b30573292497d38e4616f2dc3cd27551d8940dcd100fa1e0c2b3b75b54bd68",
+    "angels_540_codex_connection.png": "50951238700a22896b298d32cf5ea22676fdc6a6d24e48d31b6e8a4179cc2846",
+    "angels_540_codex_context.png": "50951238700a22896b298d32cf5ea22676fdc6a6d24e48d31b6e8a4179cc2846",
+    "angels_540_naming.png": "354ab5dc0471cccc502f0e6caa91fb0cf033d408cfb328f8c7295ec625073fe3",
+    "angels_540_top.png": "c12c1b76ead81e81aa32251f0e6877c4d7785ab6592d587d7da9fe22cf1f47f4",
+    "angels_900_actions.png": "cb6d6b420069181c62972505d266dc975f701f437f44650c723325629d2bf074",
+    "angels_900_codex_actions.png": "9c68f1acd99a8f7afb429da44ff24cedb4a624062225d77b9af0e450bb25290d",
+    "angels_900_codex_connection.png": "09f95f9ac5a589225390c0019fb0d706ed115e50d0a0673fe922133c7b98bdfb",
+    "angels_900_codex_context.png": "cf7af264cafef412a9592f368f8817fc4431c1713b4b7df5c32b6a140e1fb9b6",
+    "angels_900_naming.png": "eb82a435c8fef8cc7920f3c72d09a578797ac1311f15ee3633e15fa46ce5c6c9",
+    "angels_900_top.png": "cb6d6b420069181c62972505d266dc975f701f437f44650c723325629d2bf074"
   },
   "fixtureWarnings": [
-    "An unchanged disposable IntegratedFixture.cs helper uses obsolete AssetDatabase.ImportPackage; no Angels implementation deprecation warnings were emitted."
+    "Unchanged disposable IntegratedFixture.cs uses obsolete AssetDatabase.ImportPackage; no Angels implementation deprecation warnings were emitted."
   ],
   "unverified": [
     "Physical desktop input, docking, alternate Editor skin and high DPI acceptance",
     "Symbolic-link creation cases explicitly skipped on this host",
-    "Live consumer installation; users update manually"
+    "Live consumer installation; users update manually",
+    "Semantic naming accuracy beyond the synthetic visual smoke test"
   ]
 }
