@@ -291,13 +291,10 @@ namespace Geurts.GameForge.Angels.Editor
         private static void WriteCache(Cache cache)
         {
             string path = CachePath(); Directory.CreateDirectory(Path.GetDirectoryName(path)); CachePath();
-            string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-            try
-            {
-                File.WriteAllText(temporary, JsonUtility.ToJson(cache)); CachePath();
-                File.Move(temporary, path, true);
-            }
-            finally { if (File.Exists(temporary)) File.Delete(temporary); }
+            // This disposable history is validated on reload; interrupted/malformed writes pause instead of rebuilding a baseline.
+            byte[] bytes = new System.Text.UTF8Encoding(false).GetBytes(JsonUtility.ToJson(cache));
+            using (var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None))
+            { stream.Write(bytes, 0, bytes.Length); stream.Flush(true); }
         }
         private static void Persist()
         {

@@ -53,7 +53,7 @@ namespace Geurts.GameForge.Angels.Editor
         }
     }
 
-    /// <summary>Editor-only lifecycle entry. Tools run only through deliberate owner actions.</summary>
+    /// <summary>Editor-only lifecycle entry for deliberate owner actions and explicitly enabled automatic new imports.</summary>
     [Brick]
     public sealed class AngelsBrick : IBrick
     {
@@ -61,13 +61,13 @@ namespace Geurts.GameForge.Angels.Editor
         public string DisplayName => "Geurts Game Forge Angels";
         public string Version => "0.3.0";
         public string[] Dependencies => new[] { BrickHost.GodId };
-        /// <summary>Acquires one operation guard; no installers, scans or tools run.</summary>
+        /// <summary>Acquires the operation guard and resumes saved import history without scanning or running installers.</summary>
         public void Start(BrickContext context)
         {
             context.Own(CommandmentsIntegration.RegisterOperationGuard(() => AngelsOperations.Busy ? "Wait for Angels project tools to finish." : null));
             context.Own(AngelsAutoSort.Attach(context.Settings));
         }
-        /// <summary>The God context releases its owned guard. Existing project artifacts are retained.</summary>
+        /// <summary>The God context releases its operation guard and import scheduler. Existing project artifacts are retained.</summary>
         public void Stop() { }
     }
 }
