@@ -23,6 +23,20 @@ namespace Geurts.GameForge.Angels.Editor
             window.titleContent = new GUIContent(heading);
             window.minSize = new Vector2(580f, 280f);
             ForgeEditorTheme.SetInitialSize(window, window.minSize);
+            // In batch policy tests, the injected driver reads the same review tree and
+            // supplies the decision. Native modal input is a separate acceptance check.
+            // Closing a native modal from a scheduled test callback can dispose its
+            // layout configuration during Unity's repaint and emit engine exceptions.
+            if (Application.isBatchMode && OpenedForTests != null)
+            {
+                try
+                {
+                    window.CreateGUI();
+                    OpenedForTests(window);
+                    return window._confirmed;
+                }
+                finally { if (window) DestroyImmediate(window); }
+            }
             window.ShowModalUtility();
             return window._confirmed;
         }
