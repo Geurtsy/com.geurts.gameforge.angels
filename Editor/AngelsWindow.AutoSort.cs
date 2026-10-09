@@ -187,7 +187,7 @@ namespace Geurts.GameForge.Angels.Editor
         }
         private static void SetupOutline(VisualElement element, bool complete, bool checking = false)
         {
-            var color = checking ? ForgeEditorTheme.Warning : complete ? ForgeEditorTheme.Accent : ForgeEditorTheme.Error;
+            var color = checking ? ForgeEditorTheme.Warning : complete ? ForgeEditorTheme.Green : ForgeEditorTheme.Error;
             element.style.borderLeftColor = element.style.borderRightColor = element.style.borderTopColor = element.style.borderBottomColor = color;
             element.style.borderLeftWidth = element.style.borderRightWidth = element.style.borderTopWidth = element.style.borderBottomWidth = 2;
             element.style.paddingLeft = element.style.paddingRight = element.style.paddingTop = element.style.paddingBottom = 12;
