@@ -73,12 +73,7 @@ namespace Geurts.GameForge.Angels.Editor
                 }
             }, TrickleDown.TrickleDown);
             cancel.schedule.Execute(cancel.Focus);
-            // Test drivers may close the modal. Dispatch outside the panel's scheduled update
-            // so its native layout configuration is not disposed while Unity is repainting it.
-            root.schedule.Execute(() => EditorApplication.delayCall += () =>
-            {
-                if (this) OpenedForTests?.Invoke(this);
-            }).StartingIn(100);
+            root.schedule.Execute(() => OpenedForTests?.Invoke(this)).StartingIn(100);
         }
     }
 }
