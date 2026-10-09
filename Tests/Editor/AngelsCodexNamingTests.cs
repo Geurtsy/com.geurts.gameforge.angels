@@ -261,11 +261,19 @@ namespace Geurts.GameForge.Angels.Tests
                 draft.GetType().GetMethod("Edited", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(draft, null);
                 yield return null; yield return null;
                 Assert.That(root.Q<IMGUIContainer>("angels_codex_authoring"), Is.Not.Null);
+                var tree = typeof(AngelsWindow).GetField("_codexTree", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
+                var recheck = root.Q<Button>("angels-recheck"); using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = recheck; recheck.SendEvent(submit); }
+                Assert.That(typeof(AngelsWindow).GetField("_codexTree", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window), Is.SameAs(tree));
                 Assert.That(root.Q<HelpBox>("angels_codex_project_context").text, Does.Contain("primary game design").And.Contain(_contextDocument));
+                AngelsCodexNaming.TransportForTests = (_, __) => Task.FromResult(new AngelsCodexReply { Json = "{\"Decision\":\"skip\",\"Type\":\"\",\"Category\":\"\",\"Description\":\"\",\"Reason\":\"Angels connection ready.\"}" });
+                var check = root.Q<Button>("angels_codex_check"); using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = check; check.SendEvent(submit); }
+                for (int frame = 0; frame < 10; frame++) yield return null;
+                Assert.That(typeof(AngelsWindow).GetField("_codexConnected", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window), Is.True);
                 root.Q<Toggle>("angels_auto_sort_first_party").value = true; root.Q<Toggle>("angels_auto_sort_path_review").value = true;
                 var enable = root.Q<Button>("angels_organization_enable"); using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = enable; enable.SendEvent(submit); }
                 Assert.That(AngelsAutoRename.Inspect().Rules.Source, Is.EqualTo(ANGELS_NAMING_SOURCE.CODEX), root.Q<HelpBox>("angels-result").text);
                 Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.True);
+                Assert.That(root.Q<HelpBox>("angels_auto_rename_status").text, Does.Contain("images and audio included").And.Not.Contain("SKIP"));
                 foreach (int width in new[] { 900, 540 })
                 {
                     window.position = new Rect(40, 40, width, 760);

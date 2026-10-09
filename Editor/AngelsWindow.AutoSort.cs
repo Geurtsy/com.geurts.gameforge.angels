@@ -93,7 +93,8 @@ namespace Geurts.GameForge.Angels.Editor
             string status = state.Enabled ? state.Paused ? "Paused" : state.Active ? "Enabled" : "Waiting for Angels" : "Off";
             var statusBox = new HelpBox((state.Paused ? "Warning: " : "Information: ") + status + " — " + state.Detail +
                 (state.Enabled ? "\nSaved source: " + state.SourceFolder + (state.IncludeSubfolders ? " (including subfolders)" : " (this folder only)") +
-                "\nSaved naming category: " + state.Rules.Category + "; images: " + state.Rules.Images + "; audio: " + state.Rules.Audio + "; naming source: " + state.Rules.Source : ""),
+                (state.Rules.Source == ANGELS_NAMING_SOURCE.CODEX ? "\nSaved naming source: Codex — Type, Category and Description; images and audio included." :
+                "\nSaved naming category: " + state.Rules.Category + "; images: " + state.Rules.Images + "; audio: " + state.Rules.Audio + "; naming source: " + state.Rules.Source) : ""),
                 state.Paused ? HelpBoxMessageType.Warning : HelpBoxMessageType.Info) { name = "angels_auto_rename_status" };
             statusBox.style.borderLeftColor = state.Paused ? ForgeEditorTheme.Warning : ForgeEditorTheme.Border; section.Add(statusBox);
             var information = new HelpBox("Information: Codex chooses Type, Category and Description for every eligible first-party non-code asset, including images and audio. Existing structured names are reviewed too when assets enter the folder. Prefab filenames and roots match. Scripts, vendor content and fixed contracts are preserved. Uncertain suggestions and collisions are reported in Recent results.", HelpBoxMessageType.Info);
@@ -142,8 +143,9 @@ namespace Geurts.GameForge.Angels.Editor
             SetupOutline(section, _codexConnected, _codexChecking); parent.Add(section);
             var warning = new HelpBox("Warning: Codex receives bounded asset evidence, images when available, audio clip metadata, Commandments and the primary game document through your existing sign-in. This uses account usage. It chooses Type, Category and Description; confident suggestions apply automatically after review. Audio is not listened to or transcribed; animation is not played. Uncertain identities remain visible in Recent results.", HelpBoxMessageType.Warning);
             warning.style.borderLeftColor = ForgeEditorTheme.Warning; section.Add(warning);
-            _codexTree?.Dispose();
-            _codexDraft = new AngelsCodexSetup { Executable = _renameCodex, Notes = _renameContext };
+            // Retain the same target/tree across status refreshes so Odin group contexts and authored drafts survive.
+            _codexDraft ??= new AngelsCodexSetup();
+            _codexDraft.Executable = _renameCodex; _codexDraft.Notes = _renameContext;
             _codexDraft.Changed = () =>
             {
                 bool connectionChanged = _renameCodex != _codexDraft.Executable;
@@ -151,7 +153,7 @@ namespace Geurts.GameForge.Angels.Editor
                 if (connectionChanged) { _codexConnected = false; _codexConnection = "Codex connection not checked."; }
                 ScheduleRefresh();
             };
-            _codexTree = PropertyTree.Create(_codexDraft);
+            _codexTree ??= PropertyTree.Create(_codexDraft);
             var authoring = new IMGUIContainer(() =>
             {
                 _theme ??= new ForgeEditorTheme();
