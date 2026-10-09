@@ -155,7 +155,9 @@ namespace Geurts.GameForge.Angels.Editor
             string namingPolicy = NamingPolicy(settings);
             var projectContext = settings.RenameEnabled && settings.RenameRules.Source == ANGELS_NAMING_SOURCE.CODEX ? AngelsCodexProjectContext.Capture() : null;
             string effects = settings.Enabled ? "SORTING: new supported imports move into existing Commandments type folders. Correct type/domain placements remain. " : "Sorting is off; assets retain their folders. ";
-            effects += settings.RenameEnabled && settings.RenameRules.Source == ANGELS_NAMING_SOURCE.FILENAME ? "RENAMING: supported new imports use TYPE_" + settings.RenameRules.Category + "_Description, deriving Description from their filename. Image purpose: " + settings.RenameRules.Images + "; audio purpose: " + settings.RenameRules.Audio + ". Compliant names remain. Prefabs and ambiguous/unsupported names stay unchanged. " : "Renaming is off; filenames remain unchanged. ";
+            effects += !settings.RenameEnabled ? "Renaming is off; filenames remain unchanged. " : settings.RenameRules.Source == ANGELS_NAMING_SOURCE.CODEX ?
+                "RENAMING: Codex chooses Type, Category and Description for eligible incoming assets and automatically applies concrete suggestions. " :
+                "RENAMING: supported new imports use TYPE_" + settings.RenameRules.Category + "_Description, deriving Description from their filename. Image purpose: " + settings.RenameRules.Images + "; audio purpose: " + settings.RenameRules.Audio + ". Compliant names remain. Prefabs and ambiguous/unsupported names stay unchanged. ";
             if (settings.RenameEnabled && settings.RenameRules.Source == ANGELS_NAMING_SOURCE.CODEX)
                 effects += "\nCODEX NAMING chooses Type, Category and Description for every eligible first-party non-code asset, including images and audio. Automatically apply only concrete suggestions; uncertain suggestions retain the name. " +
                     "Codex: " + settings.RenameRules.CodexExecutable + "\nNaming context sent with each preview: " + settings.RenameRules.CodexContext +
@@ -291,7 +293,9 @@ namespace Geurts.GameForge.Angels.Editor
                     string path = moved[index], previous = index < (movedFrom?.Length ?? 0) ? movedFrom[index] : null;
                     if (AssetDatabase.IsValidFolder(path))
                     {
-                        if (!InScope(path) || InScope(previous) || AngelsAssetMoves.ProtectedLocation(path) || (previous != null && AngelsAssetMoves.ProtectedLocation(previous))) continue;
+                        // Observe scoped descendants even for internal/protected moves: record their identities,
+                        // discard stale requests and prevent a later reimport from becoming a new paid request.
+                        if (!InScope(path) && !InScope(previous)) continue;
                         var descendants = AssetDatabase.FindAssets("", new[] { path });
                         if (descendants.Length > HistoryLimit) throw new IOException("The moved folder exceeds bounded import history; review a smaller batch.");
                         foreach (string child in descendants.Select(AssetDatabase.GUIDToAssetPath))

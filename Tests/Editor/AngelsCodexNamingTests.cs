@@ -68,6 +68,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(AngelsAutoRename.Enable(_source, true, rules, true, true), Is.False);
             Assert.That(AngelsAutoRename.Inspect().Enabled, Is.False);
             Assert.That(review, Does.Contain("account usage").And.Contain("Automatically apply").And.Contain("First-party icon previews").And.Contain("512 pixels").And.Contain("complete primary GDD").And.Contain("GameDesignManifest.md"));
+            Assert.That(review, Does.Contain("RENAMING: Codex").And.Not.Contain("Renaming is off"));
         }
 
         /// <summary>A real import supplies bounded pixels/context and renames only after validated asynchronous completion, preserving exact GUID/meta bytes.</summary>

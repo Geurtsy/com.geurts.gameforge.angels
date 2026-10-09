@@ -16,6 +16,22 @@ namespace Geurts.GameForge.Angels.Tests
 {
     public sealed partial class AngelsAutoSortTests
     {
+        /// <summary>Vendor-origin folder descendants remain unrenamed after moving into the scope and reimporting.</summary>
+        [UnityTest] public IEnumerator IncomingVendorFolderAndReimportsStayPreserved()
+        {
+            string outside = "Assets/Plugins/AngelsVendor_" + _suffix; CreateFolder(outside); Track(outside);
+            string path = Material(outside), guid = AssetDatabase.AssetPathToGUID(path); byte[] asset = File.ReadAllBytes(path), meta = File.ReadAllBytes(path + ".meta");
+            int calls = 0; AngelsCodexNaming.TransportForTests = (_, __) => { calls++; return Task.FromResult(GoodReply("VendorMaterial", "MAT", "Environment")); };
+            EnableCodex(); string incoming = _source + "/IncomingPack";
+            Assert.That(AssetDatabase.MoveAsset(outside, incoming), Is.Empty);
+            string moved = incoming + "/" + Path.GetFileName(path);
+            // Import batches may report the folder move alongside imported descendants.
+            AngelsAutoSort.ObserveImports(new[] { moved }, new[] { incoming }, new[] { outside });
+            AssetDatabase.ImportAsset(moved, ImportAssetOptions.ForceUpdate); yield return FinishCodex();
+            Assert.That(calls, Is.Zero); Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(moved));
+            Assert.That(File.ReadAllBytes(moved), Is.EqualTo(asset)); Assert.That(File.ReadAllBytes(moved + ".meta"), Is.EqualTo(meta));
+        }
+
         /// <summary>Codex controls all semantic segments, not the legacy category/purpose hints, and routes artwork appropriately.</summary>
         [UnityTest] public IEnumerator CodexClassifiesImageWithoutLegacyPurpose()
         {
