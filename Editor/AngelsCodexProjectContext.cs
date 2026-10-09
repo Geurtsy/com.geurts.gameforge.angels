@@ -77,9 +77,11 @@ namespace Geurts.GameForge.Angels.Editor
             string version = VersionOf(source["AI_READ_FIRST.md"]);
             if (!Version.TryParse(version, out var parsed) || parsed < new Version(0, 53, 0) || VersionOf(source["GeurtsTechniqueManifest.md"]) != version)
                 throw new InvalidOperationException("Update local Commandments to 0.53.0 or newer for project-aware Codex naming. Entry and manifest must agree.");
+            var registries = Regex.Matches(source["GeurtsTechniqueManifest.md"], @"(?s)<!-- GEURTS-PACKAGE-FILES:BEGIN -->(?<rows>.*?)<!-- GEURTS-PACKAGE-FILES:END -->");
+            if (registries.Count != 1) throw new InvalidOperationException("The Commandments package file registry is missing or ambiguous. Repair the complete local copy.");
             foreach (string path in _documents)
             {
-                var rows = Regex.Matches(source["GeurtsTechniqueManifest.md"], @"(?m)^\| `" + Regex.Escape(path) + @"` \| (?<version>[^ |\r\n]+) \|[^\r\n]*\r?$");
+                var rows = Regex.Matches(registries[0].Groups["rows"].Value, @"(?m)^\| `" + Regex.Escape(path) + @"` \| (?<version>\d+\.\d+\.\d+) \|[^\r\n]*\r?$");
                 string actual = path.EndsWith(".json", StringComparison.Ordinal) ? UnityEngine.JsonUtility.FromJson<PackageVersion>(source[path])?.packageVersion : VersionOf(source[path]);
                 if (rows.Count != 1 || rows[0].Groups["version"].Value != actual || path.EndsWith(".json", StringComparison.Ordinal) && actual != version)
                     throw new InvalidOperationException("The Commandments manifest and naming document version disagree: " + path + ". Repair the complete local Commandments copy.");
