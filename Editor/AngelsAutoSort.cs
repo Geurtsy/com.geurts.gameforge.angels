@@ -420,7 +420,7 @@ namespace Geurts.GameForge.Angels.Editor
                 }
                 finally
                 {
-                    foreach (var row in ready) Record(row.Source + " â†’ " + row.Destination + ": " + row.Outcome);
+                    foreach (var row in ready) Record(row.Source + " → " + row.Destination + ": " + row.Outcome);
                     foreach (string guid in batch) { _pending.Remove(guid); _codexNames.Remove(guid); _codexSkips.Remove(guid); }
                     Persist();
                 }

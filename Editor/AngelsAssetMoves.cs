@@ -167,7 +167,13 @@ namespace Geurts.GameForge.Angels.Editor
                 throw new InvalidOperationException("Vendor, generated, special-folder or bootstrap assets are excluded: " + path);
             if (!AssetDatabase.IsOpenForEdit(path) || !AssetDatabase.IsOpenForEdit(path + ".meta") || (File.GetAttributes(full) & FileAttributes.ReadOnly) != 0 || (File.GetAttributes(full + ".meta") & FileAttributes.ReadOnly) != 0)
                 throw new IOException("Make the selected asset and metadata writable first: " + path);
-            if (AssetDatabase.LoadAllAssetsAtPath(path).Any(item => item && EditorUtility.IsDirty(item))) throw new InvalidOperationException("Save the selected asset's unsaved edits first: " + path);
+            // Unity cannot enumerate scene objects through LoadAllAssetsAtPath; inspect loaded state without opening scenes.
+            if (path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase))
+            {
+                var loaded = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(path);
+                if (loaded.IsValid() && loaded.isDirty) throw new InvalidOperationException("Save the selected scene's unsaved edits first: " + path);
+            }
+            else if (AssetDatabase.LoadAllAssetsAtPath(path).Any(item => item && EditorUtility.IsDirty(item))) throw new InvalidOperationException("Save the selected asset's unsaved edits first: " + path);
             if (SuggestedFolder(path) == null) throw new InvalidOperationException("Scripts, code and assembly contracts are excluded.");
             var addressables = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == "com.unity.addressables");
             if (addressables != null) throw new InvalidOperationException("Addressables is installed. This first release cannot certify its selected entry/path state, so asset moves are excluded until a supported scoped integration is available.");

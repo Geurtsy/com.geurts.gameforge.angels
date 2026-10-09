@@ -38,7 +38,7 @@ namespace Geurts.GameForge.Angels.Editor
             if (string.IsNullOrEmpty(_sortFolder)) { _sortFolder = state.Settings.SourceFolder; _sortRecursive = state.Settings.IncludeSubfolders; }
             if (_renameSource == ANGELS_NAMING_SOURCE.CODEX) DrawCodexNaming(_content);
             DrawOrganizationDestination(_content);
-            var section = new Foldout { text = "3. Folder and automatic organization: sorting and renaming" + (state.Paused || renameState.Paused ? " Â· âš  Warning: paused" : ""), value = true, viewDataKey = "angels_auto_sort" };
+            var section = new Foldout { text = "3. Folder and automatic organization: sorting and renaming" + (state.Paused || renameState.Paused ? " · ⚠ Warning: paused" : ""), value = true, viewDataKey = "angels_auto_sort" };
             section.AddToClassList("forge-card");
             bool scopeReady = false;
             try { AngelsAutoSort.ValidateScope(_sortFolder); scopeReady = _sortFirstParty && _sortPathsReviewed; } catch (Exception) { }
@@ -46,7 +46,7 @@ namespace Geurts.GameForge.Angels.Editor
             var instructions = new HelpBox("Information: choose a first-party import folder. Use Review and enable Codex organization to enable naming and sorting together. Each review records existing assets and drops pending work. New imports and assets moved into this approved folder are processed as soon as Unity and Codex finish their checks.", HelpBoxMessageType.Info);
             instructions.style.borderLeftColor = ForgeEditorTheme.Text; section.Add(instructions);
             string status = state.Settings.Enabled ? (state.Paused ? "Paused" : state.Active ? "Enabled" : "Waiting for Angels") : "Off";
-            var statusBox = new HelpBox((state.Paused ? "Warning: " : "Information: ") + status + " â€” " + state.Detail +
+            var statusBox = new HelpBox((state.Paused ? "Warning: " : "Information: ") + status + " — " + state.Detail +
                 (state.Settings.Enabled ? "\nSaved source: " + state.Settings.SourceFolder + (state.Settings.IncludeSubfolders ? " (including subfolders)" : " (this folder only)") : ""), state.Paused ? HelpBoxMessageType.Warning : HelpBoxMessageType.Info) { name = "angels_auto_sort_status" };
             statusBox.style.borderLeftColor = state.Paused ? ForgeEditorTheme.Warning : ForgeEditorTheme.Border; section.Add(statusBox);
             var folder = new ObjectField("First-party source folder") { name = "angels_auto_sort_folder", objectType = typeof(DefaultAsset), allowSceneObjects = false, value = AssetDatabase.LoadAssetAtPath<DefaultAsset>(_sortFolder) };
@@ -87,11 +87,11 @@ namespace Geurts.GameForge.Angels.Editor
 
         private void DrawAutoRename(VisualElement parent, AngelsAutoRenameStatus state)
         {
-            var section = new Foldout { text = "Automatic renaming" + (state.Paused ? " Â· âš  Warning: paused" : ""), value = true, viewDataKey = "angels_auto_rename" };
+            var section = new Foldout { text = "Automatic renaming" + (state.Paused ? " · ⚠ Warning: paused" : ""), value = true, viewDataKey = "angels_auto_rename" };
             section.style.marginTop = 16;
             parent.Add(section);
             string status = state.Enabled ? state.Paused ? "Paused" : state.Active ? "Enabled" : "Waiting for Angels" : "Off";
-            var statusBox = new HelpBox((state.Paused ? "Warning: " : "Information: ") + status + " â€” " + state.Detail +
+            var statusBox = new HelpBox((state.Paused ? "Warning: " : "Information: ") + status + " — " + state.Detail +
                 (state.Enabled ? "\nSaved source: " + state.SourceFolder + (state.IncludeSubfolders ? " (including subfolders)" : " (this folder only)") +
                 "\nSaved naming category: " + state.Rules.Category + "; images: " + state.Rules.Images + "; audio: " + state.Rules.Audio + "; naming source: " + state.Rules.Source : ""),
                 state.Paused ? HelpBoxMessageType.Warning : HelpBoxMessageType.Info) { name = "angels_auto_rename_status" };
@@ -119,7 +119,7 @@ namespace Geurts.GameForge.Angels.Editor
                 bool warning = state.Enabled || !string.IsNullOrEmpty(_renameCategory);
                 var finding = new HelpBox((warning ? "Warning: " : "Information: ") + error.Message, warning ? HelpBoxMessageType.Warning : HelpBoxMessageType.Info);
                 finding.style.borderLeftColor = warning ? ForgeEditorTheme.Warning : ForgeEditorTheme.Text; section.Add(finding);
-                if (warning) section.text += " Â· âš  Warning: check naming settings";
+                if (warning) section.text += " · ⚠ Warning: check naming settings";
             }
             var enable = new Button(() => Action(() => AngelsAutoRename.Enable(_sortFolder, _sortRecursive, rules, _sortFirstParty, _sortPathsReviewed) ? "Saved automatic naming policy. Existing names remain unchanged." : "Naming review cancelled; saved policy unchanged."))
                 { text = state.Enabled ? "Review and enable naming with these settings" : "Review and enable automatic renaming", name = "angels_auto_rename_enable" };
@@ -173,10 +173,10 @@ namespace Geurts.GameForge.Angels.Editor
             })) { text = "Choose Codex application", name = "angels_codex_choose" });
             var check = new Button(CheckCodexConnection) { text = "Test Codex connection", name = "angels_codex_check" };
             check.AddToClassList("angels-mutation"); section.Add(check);
-            section.Add(Wrapped((_codexConnected ? "Complete â€” " : _codexChecking ? "Checking â€” " : "Incomplete â€” ") + _codexConnection));
+            section.Add(Wrapped((_codexConnected ? "Complete — " : _codexChecking ? "Checking — " : "Incomplete — ") + _codexConnection));
             // Cache this explicit view-opening check: progress refreshes must not reread the GDD each frame.
             var project = _codexProjectContext ??= AngelsCodexNaming.InspectProjectContext();
-            var projectStatus = new HelpBox((project.Ready ? "Information: last context check â€” " : "Warning: last context check â€” ") + project.Detail, project.Ready ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning)
+            var projectStatus = new HelpBox((project.Ready ? "Information: last context check — " : "Warning: last context check — ") + project.Detail, project.Ready ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning)
                 { name = "angels_codex_project_context" };
             SetupOutline(projectStatus, project.Ready); section.Add(projectStatus);
             section.Add(new Button(() => { _codexProjectContext = AngelsCodexNaming.InspectProjectContext(); Refresh(); })
@@ -207,7 +207,7 @@ namespace Geurts.GameForge.Angels.Editor
         private async void CheckCodexConnection()
         {
             if (Busy) return;
-            try { _codexChecking = true; _codexConnected = false; _codexConnection = "Checking Codex connectionâ€¦"; Refresh(); ShowResult(_codexConnection, false); var result = await AngelsCodexNaming.CheckConnectionAsync(_renameCodex, _lifetime.Token); _codexConnected = result.Connected; _codexConnection = result.Detail; ShowResult(_codexConnection, false); }
+            try { _codexChecking = true; _codexConnected = false; _codexConnection = "Checking Codex connection…"; Refresh(); ShowResult(_codexConnection, false); var result = await AngelsCodexNaming.CheckConnectionAsync(_renameCodex, _lifetime.Token); _codexConnected = result.Connected; _codexConnection = result.Detail; ShowResult(_codexConnection, false); }
             catch (Exception error) { _codexConnection = error.Message; ShowResult(_codexConnection, true); }
             finally { _codexChecking = false; if (this != null) Refresh(); }
         }

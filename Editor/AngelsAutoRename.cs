@@ -14,14 +14,14 @@ namespace Geurts.GameForge.Angels.Editor
     /// <summary>Explicit recording kind, required because an AudioClip alone cannot establish its naming prefix.</summary>
     public enum ANGELS_AUDIO_PURPOSE { SKIP, SOUND_EFFECT, MUSIC, VOICE, AMBIENCE }
 
-    /// <summary>Reviewed category and semantic choices for future imports. Empty/ambiguous choices never fabricate names.</summary>
+    /// <summary>Reviewed naming source and optional hints for future imports and incoming moves. Empty/ambiguous choices never fabricate names.</summary>
     [Serializable]
     public sealed class AngelsRenameRules
     {
         [Tooltip("Existing project category spelling in CapitalCamelCase, for example Environment or UserInterface.")] public string Category = "";
         [Tooltip("Choose whether images in this scope are textures/sprites, source artwork/reference, or excluded.")] public ANGELS_IMAGE_PURPOSE Images;
         [Tooltip("Choose the recording purpose for this scope, or exclude ambiguous audio.")] public ANGELS_AUDIO_PURPOSE Audio;
-        [Tooltip("Format the filename locally, or ask Codex for a description using visual evidence.")] public ANGELS_NAMING_SOURCE Source;
+        [Tooltip("Format the filename locally, or ask Codex for all three name segments using asset/project evidence.")] public ANGELS_NAMING_SOURCE Source;
         [Tooltip("Installed signed-in Windows Codex executable. No credentials are stored in Angels.")] public string CodexExecutable = "";
         [Tooltip("Optional additional naming notes. Commandments and the primary game-design document are included automatically after review.")] public string CodexContext = "";
         internal AngelsRenameRules Copy() => new AngelsRenameRules { Category = Category, Images = Images, Audio = Audio,
@@ -62,7 +62,7 @@ namespace Geurts.GameForge.Angels.Editor
     }
 
     /// <summary>Opt-in naming of future first-party imports, coordinated with auto-sort in one deferred GUID-owned pipeline.</summary>
-    /// <remarks>Help: choose the shared source scope, category and semantic purposes in Angels > Asset organization.
+    /// <remarks>Help: choose the shared source scope and Codex setup, or explicit filename category and purposes in Angels > Asset organization.
     /// Review name/path lookups, then enable. Existing assets, compliant names, prefabs and unsupported/ambiguous types stay unchanged.</remarks>
     public static class AngelsAutoRename
     {
