@@ -71,7 +71,7 @@ namespace Geurts.GameForge.Angels.Tests
             string parent = path.Substring(0, path.LastIndexOf('/')); CreateFolder(parent);
             Assert.That(AssetDatabase.GUIDToAssetPath(AssetDatabase.CreateFolder(parent, Path.GetFileName(path))), Is.EqualTo(path));
         }
-        private static void Accept(AngelsConfirmation window) { typeof(AngelsConfirmation).GetField("_confirmed", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, true); window.Close(); }
+        private static void Accept(AngelsConfirmation window) { typeof(AngelsConfirmation).GetField("_confirmed", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, true); window.DismissForTests(); }
         private string Material(string directory = null, string name = null)
         {
             string path = (directory ?? _source) + "/" + (name ?? "MAT_AutoSort_" + _suffix) + ".mat";
@@ -91,7 +91,7 @@ namespace Geurts.GameForge.Angels.Tests
         {
             Assert.Throws<InvalidOperationException>(() => AngelsAutoSort.Enable(_source, true, false, true));
             Assert.Throws<InvalidOperationException>(() => AngelsAutoSort.Enable(_source, true, true, false));
-            AngelsConfirmation.OpenedForTests = window => window.Close();
+            AngelsConfirmation.OpenedForTests = window => window.DismissForTests();
             Assert.That(AngelsAutoSort.Enable(_source, true, true, true), Is.False); Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.False);
         }
         /// <summary>Root, vendor and special folders cannot acquire automatic import consent.</summary>
@@ -315,7 +315,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.Throws<InvalidOperationException>(() => AngelsAutoRename.Enable(_source, true, new AngelsRenameRules(), true, true));
             Assert.Throws<InvalidOperationException>(() => AngelsAutoRename.Enable(_source, true, Rules(), false, true));
             Assert.Throws<InvalidOperationException>(() => AngelsAutoRename.Enable(_source, true, Rules(), true, false));
-            AngelsConfirmation.OpenedForTests = window => window.Close();
+            AngelsConfirmation.OpenedForTests = window => window.DismissForTests();
             Assert.That(AngelsAutoRename.Enable(_source, true, Rules(), true, true), Is.False); Assert.That(AngelsAutoRename.Inspect().Enabled, Is.False);
         }
         /// <summary>Real import callbacks rename a new material in place with exact GUID/meta retained, without per-import UI.</summary>

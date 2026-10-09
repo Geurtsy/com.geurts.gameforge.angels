@@ -64,7 +64,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.Throws<InvalidOperationException>(() => AngelsAutoRename.Enable(_source, true, rules, true, true));
             rules.CodexContext = "First-party icon previews";
             string review = null;
-            AngelsConfirmation.OpenedForTests = window => { review = window.rootVisualElement.Q<HelpBox>()?.text; window.Close(); };
+            AngelsConfirmation.OpenedForTests = window => { review = window.rootVisualElement.Q<HelpBox>()?.text; window.DismissForTests(); };
             Assert.That(AngelsAutoRename.Enable(_source, true, rules, true, true), Is.False);
             Assert.That(AngelsAutoRename.Inspect().Enabled, Is.False);
             Assert.That(review, Does.Contain("account usage").And.Contain("Automatically apply").And.Contain("First-party icon previews").And.Contain("512 pixels").And.Contain("complete primary GDD").And.Contain("GameDesignManifest.md"));

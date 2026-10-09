@@ -43,7 +43,7 @@ namespace Geurts.GameForge.Angels.Tests
             AssetDatabase.DeleteAsset(SourceRoot); AssetDatabase.DeleteAsset(_scenePath);
         }
         private static void Accept(AngelsConfirmation window)
-        { typeof(AngelsConfirmation).GetField("_confirmed", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, true); window.Close(); }
+        { typeof(AngelsConfirmation).GetField("_confirmed", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, true); window.DismissForTests(); }
         private AngelsAssetMove[] Preview() { var rows = AngelsAssetMoves.Preview(new[] { SourceRoot + "/MAT_AngelsMoveA_" + _suffix + ".mat", SourceRoot + "/MAT_AngelsMoveB_" + _suffix + ".mat" }).ToArray(); Assert.That(rows.All(row => !string.IsNullOrEmpty(row.Destination)), Is.True, string.Join("\n", rows.Select(row => row.Outcome))); return rows; }
         [Test] public void PreviewIsReadOnlyAndApplyRetainsGuidAndMeta()
         {
@@ -62,7 +62,7 @@ namespace Geurts.GameForge.Angels.Tests
         [Test] public void CancelDefaultLeavesAllSourcesAndPartialCancellationReportsCompletedMoves()
         {
             var rows = Preview(); foreach (var row in rows) row.PathReferencesReviewed = true;
-            AngelsConfirmation.OpenedForTests = window => window.Close();
+            AngelsConfirmation.OpenedForTests = window => window.DismissForTests();
             Assert.That(AngelsAssetMoves.Apply(rows), Does.Contain("cancelled"));
             Assert.That(rows.All(row => File.Exists(row.Source)), Is.True);
             AngelsConfirmation.OpenedForTests = Accept;

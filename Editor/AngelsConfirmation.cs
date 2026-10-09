@@ -14,7 +14,10 @@ namespace Geurts.GameForge.Angels.Editor
         private string _message;
         private string _heading;
         private bool _confirmed;
+        private bool _batchReview;
         internal static Action<AngelsConfirmation> OpenedForTests;
+
+        internal void DismissForTests() { if (!_batchReview) Close(); }
 
         internal static bool Confirm(string heading, string message)
         {
@@ -31,6 +34,7 @@ namespace Geurts.GameForge.Angels.Editor
             {
                 try
                 {
+                    window._batchReview = true;
                     window.CreateGUI();
                     OpenedForTests(window);
                     return window._confirmed;
