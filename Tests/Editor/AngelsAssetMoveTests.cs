@@ -87,11 +87,12 @@ namespace Geurts.GameForge.Angels.Tests
             try { Assert.Throws<InvalidOperationException>(() => AngelsAssetMoves.Apply(rows)); Assert.That(rows.All(row => File.Exists(row.Source)), Is.True); }
             finally { File.WriteAllBytes(path, before); }
         }
-        [Test] public void RejectedTypesAndOccupiedDestinationsStayVisibleWithoutWrites()
+        [Test] public void NonCodeTypesAndOccupiedDestinationsStayVisibleWithoutWrites()
         {
             File.WriteAllText(SourceRoot + "/DATA_Excluded.txt", "// fixture"); AssetDatabase.ImportAsset(SourceRoot + "/DATA_Excluded.txt");
             var excluded = AngelsAssetMoves.Preview(new[] { SourceRoot + "/DATA_Excluded.txt" }).Single();
-            Assert.That(excluded.Outcome, Does.StartWith("Excluded:"));
+            Assert.That(excluded.Outcome, Is.EqualTo("Not applied"));
+            Assert.That(excluded.Destination, Does.StartWith("Assets/_Project/Data/Tables/"));
             var rows = Preview(); foreach (var row in rows) row.PathReferencesReviewed = true;
             File.WriteAllText(rows[0].Destination, "occupied");
             Assert.Throws<IOException>(() => AngelsAssetMoves.Apply(rows));
