@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.5.0",
+  "packageVersion": "0.6.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -120,7 +120,7 @@
     },
     {
       "id": "codex_visual_naming",
-      "description": "Optional reviewed background visual descriptions for future image/material imports through existing Codex sign-in. Fixed type/category, bounded evidence, skip uncertainty, no automatic retry/fallback, source drift and collision guards. Model suggestions are not guaranteed accurate.",
+      "description": "Optional signed-in visual descriptions use applicable local GameUse Commandments and the manifest-selected primary GDD. Reviewed complete context, fixed type/category, fingerprint guards and uncertainty skips; additional naming notes are optional.",
       "implemented": true,
       "maturity": "pre_release",
       "provider": "editor",
@@ -131,7 +131,8 @@
       "validation": [
         "structured_reply_and_source_drift",
         "cancellation_and_interrupted_request_history",
-        "no_code_controls_and_real_cli_visual_smoke"
+        "no_code_controls_and_real_cli_visual_smoke",
+        "Primary-context routing, audience filtering, bounded documents, document drift and real primary-vocabulary visual inference."
       ]
     }
   ],

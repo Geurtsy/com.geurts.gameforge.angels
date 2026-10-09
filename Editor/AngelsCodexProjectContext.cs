@@ -1,0 +1,162 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using Geurts.GameForge.God.Editor;
+
+namespace Geurts.GameForge.Angels.Editor
+{
+    /// <summary>Read-only readiness and exact scope of the local documents shared by Codex naming.</summary>
+    public sealed class AngelsCodexContextStatus
+    {
+        public bool Ready { get; internal set; }
+        public string CommandmentsVersion { get; internal set; }
+        public string PrimaryDocument { get; internal set; }
+        public int DocumentCount { get; internal set; }
+        public int Utf8Bytes { get; internal set; }
+        public string Detail { get; internal set; }
+        /// <summary>Returns the inspected context detail without reading or sending another document.</summary>
+        /// <returns>The readiness detail and remedy.</returns>
+        public override string ToString() => Detail;
+    }
+
+    [Serializable] internal sealed class AngelsCodexDocument
+    {
+        public string Path, Text;
+    }
+    internal sealed class AngelsCodexProjectSnapshot
+    {
+        internal AngelsCodexDocument[] Commandments, GameDesign;
+        internal string Identity;
+        internal AngelsCodexContextStatus Status;
+    }
+
+    // This task selects existing manifest owners, not arbitrary links, scripts or a recursive project scan.
+    internal static class AngelsCodexProjectContext
+    {
+        internal const int MaximumContextBytes = 512 * 1024;
+        internal const int MaximumDocumentBytes = 256 * 1024;
+        internal const int MaximumPromptBytes = 1024 * 1024;
+        private static readonly string[] _documents =
+        {
+            "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md",
+            "GeurtsTechniques/GeurtsTechnicalTechnique.md",
+            "GeurtsTechniques/GeurtsNamingTechnique.md",
+            "GeurtsTechniques/GeurtsBrickContract.md", "GeurtsTechniques/GeurtsBrickCatalogue.json",
+            "GeurtsTechniques/GeurtsForgeSetupTechnique.md", "GeurtsTechniques/GeurtsForgeSetupContract.json",
+            "GeurtsTechniques/GeurtsGameForgeAutomationTechnique.md",
+            "GeurtsTechniques/GeurtsFolderStructureTechnique.md",
+            "GeurtsTechniques/GeurtsGameDesignDocumentationTechnique.md"
+        };
+        [Serializable] private sealed class PackageVersion { public string packageVersion; }
+        [Serializable] private sealed class SharedDocuments { public AngelsCodexDocument[] Commandments, GameDesignDocuments; }
+
+        internal static AngelsCodexProjectSnapshot Capture()
+        {
+            var foundation = CommandmentsIntegration.InspectLocalFoundation();
+            if (!foundation.Ready) throw new InvalidOperationException(foundation.Reason);
+            var source = new Dictionary<string, string>(StringComparer.Ordinal);
+            var identity = new StringBuilder("project_context_v1\n");
+            int size = 0;
+            // Entry and manifest precede all subject documents. All reads stay local and regular-path guarded.
+            foreach (string path in _documents)
+            {
+                byte[] bytes = CommandmentsIntegration.ReadLocalBytes(path);
+                if (bytes.Length > MaximumDocumentBytes) throw new InvalidOperationException("A Commandments naming document exceeds 256 KiB: " + path + ". Reduce its size before reviewing enablement; context is never truncated.");
+                string text;
+                try { text = new UTF8Encoding(false, true).GetString(bytes).TrimStart('\ufeff'); }
+                catch (DecoderFallbackException error) { throw new InvalidOperationException("Commandments context must be valid UTF-8: " + path, error); }
+                if (string.IsNullOrWhiteSpace(text) || text.Any(character => char.IsControl(character) && character != '\r' && character != '\n' && character != '\t'))
+                    throw new InvalidOperationException("Commandments naming context is empty or contains binary data: " + path);
+                source.Add(path, text); size += bytes.Length;
+                identity.Append(path).Append(':').Append(AngelsCodexNaming.BytesHash(bytes)).Append('\n');
+            }
+            string version = VersionOf(source["AI_READ_FIRST.md"]);
+            if (!Version.TryParse(version, out var parsed) || parsed < new Version(0, 53, 0) || VersionOf(source["GeurtsTechniqueManifest.md"]) != version)
+                throw new InvalidOperationException("Update local Commandments to 0.53.0 or newer for project-aware Codex naming. Entry and manifest must agree.");
+            foreach (string path in _documents)
+            {
+                var rows = Regex.Matches(source["GeurtsTechniqueManifest.md"], @"(?m)^\| `" + Regex.Escape(path) + @"` \| (?<version>[^ |\r\n]+) \|[^\r\n]*\r?$");
+                string actual = path.EndsWith(".json", StringComparison.Ordinal) ? UnityEngine.JsonUtility.FromJson<PackageVersion>(source[path])?.packageVersion : VersionOf(source[path]);
+                if (rows.Count != 1 || rows[0].Groups["version"].Value != actual || path.EndsWith(".json", StringComparison.Ordinal) && actual != version)
+                    throw new InvalidOperationException("The Commandments manifest and naming document version disagree: " + path + ". Repair the complete local Commandments copy.");
+            }
+            var primary = BuildForgeGameDesign.ReadPrimaryContext(AngelsOperations.ProjectRoot, MaximumDocumentBytes);
+            identity.Append(primary.Identity); size += Encoding.UTF8.GetByteCount(primary.ManifestText) + Encoding.UTF8.GetByteCount(primary.Text);
+            if (size > MaximumContextBytes) throw new InvalidOperationException("Commandments and primary game-design context exceed 512 KiB. Reduce the primary document or guidance size before reviewing enablement; no partial context is sent.");
+            var commandments = _documents.Select(path => new AngelsCodexDocument
+            {
+                Path = "GeurtsGameForgeCommandments/" + path,
+                Text = path == "AI_READ_FIRST.md" || path == "GeurtsTechniqueManifest.md" || path.EndsWith(".json", StringComparison.Ordinal) ? source[path] : GameUseText(source[path])
+            }).ToArray();
+            var status = new AngelsCodexContextStatus { Ready = true, CommandmentsVersion = version, PrimaryDocument = primary.Path,
+                DocumentCount = commandments.Length + 2, Utf8Bytes = size,
+                Detail = "Commandments " + version + " and primary game design: " + primary.Path + ". " + (commandments.Length + 2) + " documents, " + size + " bytes of context. Only the registered primary is read; supporting documents are not scanned." };
+            var design = new[] { new AngelsCodexDocument { Path = BuildForgeGameDesign.ManifestPath, Text = primary.ManifestText },
+                new AngelsCodexDocument { Path = primary.Path, Text = primary.Text } };
+            // Reserve 32 KiB for the bounded asset fields, additional notes and fixed request instructions.
+            if (Encoding.UTF8.GetByteCount(UnityEngine.JsonUtility.ToJson(new SharedDocuments { Commandments = commandments, GameDesignDocuments = design })) > MaximumPromptBytes - 32768)
+                throw new InvalidOperationException("Encoded document context exceeds the 1 MiB prompt bound. Reduce the document size before reviewing enablement; context is never truncated.");
+            return new AngelsCodexProjectSnapshot { Commandments = commandments, Identity = AngelsCodexNaming.TextHash(identity.ToString()), Status = status,
+                GameDesign = design };
+        }
+
+        private static string VersionOf(string text)
+        {
+            var matches = Regex.Matches(text, @"(?m)^\*\*Version:\*\* (?<value>\d+\.\d+\.\d+)\r?$");
+            return matches.Count == 1 ? matches[0].Groups["value"].Value : null;
+        }
+
+        // Whole-document GameUse reading preserves fenced examples and excludes human/maintainer sections.
+        // Invalid scopes fail closed rather than accidentally sharing content excluded by the manifest.
+        internal static string GameUseText(string text)
+        {
+            var result = new StringBuilder(); string audience = "AI-READ", section = null;
+            char fence = '\0'; int fenceSize = 0; bool first = true;
+            foreach (string line in text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
+            {
+                var marker = Regex.Match(line, @"^ {0,3}(`{3,}|~{3,})(.*)$");
+                if (fence != '\0')
+                {
+                    if ((section ?? audience) == "AI-READ") result.AppendLine(line);
+                    if (marker.Success && marker.Groups[1].Value[0] == fence && marker.Groups[1].Length >= fenceSize && string.IsNullOrWhiteSpace(marker.Groups[2].Value)) fence = '\0';
+                    continue;
+                }
+                if (marker.Success)
+                {
+                    fence = marker.Groups[1].Value[0]; fenceSize = marker.Groups[1].Length;
+                    if ((section ?? audience) == "AI-READ") result.AppendLine(line);
+                    first = false; continue;
+                }
+                var tag = Regex.Match(line, @"^<!-- GEURTS-(?<kind>AUDIENCE:|SECTION:BEGIN) (?<value>AI-READ|HUMAN-ONLY|FORGE-DEVELOPMENT-ONLY) -->$");
+                if (tag.Success)
+                {
+                    if (tag.Groups["kind"].Value == "AUDIENCE:")
+                    {
+                        if (!first || section != null) throw new InvalidOperationException("Invalid Commandments audience marker.");
+                        audience = tag.Groups["value"].Value;
+                    }
+                    else
+                    {
+                        if (section != null) throw new InvalidOperationException("Nested Commandments audience sections are not supported.");
+                        section = tag.Groups["value"].Value;
+                    }
+                    first = false; continue;
+                }
+                if (line == "<!-- GEURTS-SECTION:END -->")
+                {
+                    if (section == null) throw new InvalidOperationException("Unmatched Commandments audience section.");
+                    section = null; first = false; continue;
+                }
+                if (line.Contains("<!-- GEURTS-AUDIENCE") || line.Contains("<!-- GEURTS-SECTION")) throw new InvalidOperationException("Malformed Commandments audience marker.");
+                if (!string.IsNullOrWhiteSpace(line)) first = false;
+                if ((section ?? audience) == "AI-READ") result.AppendLine(line);
+            }
+            if (section != null || fence != '\0') throw new InvalidOperationException("Unclosed Commandments section or Markdown fence.");
+            return result.ToString();
+        }
+    }
+}

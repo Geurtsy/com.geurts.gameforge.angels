@@ -22,9 +22,13 @@ namespace Geurts.GameForge.Angels.Tests
 {
     public sealed partial class AngelsAutoSortTests
     {
-        private AngelsRenameRules CodexRules() => new AngelsRenameRules { Category = "UserInterface", Images = ANGELS_IMAGE_PURPOSE.TEXTURE_OR_SPRITE,
-            Source = ANGELS_NAMING_SOURCE.CODEX, CodexExecutable = EditorApplication.applicationPath,
-            CodexContext = "First-party user interface icons. Describe only the visible shape and color." };
+        private AngelsRenameRules CodexRules()
+        {
+            EnsureNamingContext();
+            return new AngelsRenameRules { Category = "UserInterface", Images = ANGELS_IMAGE_PURPOSE.TEXTURE_OR_SPRITE,
+                Source = ANGELS_NAMING_SOURCE.CODEX, CodexExecutable = EditorApplication.applicationPath,
+                CodexContext = "First-party user interface icons. Describe only the visible shape and color." };
+        }
         private void EnableCodex() => Assert.That(AngelsAutoRename.Enable(_source, true, CodexRules(), true, true), Is.True);
         private string Icon(string directory = null, string label = null)
         {
@@ -52,18 +56,18 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(AngelsAutoRename.Inspect().Pending == 0 || AngelsAutoRename.Inspect().Paused, Is.True, NamingStatus());
         }
 
-        /// <summary>Codex is opt-in, requires explicit context, and includes data/usage and automatic application in the cancel-default review.</summary>
+        /// <summary>Codex is opt-in and reviews document sharing, account usage and automatic application; additional notes are optional and bounded.</summary>
         [Test] public void CodexEnablementRequiresContextAndReviewsSharing()
         {
             Assert.That(AngelsAutoRename.Inspect().Rules.Source, Is.EqualTo(ANGELS_NAMING_SOURCE.FILENAME));
-            var rules = CodexRules(); rules.CodexContext = "";
+            var rules = CodexRules(); rules.CodexContext = new string('x', 2001);
             Assert.Throws<InvalidOperationException>(() => AngelsAutoRename.Enable(_source, true, rules, true, true));
             rules.CodexContext = "First-party icon previews";
             string review = null;
             AngelsConfirmation.OpenedForTests = window => { review = window.rootVisualElement.Q<HelpBox>()?.text; window.Close(); };
             Assert.That(AngelsAutoRename.Enable(_source, true, rules, true, true), Is.False);
             Assert.That(AngelsAutoRename.Inspect().Enabled, Is.False);
-            Assert.That(review, Does.Contain("account usage").And.Contain("Automatically apply").And.Contain("First-party icon previews").And.Contain("512 pixels"));
+            Assert.That(review, Does.Contain("account usage").And.Contain("Automatically apply").And.Contain("First-party icon previews").And.Contain("512 pixels").And.Contain("complete primary GDD").And.Contain("GameDesignManifest.md"));
         }
 
         /// <summary>A real import supplies bounded pixels/context and renames only after validated asynchronous completion, preserving exact GUID/meta bytes.</summary>
@@ -245,6 +249,7 @@ namespace Geurts.GameForge.Angels.Tests
         /// <summary>Editor controls save the same Codex rules, expose a sharing warning, and keep opt-out reachable at normal and narrow widths.</summary>
         [UnityTest] public IEnumerator NoCodeCodexControlsShareSupportedPolicy()
         {
+            EnsureNamingContext();
             var window = ScriptableObject.CreateInstance<AngelsWindow>();
             try
             {
@@ -254,6 +259,7 @@ namespace Geurts.GameForge.Angels.Tests
                 root.Q<EnumField>("angels_auto_rename_images").value = ANGELS_IMAGE_PURPOSE.TEXTURE_OR_SPRITE;
                 root.Q<TextField>("angels_codex_executable").value = EditorApplication.applicationPath;
                 root.Q<TextField>("angels_codex_context").value = "First-party user interface icons";
+                Assert.That(root.Q<HelpBox>("angels_codex_project_context").text, Does.Contain("primary game design").And.Contain(_contextDocument));
                 root.Q<Toggle>("angels_auto_sort_first_party").value = true; root.Q<Toggle>("angels_auto_sort_path_review").value = true;
                 var enable = root.Q<Button>("angels_auto_rename_enable"); using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = enable; enable.SendEvent(submit); }
                 Assert.That(AngelsAutoRename.Inspect().Rules.Source, Is.EqualTo(ANGELS_NAMING_SOURCE.CODEX), root.Q<HelpBox>("angels-result").text);
@@ -275,16 +281,18 @@ namespace Geurts.GameForge.Angels.Tests
             finally { window.Close(); }
         }
 
-        /// <summary>Opt-in release smoke check asks the real signed-in CLI to identify a synthetic image, without seeding its visible shape/color in context.</summary>
-        [UnityTest] public IEnumerator RealCodexNamesAttachedVisualPreview()
+        /// <summary>Opt-in signed-in inference matches a synthetic preview with primary game vocabulary, with no identity seeded in the asset filename or additional notes.</summary>
+        [UnityTest] public IEnumerator RealCodexUsesPrimaryGameVocabulary()
         {
             string executable = Environment.GetEnvironmentVariable("GGF_CODEX_REAL");
             if (string.IsNullOrEmpty(executable)) Assert.Ignore("Real account request is opt-in; set GGF_CODEX_REAL to a signed-in CLI executable for release evidence.");
             var rules = CodexRules(); rules.CodexExecutable = executable;
+            File.WriteAllText(_contextDocument, "# Game design\r\n**Version:** 1.0.0\r\nThe bright green triangular faction emblem represents the VerdantBeacon faction. Other shapes and colors do not represent this faction.\r\n");
+            rules.CodexContext = "";
             Assert.That(AngelsAutoRename.Enable(_source, true, rules, true, true), Is.True); string path = Icon(), guid = AssetDatabase.AssetPathToGUID(path);
             yield return FinishCodex(140);
             Assert.That(AngelsAutoRename.Inspect().Paused, Is.False, NamingStatus());
-            string target = AssetDatabase.GUIDToAssetPath(guid); Assert.That(target, Does.Contain("TEX_UserInterface_").And.Contain("Green").And.Contain("Triangle"), NamingStatus());
+            string target = AssetDatabase.GUIDToAssetPath(guid); Assert.That(target, Does.Contain("TEX_UserInterface_").And.Contain("VerdantBeacon"), NamingStatus());
             string jobs = Path.Combine(Path.GetDirectoryName(Application.dataPath), "Library/GeurtsGameForge/AngelsCodex");
             Assert.That(Directory.Exists(jobs) ? Directory.GetDirectories(jobs).Length : 0, Is.Zero, "Real inference must remove its temporary preview and response.");
         }

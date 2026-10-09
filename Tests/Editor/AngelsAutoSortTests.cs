@@ -61,6 +61,7 @@ namespace Geurts.GameForge.Angels.Tests
             else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             foreach (string guid in _guids) { string path = AssetDatabase.GUIDToAssetPath(guid); if (!string.IsNullOrEmpty(path)) AssetDatabase.DeleteAsset(path); }
             _guids.Clear(); if (!string.IsNullOrEmpty(_source)) AssetDatabase.DeleteAsset(_source);
+            CleanupNamingContext();
             Restore(_settingsPath, _oldSettings); Restore(_cachePath, _oldCache); BrickHost.Initialize();
         }
         private static void Restore(string path, byte[] bytes) { if (bytes != null) File.WriteAllBytes(path, bytes); else if (File.Exists(path)) File.Delete(path); }

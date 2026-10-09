@@ -328,6 +328,26 @@ namespace Geurts.GameForge.Angels.Editor
 
         private static bool IsWithin(string path, string folder) => path.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
 
+        // Read exactly the routing index and declared primary; do not enumerate supporting or unrelated documents.
+        internal static (string Path, string ManifestText, string Text, string Identity) ReadPrimaryContext(string root, int maximumBytes)
+        {
+            root = ValidateRoot(root);
+            string manifestPath = ForgeProjectLayout.SafePath(root, ManifestPath);
+            if (!File.Exists(manifestPath)) throw new InvalidOperationException("Project-aware Codex naming needs a primary Game Design Document. In Angels, import a Markdown document and choose its primary; " + ManifestPath + " is missing.");
+            byte[] manifestBytes = ReadBounded(manifestPath);
+            if (manifestBytes.Length > maximumBytes) throw new InvalidOperationException("The Game Design manifest exceeds the 256 KiB naming-context bound.");
+            string manifest = ReadText(manifestBytes, "The Game Design manifest").Text;
+            var primary = ReadSection(root, manifest, true); ReadImports(manifest);
+            if (primary.Path == null) throw new InvalidOperationException("Choose the primary Game Design Document in Angels before enabling project-aware Codex naming.");
+            string document = ValidateDocumentPath(root, primary.Path);
+            byte[] bytes = ReadBounded(document);
+            if (bytes.Length > maximumBytes) throw new InvalidOperationException("The primary Game Design Document exceeds 256 KiB. Reduce its size before reviewing naming; context is never truncated.");
+            string text = ReadText(bytes, "The primary Game Design Document").Text;
+            if (!ReadBounded(manifestPath).SequenceEqual(manifestBytes) || !ReadBounded(ValidateDocumentPath(root, primary.Path)).SequenceEqual(bytes))
+                throw new InvalidOperationException("The primary game-design context changed while it was being read. Review a fresh baseline.");
+            return (primary.Path, manifest, text, ManifestPath + ":" + AngelsCodexNaming.BytesHash(manifestBytes) + "\n" + primary.Path + ":" + AngelsCodexNaming.BytesHash(bytes));
+        }
+
         private static void CheckVisible(string path)
         {
             if (Path.GetFileName(path).StartsWith(".", StringComparison.Ordinal))

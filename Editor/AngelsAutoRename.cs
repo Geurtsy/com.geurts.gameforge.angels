@@ -23,11 +23,11 @@ namespace Geurts.GameForge.Angels.Editor
         [Tooltip("Choose the recording purpose for this scope, or exclude ambiguous audio.")] public ANGELS_AUDIO_PURPOSE Audio;
         [Tooltip("Format the filename locally, or ask Codex for a description using visual evidence.")] public ANGELS_NAMING_SOURCE Source;
         [Tooltip("Installed signed-in Windows Codex executable. No credentials are stored in Angels.")] public string CodexExecutable = "";
-        [Tooltip("Explicit naming context sent with each visual preview. Do not include private information you do not want sent.")] public string CodexContext = "";
+        [Tooltip("Optional additional naming notes. Commandments and the primary game-design document are included automatically after review.")] public string CodexContext = "";
         internal AngelsRenameRules Copy() => new AngelsRenameRules { Category = Category, Images = Images, Audio = Audio,
             Source = Source, CodexExecutable = CodexExecutable, CodexContext = CodexContext };
         internal string Identity => Category + "|" + (int)Images + "|" + (int)Audio + (Source == ANGELS_NAMING_SOURCE.FILENAME ? "" :
-            "|" + (int)Source + "|" + (CodexExecutable ?? "").Length + ":" + CodexExecutable + "|" + (CodexContext ?? "").Length + ":" + CodexContext);
+            "|project_context_v1|" + (int)Source + "|" + (CodexExecutable ?? "").Length + ":" + CodexExecutable + "|" + (CodexContext ?? "").Length + ":" + CodexContext);
         internal void Validate()
         {
             if (Category == null || !Regex.IsMatch(Category, @"^[A-Z][A-Za-z0-9]*$") || Placeholder(Category))
@@ -40,8 +40,8 @@ namespace Geurts.GameForge.Angels.Editor
                 if (Category.Length > 40) throw new InvalidOperationException("Choose a naming category of at most 40 characters for bounded Codex context.");
                 try { AngelsCodexNaming.ValidateExecutable(CodexExecutable); }
                 catch (Exception error) when (error is ArgumentException || error is IOException) { throw new InvalidOperationException(error.Message); }
-                if (string.IsNullOrWhiteSpace(CodexContext) || CodexContext.Length > 2000 || CodexContext.Any(character => char.IsControl(character) && character != '\n' && character != '\r' && character != '\t'))
-                    throw new InvalidOperationException("Provide useful naming context of 1–2000 characters, such as what these images or materials represent.");
+                if (CodexContext != null && (CodexContext.Length > 2000 || CodexContext.Any(character => char.IsControl(character) && character != '\n' && character != '\r' && character != '\t')))
+                    throw new InvalidOperationException("Additional naming context must contain at most 2000 readable characters; it may be left empty.");
             }
         }
         internal static bool Placeholder(string value) => Regex.IsMatch(value, @"^(?:New|Final(?:V[0-9]+)?|Stuff|Test|Untitled)(?:[0-9]+)?$", RegexOptions.IgnoreCase);
@@ -104,8 +104,8 @@ namespace Geurts.GameForge.Angels.Editor
             var match = Regex.Match(text, @"(?m)^\*\*Version:\*\* (?<value>\d+\.\d+\.\d+)\r?$");
             if (!match.Success || !Version.TryParse(match.Groups["value"].Value, out var version) || version < new Version(1, 2, 0))
                 throw new InvalidOperationException("Update local Commandments to 0.49.0 or newer: automatic renaming requires Forge Setup technique 1.2.0.");
-            if (codex && version < new Version(1, 3, 0))
-                throw new InvalidOperationException("Update local Commandments to 0.50.0 or newer: Codex naming requires Forge Setup technique 1.3.0.");
+            if (codex && version < new Version(1, 5, 0))
+                throw new InvalidOperationException("Update local Commandments to 0.53.0 or newer: project-aware Codex naming requires Forge Setup technique 1.5.0.");
             string naming = CommandmentsIntegration.ReadLocalDocument("GeurtsTechniques/GeurtsNamingTechnique.md");
             if (!naming.Contains("TYPE_Category_Description")) throw new InvalidOperationException("Compatible local Naming guidance is required.");
         }

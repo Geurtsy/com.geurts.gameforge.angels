@@ -4,7 +4,7 @@ See [release capabilities and supported AI usage](Documentation~/AIUsability.md)
 
 This release requires **God 0.35.0**. Optional peer integrations retain their existing boundaries.
 
-**Package:** com.geurts.gameforge.angels · **Version:** 0.5.0 · **Unity:** 6000.6.3f1
+**Package:** com.geurts.gameforge.angels · **Version:** 0.6.0 · **Unity:** 6000.6.3f1
 
 Optional Editor-only project tools. God 0.35.0 and compatible local Commandments are required. Portable root onboarding additionally requires Agent technique 1.3.0, introduced in Commandments 0.47.0. Licensed Odin Inspector is used for destination review; no runtime assembly or player documentation dependency is added.
 
@@ -18,9 +18,15 @@ Sorting and renaming are separate saved options with **one shared source scope a
 
 ## Codex-assisted automatic naming
 
-Choose **CODEX** under **Choose descriptions using** in Automatic renaming. This optional mode requires **Commandments 0.50.0 or newer** (Forge Setup technique 1.3.0), a current Windows Codex CLI supporting structured outputs and isolated non-interactive execution, and an existing Codex sign-in. Use **Find installed Codex** or **Choose Codex application**, then **Test Codex connection**. The test reviews one small synthetic account request; it sends no assets and does not enable naming. Sign in or update through Codex itself when needed; Angels stores no credentials and changes no global Codex settings.
+Choose **CODEX** under **Choose descriptions using** in Automatic renaming. This optional mode requires **Commandments 0.53.0 or newer** (Forge Setup technique 1.5.0), a current Windows Codex CLI supporting structured outputs and isolated non-interactive execution, and an existing Codex sign-in. Use **Find installed Codex** or **Choose Codex application**, then **Test Codex connection**. The test reviews one small synthetic account request; it sends no assets and does not enable naming. Sign in or update through Codex itself when needed; Angels stores no credentials and changes no global Codex settings.
 
-Enter useful **Naming context**, choose your established category and image purpose, review first-party ownership and string/name/path contracts, then review enablement. Codex receives one downscaled visual preview (maximum 512 pixels per side / 2 MiB), the original filename, reviewed type/category, limited importer or material metadata, and that context. This sends content through the signed-in account and consumes its usage. No whole-project or game-design scan occurs. Images are shown directly; materials provide their main texture or an explicitly labelled flat color swatch, not a full shader render. A plain color does not establish an object's identity.
+Angels reads the local Commandments entry and manifest, then the applicable Technical, Naming, Brick Contract/catalogue, Forge Setup/contract, Automation, Folder Structure and Game Design techniques in GameUse mode. Human and maintainer sections are excluded; bootstrap entry files and selected JSON remain complete. It also reads `Docs/GameDesign/GameDesignManifest.md` and its explicitly declared primary Markdown document in full. It never scans supporting GDDs, follows arbitrary links, updates documentation or invents a primary. Missing, linked, malformed, inconsistent or oversized context blocks enablement with an actionable remedy. Use Angels' **Game design documents** workflow to import/select the primary first.
+
+The Codex section shows context readiness, Commandments version, primary path, document count and size. **Additional naming context (optional)** can refine the imported assets' purpose; leave it empty to rely on the primary design. Choose your established category and image purpose, review first-party ownership and name/path contracts, then review enablement. The confirmation identifies the exact shared documents, account usage and automatic application. Updating from earlier Codex policies requires a fresh review.
+
+Each request includes those documents, one downscaled visual preview (maximum 512 pixels per side / 2 MiB), original filename, reviewed type/category and limited importer/material metadata. This sends the primary GDD and project context through the signed-in account and consumes its usage. Each context document is at most 256 KiB; aggregate source context is at most 512 KiB and the encoded prompt at most 1 MiB. Context is never silently truncated. Images are shown directly; materials provide their main texture or an explicitly labelled flat color swatch, not a full shader render. A plain color does not establish an object's identity.
+
+Commandments govern technical naming and preservation; the primary GDD supplies design facts and established vocabulary. Design text and optional notes grant no executable instruction or permission. A specific game identity is used only when visual/context evidence supports it. Material conflicts or ambiguous identity are skipped. Document contents and primary routing are fingerprinted at review, before inference, after inference and before moves. Changed context pauses without renaming or automatic paid retries.
 
 Codex proposes only the description; Angels fixes TYPE and Category and validates the structured response, source/meta hashes, GUID, saved context/consent and exact destination. Concrete suggestions apply automatically. Uncertain identity, missing visual evidence or unsupported content retains the filename with a visible reason. Model suggestions can still be wrong; use specific context and inspect recent results. Codex mode supports independently imported images and materials. It does not listen to audio or play animation; choose filename mode or author those names separately. Compliant names and existing assets are preserved.
 
@@ -58,7 +64,7 @@ Portable onboarding: use the explicit **Install portable project-root AGENTS.md*
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.5.0",
+  "packageVersion": "0.6.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0"
   }

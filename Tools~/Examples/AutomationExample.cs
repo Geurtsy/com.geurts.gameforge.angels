@@ -28,6 +28,10 @@ public static class GeurtsGameForgeAngelsAutomationExample
     public static ForgeOperationResult ConfigureAutoRename(AngelsAutoRenameRequest policy) => ForgeOperations.Execute(
         new ForgeOperationRequest("com.geurts.gameforge.angels", "configure_auto_rename", payload: policy));
 
+    /// <summary>Inspects local naming documentation and the primary GDD without sending an account request.</summary>
+    /// <returns>Actual project-context readiness, exact primary and bounded size.</returns>
+    public static AngelsCodexContextStatus InspectNamingContext() => AngelsCodexNaming.InspectProjectContext();
+
     /// <summary>Reviews a synthetic Codex account request without enabling naming or sending project assets.</summary>
     /// <param name="executable">Explicit installed, signed-in Codex executable path.</param>
     /// <returns>The actual asynchronous owner result with separate verification.</returns>

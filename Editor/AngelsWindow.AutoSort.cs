@@ -138,10 +138,14 @@ namespace Geurts.GameForge.Angels.Editor
             var check = new Button(CheckCodexConnection) { text = "Test Codex connection", name = "angels_codex_check" };
             check.AddToClassList("angels-mutation"); section.Add(check);
             section.Add(Wrapped(_codexConnection));
-            var context = new TextField("Naming context") { value = _renameContext, multiline = true, isDelayed = true, maxLength = 2000, name = "angels_codex_context" };
+            var project = AngelsCodexNaming.InspectProjectContext();
+            var projectStatus = new HelpBox((project.Ready ? "Information: " : "Warning: ") + project.Detail, project.Ready ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning)
+                { name = "angels_codex_project_context" };
+            projectStatus.style.borderLeftColor = project.Ready ? ForgeEditorTheme.Text : ForgeEditorTheme.Warning; section.Add(projectStatus);
+            var context = new TextField("Additional naming context (optional)") { value = _renameContext, multiline = true, isDelayed = true, maxLength = 2000, name = "angels_codex_context" };
             context.style.minHeight = 64;
             context.RegisterValueChangedCallback(evt => { _renameContext = evt.newValue; _sortPathsReviewed = false; Refresh(); }); section.Add(context);
-            var help = new HelpBox("Information: describe what these assets represent and any naming vocabulary. Example: 'Environment surface textures; describe the visible material and retain Albedo or Normal only when evidence supports that map role.' Codex does not read your game-design documents. One request runs at a time, with a two-minute timeout and a limit of 128 pending imports. Connection failures pause the policy until you review it again.", HelpBoxMessageType.Info);
+            var help = new HelpBox("Information: Codex reads the local Commandments and your registered primary Game Design Document for project rules and vocabulary. Add optional notes for this import folder, such as 'Environment surface textures; retain Albedo or Normal only when evidence supports that map role.' The documents and preview are shared through your signed-in account and use its usage. Missing, invalid or changed context pauses naming for a fresh review. One request runs at a time, with a two-minute timeout and a limit of 128 pending imports.", HelpBoxMessageType.Info);
             help.style.borderLeftColor = ForgeEditorTheme.Text; section.Add(help);
             foreach (var element in section.Children()) element.style.marginBottom = 8;
         }

@@ -64,7 +64,7 @@ namespace Geurts.GameForge.Angels.Editor
         [Serializable]
         private sealed class Cache
         {
-            public string PolicyVersion, SourceFolder, SourceGuid, Guidance;
+            public string PolicyVersion, SourceFolder, SourceGuid, Guidance, ProjectContextHash;
             public bool IncludeSubfolders;
             public bool SortingEnabled;
             public string NamingPolicy;
@@ -136,13 +136,17 @@ namespace Geurts.GameForge.Angels.Editor
             if (settings.RenameEnabled) { settings.RenameRules.Validate(); AngelsAssetNames.RequireGuidance(settings.RenameRules.Source == ANGELS_NAMING_SOURCE.CODEX); }
             string guidance = Fingerprint(settings), folderGuid = AssetDatabase.AssetPathToGUID(sourceFolder);
             string namingPolicy = NamingPolicy(settings);
+            var projectContext = settings.RenameEnabled && settings.RenameRules.Source == ANGELS_NAMING_SOURCE.CODEX ? AngelsCodexProjectContext.Capture() : null;
             string effects = settings.Enabled ? "SORTING: new supported imports move into existing Commandments type folders. Correct type/domain placements remain. " : "Sorting is off; assets retain their folders. ";
             effects += settings.RenameEnabled ? "RENAMING: supported new imports use TYPE_" + settings.RenameRules.Category + "_Description, deriving Description from their filename. Image purpose: " + settings.RenameRules.Images + "; audio purpose: " + settings.RenameRules.Audio + ". Compliant names remain. Prefabs and ambiguous/unsupported names stay unchanged. " : "Renaming is off; filenames remain unchanged. ";
             if (settings.RenameEnabled && settings.RenameRules.Source == ANGELS_NAMING_SOURCE.CODEX)
                 effects += "\nCODEX VISUAL NAMING replaces filename-derived descriptions for supported images/materials. Automatically apply only concrete suggestions; uncertain suggestions retain the name. " +
                     "Codex: " + settings.RenameRules.CodexExecutable + "\nNaming context sent with each preview: " + settings.RenameRules.CodexContext +
                     "\nEach eligible asset sends one preview (at most 512 pixels per side), original filename, reviewed type/category, limited importer/material metadata and this context through your existing Codex sign-in. This uses account usage and sends that content to the service. " +
-                    "No design documents or whole-project scan. Audio/animation are excluded from Codex naming. At most 128 pending imports, one request at a time, 120-second timeout, no automatic retry or local naming fallback. Model suggestions can still be mistaken. ";
+                    "\nPROJECT CONTEXT is sent with each eligible preview: " + projectContext.Status.Detail +
+                    "\nShared Commandments files:\n" + string.Join("\n", projectContext.Commandments.Select(document => document.Path)) +
+                    "\nShared design files:\n" + string.Join("\n", projectContext.GameDesign.Select(document => document.Path)) +
+                    "\nThis includes the complete primary GDD and project design manifest plus applicable GameUse Commandments. No supporting-document or whole-project scan. Document changes invalidate this consent and pending names. Audio/animation are excluded from Codex naming. At most 128 pending imports, one request at a time, 120-second timeout, no automatic retry or local naming fallback. Model suggestions can still be mistaken. ";
             if (!AngelsConfirmation.Confirm("Review automatic asset imports", "Source: " + sourceFolder + (includeSubfolders ? " and ordinary subfolders" : " only") +
                 "\n\n" + effects + "\n\nThese settings share one source scope and baseline. Changing either option replaces that baseline and drops pending work. Only future new imports are eligible; existing assets, reimports, explicit moves and vendor/generated/special content are excluded. GUIDs are retained. Collisions are skipped, never overwritten or renamed to evade a conflict.\n\nYou reviewed string/name/path lookups and external naming contracts for this scope. Saved consent resumes after reload while Angels is enabled. Missing history or changed guidance pauses for review. Earlier changes remain after a failure; no rollback is provided. Disable either option at any time.")) return false;
             return AngelsOperations.Run(() =>
@@ -150,11 +154,13 @@ namespace Geurts.GameForge.Angels.Editor
                 ValidateScope(sourceFolder); if (settings.Enabled) RequireDestinations();
                 if (AssetDatabase.AssetPathToGUID(sourceFolder) != folderGuid || Fingerprint(settings) != guidance || NamingPolicy(settings) != namingPolicy)
                     throw new InvalidOperationException("The source folder, naming rules or guidance changed during review. Review enablement again.");
+                if (projectContext != null && AngelsCodexProjectContext.Capture().Identity != projectContext.Identity)
+                    throw new InvalidOperationException("Commandments or the primary game-design context changed during review. Review enablement again.");
                 var baseline = AssetDatabase.FindAssets("", new[] { sourceFolder });
                 if (baseline.Length > HistoryLimit) throw new InvalidOperationException("Choose a smaller source folder: automatic history supports at most " + HistoryLimit + " asset identities.");
                 foreach (string guid in baseline) ForgeProjectPaths.SafePath(AngelsOperations.ProjectRoot, AssetDatabase.GUIDToAssetPath(guid));
                 var cache = new Cache { PolicyVersion = Policy, SourceFolder = sourceFolder, SourceGuid = folderGuid, IncludeSubfolders = includeSubfolders,
-                    Guidance = guidance, SortingEnabled = settings.Enabled, NamingPolicy = namingPolicy, Known = baseline.Distinct(StringComparer.Ordinal).ToArray(), Pending = Array.Empty<string>(), Results = Array.Empty<string>() };
+                    Guidance = guidance, ProjectContextHash = projectContext?.Identity, SortingEnabled = settings.Enabled, NamingPolicy = namingPolicy, Known = baseline.Distinct(StringComparer.Ordinal).ToArray(), Pending = Array.Empty<string>(), Results = Array.Empty<string>() };
                 StopCodex(); WriteCache(cache); Store.Save(AngelsOperations.PackageId, settings);
                 Unschedule(); _settings = settings; _cache = cache; _known.Clear(); _known.UnionWith(cache.Known); _pending.Clear(); _results.Clear(); _pause = null;
                 _detail = "Automatic imports enabled for " + sourceFolder + ". Sort: " + settings.Enabled + "; rename: " + settings.RenameEnabled + ". Existing assets were recorded and will stay unchanged. Waiting for new imports.";
@@ -214,6 +220,8 @@ namespace Geurts.GameForge.Angels.Editor
                     throw new IOException("Import history does not match the saved policy. Review and enable again.");
                 _known.UnionWith(_cache.Known); _pending.UnionWith(_cache.Pending);
                 var codex = _cache.CodexNames ?? Array.Empty<AngelsCodexName>();
+                if (UsesCodex && (_cache.ProjectContextHash == null || !Regex.IsMatch(_cache.ProjectContextHash, @"^[A-F0-9]{64}$") || codex.Any(name => name?.ProjectContextHash != _cache.ProjectContextHash)))
+                    throw new IOException("Saved Codex naming lacks the reviewed project-context evidence. Review enablement again.");
                 if (codex.Length > AngelsCodexNaming.PendingLimit || codex.Any(name => name == null || !ValidGuid(name.Guid) || !_pending.Contains(name.Guid) ||
                     name.Source == null || name.Source.Length > 259 || name.Name?.Length > 128 || name.Reason?.Length > 240 ||
                     name.VisualSource?.Length > 259 || !string.IsNullOrEmpty(name.VisualSource) &&
@@ -422,6 +430,10 @@ namespace Geurts.GameForge.Angels.Editor
             ValidateScope(_settings.SourceFolder);
             RequireAutoSortGuidance();
             if (_settings.RenameEnabled) { _settings.RenameRules.Validate(); AngelsAssetNames.RequireGuidance(UsesCodex); }
+            // Do not repeatedly reload large documents while the child runs. Recheck before every request,
+            // after inference and immediately before moves; no stale result can be applied.
+            if (UsesCodex && (_codexTask == null || _codexTask.IsCompleted) && AngelsCodexProjectContext.Capture().Identity != _cache.ProjectContextHash)
+                throw new InvalidOperationException("Commandments or game-design context changed. Review enablement again before applying pending names.");
             if (AssetDatabase.AssetPathToGUID(_settings.SourceFolder) != _cache.SourceGuid || Fingerprint(_settings) != _cache.Guidance)
                 throw new InvalidOperationException("The source identity or local guidance changed. Review enablement again.");
             var foundation = CommandmentsIntegration.InspectLocalFoundation();

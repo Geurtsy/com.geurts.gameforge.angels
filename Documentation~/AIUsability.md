@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Angels
 
-Release 0.5.0. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.6.0. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -53,9 +53,11 @@ See [the local Help and setup workflow](../README.md#automatic-asset-sorting). A
 
 ## Codex connection and rules
 
-`AngelsRenameRules.Source` defaults to `FILENAME`. Set `CODEX`, an explicit `CodexExecutable` and bounded `CodexContext` to select the reviewed background visual workflow. This uses the same `configure_auto_rename` operation and automatic import pipeline. `PreviewName` never dispatches an AI request: filename mode formats locally; Codex mode preserves compliant names and rejects other names that need asynchronous visual evidence. See [Codex setup, data, usage, supported types and failure behavior](../README.md#codex-assisted-automatic-naming).
+`AngelsRenameRules.Source` defaults to `FILENAME`. Set `CODEX`, an explicit `CodexExecutable` and optional bounded `CodexContext` to select the reviewed background visual workflow. This uses the same `configure_auto_rename` operation and automatic import pipeline. `PreviewName` never dispatches an AI request: filename mode formats locally; Codex mode preserves compliant names and rejects other names that need asynchronous visual evidence. See [Codex setup, data, usage, supported types and failure behavior](../README.md#codex-assisted-automatic-naming).
 
 `AngelsCodexNaming.FindExecutable()` reads installed Windows paths only. Await `CheckConnectionAsync(executable, cancellation)` for a separately confirmed synthetic request, or await `test_codex_connection` with string argument `executable`. `AngelsCodexConnectionResult` has Connected, Cancelled and Detail. Neither inspection nor connection checking enables naming or queries existing assets. No runtime AI, peer dependency, credential storage or automatic CLI installation is added.
+
+`AngelsCodexNaming.InspectProjectContext()` reads the local entry/manifest-selected naming owners and the declared primary GDD, returning `AngelsCodexContextStatus` (Ready, CommandmentsVersion, PrimaryDocument, DocumentCount, Utf8Bytes, Detail). It sends no request, scans no assets/supporting GDDs and changes no files. Codex enablement requires Commandments 0.53.0 / Forge Setup 1.5.0 and a valid primary; it reviews exact shared documents and fingerprints them. Readable optional notes may be empty. Earlier Codex history pauses for fresh review; filename-mode history remains compatible. Document drift after review or inference rejects pending names.
 
 ## Compile-checked example
 
@@ -93,6 +95,10 @@ public static class GeurtsGameForgeAngelsAutomationExample
     public static ForgeOperationResult ConfigureAutoRename(AngelsAutoRenameRequest policy) => ForgeOperations.Execute(
         new ForgeOperationRequest("com.geurts.gameforge.angels", "configure_auto_rename", payload: policy));
 
+    /// <summary>Inspects local naming documentation and the primary GDD without sending an account request.</summary>
+    /// <returns>Actual project-context readiness, exact primary and bounded size.</returns>
+    public static AngelsCodexContextStatus InspectNamingContext() => AngelsCodexNaming.InspectProjectContext();
+
     /// <summary>Reviews a synthetic Codex account request without enabling naming or sending project assets.</summary>
     /// <param name="executable">Explicit installed, signed-in Codex executable path.</param>
     /// <returns>The actual asynchronous owner result with separate verification.</returns>
@@ -110,7 +116,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.5.0",
+  "packageVersion": "0.6.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0"
   }
