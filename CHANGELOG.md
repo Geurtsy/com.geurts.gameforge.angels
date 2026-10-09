@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0
+
+Codex now chooses Type, Category and Description for all eligible first-party non-code assets, including images and audio. Incoming user moves and moved-folder descendants enter the deferred pipeline; scripts/vendor files remain protected. Combined reviewed enablement, setup-first green/red readiness and real Odin authoring boxes improve setup. Prefab root names follow filenames through Unity. Context/evidence drift, collisions, uncertainty and account safeguards remain enforced.
+
+
 ## 0.3.0
 
 - Add default-off automatic sorting of new imports after explicit first-party folder and path-loader review. Existing assets and reimports remain in place.

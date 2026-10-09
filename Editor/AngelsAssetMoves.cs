@@ -119,11 +119,17 @@ namespace Geurts.GameForge.Angels.Editor
                             return "Cancelled after " + completed + " moves. Earlier moves remain; " + (rows.Length - completed) + " remaining. Generate a new preview.";
                         if (!SameGuidance(guidance)) throw new InvalidOperationException("Guidance changed during the batch.");
                         ValidateSource(root, row.Source); ValidateDestination(root, row, folders); CheckIdentity(root, row);
+                        if (row.ImportOnly) AngelsAutoSort.MarkOwnedMove(row.Guid, row.Destination);
                         string error = AssetDatabase.MoveAsset(row.Source, row.Destination);
                         string actual = AssetDatabase.GUIDToAssetPath(row.Guid);
                         row.Outcome = string.IsNullOrEmpty(error) && actual == row.Destination ? "Moved: " + actual : "Failed; current GUID path: " + actual + "; " + error;
                         if (!string.IsNullOrEmpty(error) || actual != row.Destination || AssetDatabase.AssetPathToGUID(row.Destination) != row.Guid)
                             throw new IOException(row.Outcome);
+                        if (row.ImportOnly && row.RenameRules?.Source == ANGELS_NAMING_SOURCE.CODEX)
+                        {
+                            try { AngelsAssetClassification.MatchPrefabRoot(row.Destination, Path.GetFileNameWithoutExtension(row.Destination)); }
+                            catch (Exception rootError) { row.Outcome = "Moved; prefab root verification failed at " + actual + ": " + rootError.Message; throw; }
+                        }
                         completed++;
                     }
                     return "Verified " + completed + " asset moves with retained GUIDs. Review representative references and any configured string loaders before use.";
@@ -162,7 +168,7 @@ namespace Geurts.GameForge.Angels.Editor
             if (!AssetDatabase.IsOpenForEdit(path) || !AssetDatabase.IsOpenForEdit(path + ".meta") || (File.GetAttributes(full) & FileAttributes.ReadOnly) != 0 || (File.GetAttributes(full + ".meta") & FileAttributes.ReadOnly) != 0)
                 throw new IOException("Make the selected asset and metadata writable first: " + path);
             if (AssetDatabase.LoadAllAssetsAtPath(path).Any(item => item && EditorUtility.IsDirty(item))) throw new InvalidOperationException("Save the selected asset's unsaved edits first: " + path);
-            if (SuggestedFolder(path) == null) throw new InvalidOperationException("Scripts, scenes, asmdefs, shaders and unsupported/path-sensitive asset types are excluded.");
+            if (SuggestedFolder(path) == null) throw new InvalidOperationException("Scripts, code and assembly contracts are excluded.");
             var addressables = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == "com.unity.addressables");
             if (addressables != null) throw new InvalidOperationException("Addressables is installed. This first release cannot certify its selected entry/path state, so asset moves are excluded until a supported scoped integration is available.");
         }
@@ -175,7 +181,7 @@ namespace Geurts.GameForge.Angels.Editor
             bool sameImportFolder = row.ImportOnly && folder == Path.GetDirectoryName(row.Source)?.Replace('\\', '/');
             if (!AssetDatabase.IsValidFolder(folder) || (!sameImportFolder && (!folders.Contains(folder) || !folder.StartsWith("Assets/_Project/", StringComparison.Ordinal))))
                 throw new InvalidOperationException("Choose an existing approved first-party destination folder. Create folders separately first.");
-            string purpose = SuggestedFolder(row.Source);
+            string purpose = row.CodexName != null && !string.IsNullOrEmpty(row.CodexName.Name) ? AngelsAssetClassification.Folder(row.Source, row.CodexName.Name) : SuggestedFolder(row.Source);
             if (purpose == null || (!sameImportFolder && folder != purpose && !folder.StartsWith(purpose + "/", StringComparison.Ordinal)))
                 throw new InvalidOperationException("The destination purpose does not match this asset type: " + folder);
             if (row.ImportOnly && row.RenameRules != null && Path.GetFileName(row.Source) != Path.GetFileName(row.Destination))
@@ -203,7 +209,8 @@ namespace Geurts.GameForge.Angels.Editor
             if (type == typeof(AudioClip)) return "Assets/_Project/Audio";
             if (type == typeof(AnimationClip) || type == typeof(RuntimeAnimatorController) || (type != null && typeof(RuntimeAnimatorController).IsAssignableFrom(type))) return "Assets/_Project/Art/Animations";
             if (type == typeof(GameObject) && Path.GetExtension(path).Equals(".prefab", StringComparison.OrdinalIgnoreCase)) return "Assets/_Project/Prefabs";
-            return null;
+            try { return AngelsAssetClassification.Folder(path); }
+            catch (InvalidOperationException) { return null; }
         }
         private static byte[] Hash(string path) { if (new FileInfo(path).Length > 64 * 1024 * 1024) throw new IOException("A selected asset exceeds the 64 MiB review bound."); using (var input = File.OpenRead(path)) using (var hash = SHA256.Create()) return hash.ComputeHash(input); }
     }

@@ -188,11 +188,11 @@ namespace Geurts.GameForge.Angels.Tests
             AngelsAutoSort.ProcessPending(); Assert.That(File.ReadAllBytes(target), Is.EqualTo(before)); Assert.That(File.Exists(source), Is.True);
             Assert.That(AngelsAutoSort.Inspect().RecentResults.Any(result => result.Contains("occupied")), Is.True, Status());
         }
-        /// <summary>Explicit moves into the watched folder are observed but not automatically moved again.</summary>
-        [Test] public void UserMoveIntoSourceIsNotANewImport()
+        /// <summary>Incoming user moves are processed through the same deferred sorting pipeline.</summary>
+        [Test] public void UserMoveIntoSourceIsQueued()
         {
             string old = Material("Assets/_Project/Materials"); Enable(); string target = _source + "/" + Path.GetFileName(old);
-            Assert.That(AssetDatabase.MoveAsset(old, target), Is.Empty); AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(target), Is.True);
+            Assert.That(AssetDatabase.MoveAsset(old, target), Is.Empty); AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(old), Is.True); Assert.That(File.Exists(target), Is.False);
         }
         /// <summary>Missing import history pauses safely rather than treating all existing assets as new.</summary>
         [TestCase(false)]
@@ -453,7 +453,7 @@ namespace Geurts.GameForge.Angels.Tests
             try
             {
                 window.Show(); yield return null; typeof(AngelsWindow).GetField("_tool", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, 1); window.CreateGUI();
-                var root = window.rootVisualElement; root.Q<ObjectField>("angels_auto_sort_folder").value = AssetDatabase.LoadAssetAtPath<DefaultAsset>(_source);
+                var root = window.rootVisualElement; root.Q<EnumField>("angels_rename_source").value = ANGELS_NAMING_SOURCE.FILENAME; root.Q<ObjectField>("angels_auto_sort_folder").value = AssetDatabase.LoadAssetAtPath<DefaultAsset>(_source);
                 root.Q<TextField>("angels_auto_rename_category").value = "Environment";
                 root.Q<Toggle>("angels_auto_sort_first_party").value = true; root.Q<Toggle>("angels_auto_sort_path_review").value = true;
                 var enable = root.Q<Button>("angels_auto_rename_enable");
@@ -492,7 +492,7 @@ namespace Geurts.GameForge.Angels.Tests
         /// <summary>Older sort history requires fresh review for the new combined policy rather than guessing unrecorded option consent.</summary>
         [Test] public void OlderSortCachePausesForFreshConsent()
         {
-            Enable(); File.WriteAllText(_cachePath, File.ReadAllText(_cachePath).Replace("\"PolicyVersion\":\"2\"", "\"PolicyVersion\":\"1\""));
+            Enable(); File.WriteAllText(_cachePath, File.ReadAllText(_cachePath).Replace("\"PolicyVersion\":\"3\"", "\"PolicyVersion\":\"1\""));
             using (AngelsAutoSort.Attach(BrickHost.Current.Settings))
             { string raw = RawMaterial(); AngelsAutoSort.ProcessPending(); Assert.That(AngelsAutoSort.Inspect().Paused, Is.True); Assert.That(File.Exists(raw), Is.True); }
         }
@@ -541,12 +541,12 @@ namespace Geurts.GameForge.Angels.Tests
             AssetDatabase.SaveAssets(); Track(path); string guid = AssetDatabase.AssetPathToGUID(path); AngelsAutoSort.ProcessPending();
             Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(_source + "/" + prefix + "_Environment_DoorMotion" + _suffix + extension), NamingStatus());
         }
-        /// <summary>Direct-only naming consent excludes deeper imports and explicit user moves retain their filenames.</summary>
+        /// <summary>Direct-only consent excludes deeper imports while incoming direct user moves are renamed.</summary>
         [Test] public void NamingScopeAndUserMovesArePreserved()
         {
             CreateFolder(_source + "/Nested"); string moved = Material("Assets/_Project/Materials", "user choice " + _suffix); EnableNaming(false);
             string nested = RawMaterial(_source + "/Nested"), target = _source + "/" + Path.GetFileName(moved); Assert.That(AssetDatabase.MoveAsset(moved, target), Is.Empty);
-            AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(nested) && File.Exists(target), Is.True);
+            AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(nested), Is.True); Assert.That(File.Exists(target), Is.False); Assert.That(NamingStatus(), Does.Contain("UserChoice"));
         }
 
         private static string Status() { var state = AngelsAutoSort.Inspect(); return state.Detail + "\n" + string.Join("\n", state.RecentResults); }

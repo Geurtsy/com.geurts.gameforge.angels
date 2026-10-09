@@ -46,8 +46,8 @@ namespace Geurts.GameForge.Angels.Tests
             var importer = (TextureImporter)AssetImporter.GetAtPath(path); importer.textureType = TextureImporterType.Default; importer.SaveAndReimport();
             Track(path); return path;
         }
-        private static AngelsCodexReply GoodReply(string description = "GreenTriangle") => new AngelsCodexReply
-        { Json = "{\"Decision\":\"rename\",\"Description\":\"" + description + "\",\"Reason\":\"The preview shows a green triangle icon.\"}" };
+        private static AngelsCodexReply GoodReply(string description = "GreenTriangle", string type = "TEX", string category = "UserInterface") => new AngelsCodexReply
+        { Json = "{\"Decision\":\"rename\",\"Type\":\"" + type + "\",\"Category\":\"" + category + "\",\"Description\":\"" + description + "\",\"Reason\":\"The preview shows a green triangle icon.\"}" };
         private IEnumerator FinishCodex(int seconds = 10)
         {
             double limit = EditorApplication.timeSinceStartup + seconds;
@@ -97,19 +97,19 @@ namespace Geurts.GameForge.Angels.Tests
         /// <summary>Uncertain visual identity retains the original name, and no filename-derived fallback is invented.</summary>
         [UnityTest] public IEnumerator UncertainCodexReplyRetainsName()
         {
-            AngelsCodexNaming.TransportForTests = (input, token) => Task.FromResult(new AngelsCodexReply { Json = "{\"Decision\":\"skip\",\"Description\":\"\",\"Reason\":\"The specific asset identity is unclear.\"}" });
+            AngelsCodexNaming.TransportForTests = (input, token) => Task.FromResult(new AngelsCodexReply { Json = "{\"Decision\":\"skip\",\"Type\":\"\",\"Category\":\"\",\"Description\":\"\",\"Reason\":\"The specific asset identity is unclear.\"}" });
             EnableCodex(); string path = Icon(); yield return FinishCodex();
             Assert.That(File.Exists(path), Is.True); Assert.That(AngelsAutoRename.Inspect().Paused, Is.False); Assert.That(NamingStatus(), Does.Contain("identity is unclear"));
         }
 
         /// <summary>Malformed, extra, duplicate, malicious or placeholder responses never become asset paths.</summary>
-        [TestCase("{\"Decision\":\"rename\",\"Description\":\"../Escape\",\"Reason\":\"Evidence\"}")]
-        [TestCase("{\"Decision\":\"rename\",\"Description\":\"FinalV2\",\"Reason\":\"Evidence\"}")]
-        [TestCase("{\"Decision\":\"rename\",\"Description\":\"GreenTriangle\",\"Reason\":\"Evidence\",\"Path\":\"outside\"}")]
-        [TestCase("{\"Decision\":\"rename\",\"Description\":\"GreenTriangle\",\"Description\":\"Escape\"}")]
-        [TestCase("{\"Decision\":\"skip\",\"Description\":\"StillRename\",\"Reason\":\"Uncertain\"}")]
-        [TestCase("{\"Decision\":\"rename\",\"Description\":\"Asset123\",\"Reason\":\"Evidence\"}")]
-        [TestCase("{\"Decision\":\"rename\",\"Description\":\"GreenTriangle\",\"Reason\":\"\"}")]
+        [TestCase("{\"Decision\":\"rename\",\"Type\":\"TEX\",\"Category\":\"UserInterface\",\"Description\":\"../Escape\",\"Reason\":\"Evidence\"}")]
+        [TestCase("{\"Decision\":\"rename\",\"Type\":\"TEX\",\"Category\":\"UserInterface\",\"Description\":\"FinalV2\",\"Reason\":\"Evidence\"}")]
+        [TestCase("{\"Decision\":\"rename\",\"Type\":\"TEX\",\"Category\":\"UserInterface\",\"Description\":\"GreenTriangle\",\"Reason\":\"Evidence\",\"Path\":\"outside\"}")]
+        [TestCase("{\"Decision\":\"rename\",\"Type\":\"TEX\",\"Category\":\"UserInterface\",\"Description\":\"GreenTriangle\",\"Description\":\"Escape\"}")]
+        [TestCase("{\"Decision\":\"skip\",\"Type\":\"\",\"Category\":\"\",\"Description\":\"StillRename\",\"Reason\":\"Uncertain\"}")]
+        [TestCase("{\"Decision\":\"rename\",\"Type\":\"TEX\",\"Category\":\"UserInterface\",\"Description\":\"Asset123\",\"Reason\":\"Evidence\"}")]
+        [TestCase("{\"Decision\":\"rename\",\"Type\":\"TEX\",\"Category\":\"UserInterface\",\"Description\":\"GreenTriangle\",\"Reason\":\"\"}")]
         [TestCase("not json")]
         public void InvalidCodexRepliesAreRejected(string json)
         {
@@ -193,7 +193,7 @@ namespace Geurts.GameForge.Angels.Tests
         /// <summary>Connection inspection starts no inference; execution shares the reviewed public async connection path without enabling naming.</summary>
         [UnityTest] public IEnumerator ConnectionOperationChecksWithoutEnablingNaming()
         {
-            int calls = 0; AngelsCodexNaming.TransportForTests = (input, token) => { Interlocked.Increment(ref calls); return Task.FromResult(new AngelsCodexReply { Json = "{\"Decision\":\"skip\",\"Description\":\"\",\"Reason\":\"Angels connection ready.\"}" }); };
+            int calls = 0; AngelsCodexNaming.TransportForTests = (input, token) => { Interlocked.Increment(ref calls); return Task.FromResult(new AngelsCodexReply { Json = "{\"Decision\":\"skip\",\"Type\":\"\",\"Category\":\"\",\"Description\":\"\",\"Reason\":\"Angels connection ready.\"}" }); };
             var request = new ForgeOperationRequest(AngelsOperations.PackageId, "test_codex_connection", arguments: new Dictionary<string, string> { { "executable", EditorApplication.applicationPath } });
             Assert.That(ForgeOperations.Inspect(request).Status, Is.EqualTo(FORGE_OPERATION_STATUS.SUCCEEDED)); Assert.That(calls, Is.Zero);
             var pending = ForgeOperations.ExecuteAsync(request); while (!pending.IsCompleted) yield return null;
@@ -225,14 +225,14 @@ namespace Geurts.GameForge.Angels.Tests
             }
         }
 
-        /// <summary>Existing/compliant imports and unsupported animation never generate a Codex request.</summary>
-        [UnityTest] public IEnumerator CodexDoesNotQueryOldCompliantOrUnsupportedAssets()
+        /// <summary>Baseline assets remain preserved while incoming structured names and animation receive Codex classification.</summary>
+        [UnityTest] public IEnumerator CodexQueriesIncomingStructuredNamesAndAnimation()
         {
-            int calls = 0; AngelsCodexNaming.TransportForTests = (input, token) => { Interlocked.Increment(ref calls); return Task.FromResult(GoodReply()); };
+            int calls = 0; AngelsCodexNaming.TransportForTests = (input, token) => { Interlocked.Increment(ref calls); return Task.FromResult(input.Evidence.Source.EndsWith(".anim") ? GoodReply("PanelOpen", "ANIM", "MainMenu") : GoodReply()); };
             string old = Icon(); EnableCodex(); AssetDatabase.ImportAsset(old, ImportAssetOptions.ForceUpdate);
             string compliant = Icon(label: "TEX_UserInterface_Authored" + _suffix);
             string clip = _source + "/open motion.anim"; AssetDatabase.CreateAsset(new AnimationClip(), clip); Track(clip); AssetDatabase.SaveAssets();
-            yield return FinishCodex(); Assert.That(calls, Is.Zero); Assert.That(File.Exists(old) && File.Exists(compliant) && File.Exists(clip), Is.True);
+            yield return FinishCodex(); Assert.That(calls, Is.EqualTo(2)); Assert.That(File.Exists(old), Is.True); Assert.That(File.Exists(compliant) || File.Exists(clip), Is.False, NamingStatus());
         }
 
         /// <summary>Codex has no project writes, account override environment, external connectors, hooks, shell, browsing or persistent session flags.</summary>
@@ -255,22 +255,25 @@ namespace Geurts.GameForge.Angels.Tests
             {
                 window.Show(); yield return null; typeof(AngelsWindow).GetField("_tool", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, 1); window.CreateGUI();
                 var root = window.rootVisualElement; root.Q<ObjectField>("angels_auto_sort_folder").value = AssetDatabase.LoadAssetAtPath<DefaultAsset>(_source);
-                root.Q<TextField>("angels_auto_rename_category").value = "UserInterface"; root.Q<EnumField>("angels_rename_source").value = ANGELS_NAMING_SOURCE.CODEX;
-                root.Q<EnumField>("angels_auto_rename_images").value = ANGELS_IMAGE_PURPOSE.TEXTURE_OR_SPRITE;
-                root.Q<TextField>("angels_codex_executable").value = EditorApplication.applicationPath;
-                root.Q<TextField>("angels_codex_context").value = "First-party user interface icons";
+                var draft = typeof(AngelsWindow).GetField("_codexDraft", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window);
+                draft.GetType().GetField("Executable").SetValue(draft, EditorApplication.applicationPath);
+                draft.GetType().GetField("Notes").SetValue(draft, "First-party user interface icons");
+                draft.GetType().GetMethod("Edited", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(draft, null);
+                yield return null; yield return null;
+                Assert.That(root.Q<IMGUIContainer>("angels_codex_authoring"), Is.Not.Null);
                 Assert.That(root.Q<HelpBox>("angels_codex_project_context").text, Does.Contain("primary game design").And.Contain(_contextDocument));
                 root.Q<Toggle>("angels_auto_sort_first_party").value = true; root.Q<Toggle>("angels_auto_sort_path_review").value = true;
-                var enable = root.Q<Button>("angels_auto_rename_enable"); using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = enable; enable.SendEvent(submit); }
+                var enable = root.Q<Button>("angels_organization_enable"); using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = enable; enable.SendEvent(submit); }
                 Assert.That(AngelsAutoRename.Inspect().Rules.Source, Is.EqualTo(ANGELS_NAMING_SOURCE.CODEX), root.Q<HelpBox>("angels-result").text);
+                Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.True);
                 foreach (int width in new[] { 900, 540 })
                 {
                     window.position = new Rect(40, 40, width, 760);
                     for (int frame = 0; frame < 20; frame++) { window.Repaint(); yield return null; }
-                    var scroll = root.Q<ScrollView>(); scroll.ScrollTo(root.Q<TextField>("angels_codex_executable"));
+                    var scroll = root.Q<ScrollView>(); scroll.ScrollTo(root.Q<IMGUIContainer>("angels_codex_authoring"));
                     for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
                     Capture(window, width, "codex_connection");
-                    scroll.ScrollTo(root.Q<TextField>("angels_codex_context"));
+                    scroll.ScrollTo(root.Q<HelpBox>("angels_codex_project_context"));
                     for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
                     Capture(window, width, "codex_context");
                     scroll.verticalScroller.value = scroll.verticalScroller.highValue;
@@ -292,7 +295,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(AngelsAutoRename.Enable(_source, true, rules, true, true), Is.True); string path = Icon(), guid = AssetDatabase.AssetPathToGUID(path);
             yield return FinishCodex(140);
             Assert.That(AngelsAutoRename.Inspect().Paused, Is.False, NamingStatus());
-            string target = AssetDatabase.GUIDToAssetPath(guid); Assert.That(target, Does.Contain("TEX_UserInterface_").And.Contain("VerdantBeacon"), NamingStatus());
+            string target = AssetDatabase.GUIDToAssetPath(guid); Assert.That(target, Does.Contain("VerdantBeacon"), NamingStatus());
             string jobs = Path.Combine(Path.GetDirectoryName(Application.dataPath), "Library/GeurtsGameForge/AngelsCodex");
             Assert.That(Directory.Exists(jobs) ? Directory.GetDirectories(jobs).Length : 0, Is.Zero, "Real inference must remove its temporary preview and response.");
         }

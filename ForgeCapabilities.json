@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.6.0",
+  "packageVersion": "0.7.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -37,7 +37,7 @@
       "kind": "external_tool",
       "minimumVersion": "",
       "required": false,
-      "detail": "Optional Windows signed-in Codex executable with exec, structured output, image, ephemeral and ignore-config/rules support. Only explicitly enabled visual naming uses account requests; Commandments 0.50.0 / Forge Setup 1.3.0 required."
+      "detail": "Optional signed-in Windows Codex CLI supporting structured output and images; semantic naming requires Commandments 0.56.0 / Forge Setup 1.6.0. Reviewed evidence/context uses account usage."
     }
   ],
   "features": [
@@ -89,7 +89,7 @@
     },
     {
       "id": "automatic_import_sorting",
-      "description": "Default-off reviewed first-party folder policy automatically organizes only new imports; preserves existing assets, names, GUIDs, authored domain folders and protected content. Requires Forge Setup technique 1.1.0 from Commandments 0.48.0.",
+      "description": "Reviewed deferred first-party imports and incoming moves share one sorting/naming policy. Codex mode chooses all three segments for every eligible non-code asset, including images and audio; legacy filename mode remains available.",
       "implemented": true,
       "maturity": "pre_release",
       "provider": "editor",
@@ -106,7 +106,7 @@
     },
     {
       "id": "automatic_import_naming",
-      "description": "Default-off future-import naming with explicit category/semantic choices, compliant-name preservation and shared deferred sort/rename history.",
+      "description": "Reviewed deferred first-party imports and incoming moves share one sorting/naming policy. Codex mode chooses all three segments for every eligible non-code asset, including images and audio; legacy filename mode remains available.",
       "implemented": true,
       "maturity": "pre_release",
       "provider": "editor",
@@ -120,7 +120,7 @@
     },
     {
       "id": "codex_visual_naming",
-      "description": "Optional signed-in visual descriptions use applicable local GameUse Commandments and the manifest-selected primary GDD. Reviewed complete context, fixed type/category, fingerprint guards and uncertainty skips; additional naming notes are optional.",
+      "description": "Reviewed future imports and moves entering a first-party scope; Codex chooses Type, Category and Description for all non-code kinds including images/audio, using bounded asset evidence, local Commandments and the primary GDD. Scripts/vendor/fixed identities preserved; uncertain names skip. Setup-first Odin boxes show Complete green / Incomplete red.",
       "implemented": true,
       "maturity": "pre_release",
       "provider": "editor",

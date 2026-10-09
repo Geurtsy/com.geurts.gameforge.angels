@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Angels
 
-Release 0.6.0. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.7.0. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -45,19 +45,15 @@ Omit `targets` for an owner-wide source inspection. An explicitly empty collecti
 
 The [owner adapter](../Editor/AngelsAutomationProvider.cs) defines the supported payload types and delegates to the existing owner services. Check `Status`, `Verification`, `Findings` and actual `Targets`; unknown verification never implies rollback. Read-only project reports do not execute any of these actions.
 
-## Automatic import policy
+## Automatic import policy and Codex setup
 
-See [the local Help and setup workflow](../README.md#automatic-asset-sorting). Automatic organization requires Commandments 0.48.0 / Forge Setup technique 1.1.0. `AngelsAutoSort.Inspect()` reads configuration and outcomes without scanning. `Enable(sourceFolder, includeSubfolders, firstPartyConfirmed, pathReferencesReviewed)` baselines existing identities only after explicit review; `Disable()` drops pending work and needs no local guidance. New imports share `AngelsAssetMoves` validation and GUID-preserving moves. Cached history is Editor-only; its loss pauses rather than sorting existing reimports. Saved policy changes or guidance/source drift require a new review. No background source discovery or per-frame scan occurs.
+See [the setup-first workflow, data sharing and safeguards](../README.md#automatic-asset-organization-and-codex-naming). Commandments 0.56.0 / Forge Setup 1.6.0 are required. `AngelsAutoSort.EnableOrganization(sourceFolder, includeSubfolders, rules, firstPartyConfirmed, referencesReviewed)` reviews and saves both sorting and CODEX naming atomically. `AngelsAutoSort.Enable` and `AngelsAutoRename.Enable` remain supported for separate options, sharing one baseline, scope and guarded move. Disable drops queued work; no catch-up scan occurs. New imports and incoming user moves (including folder descendants) are eligible; existing baseline assets, reimports, scripts and vendor content are preserved.
 
-`AngelsAutoRename.Inspect()` returns detached naming settings/status without scanning. `PreviewName(path, rules)` computes a supported name without mutation. `Enable(sourceFolder, includeSubfolders, rules, firstPartyConfirmed, nameAndPathReferencesReviewed)` copies `AngelsRenameRules` and retains owner confirmation. `Disable()` narrows the saved policy. Rules require a concrete CapitalCamelCase Category; Images and Audio default to SKIP until semantic purpose is chosen. Compliant names remain. Prefabs and ambiguous/unsupported kinds are excluded. Renaming requires Commandments 0.49.0 / Forge Setup technique 1.2.0. Both options share scope and history; either enablement records a new baseline, and both changes use one guarded Unity move. Changing either policy invalidates previous consent. No automatic existing-content migration is provided.
+`AngelsAutoRename.Inspect()` returns detached status/settings. `PreviewName` performs no account request: FILENAME formats its narrower supported kinds using explicit Category/Images/Audio; CODEX requires asynchronous evidence. CODEX chooses all three segments and considers every first-party non-code kind, including images/audio regardless of legacy Skip settings. Uncertain identities skip visibly. Prefab root/filename correspondence uses Unity's prefab owner API; GUIDs and representative references are verified separately.
 
-## Codex connection and rules
+`AngelsCodexNaming.FindExecutable()` reads installed Windows paths. Await `CheckConnectionAsync(executable, cancellation)` for a separately reviewed synthetic account request; the result has Connected, Cancelled and Detail. Neither inspection nor connection checking enables naming. No credential storage, automatic installation, runtime AI or mandatory peer is added.
 
-`AngelsRenameRules.Source` defaults to `FILENAME`. Set `CODEX`, an explicit `CodexExecutable` and optional bounded `CodexContext` to select the reviewed background visual workflow. This uses the same `configure_auto_rename` operation and automatic import pipeline. `PreviewName` never dispatches an AI request: filename mode formats locally; Codex mode preserves compliant names and rejects other names that need asynchronous visual evidence. See [Codex setup, data, usage, supported types and failure behavior](../README.md#codex-assisted-automatic-naming).
-
-`AngelsCodexNaming.FindExecutable()` reads installed Windows paths only. Await `CheckConnectionAsync(executable, cancellation)` for a separately confirmed synthetic request, or await `test_codex_connection` with string argument `executable`. `AngelsCodexConnectionResult` has Connected, Cancelled and Detail. Neither inspection nor connection checking enables naming or queries existing assets. No runtime AI, peer dependency, credential storage or automatic CLI installation is added.
-
-`AngelsCodexNaming.InspectProjectContext()` reads the local entry/manifest-selected naming owners and the declared primary GDD, returning `AngelsCodexContextStatus` (Ready, CommandmentsVersion, PrimaryDocument, DocumentCount, Utf8Bytes, Detail). It sends no request, scans no assets/supporting GDDs and changes no files. Codex enablement requires Commandments 0.53.0 / Forge Setup 1.5.0 and a valid primary; it reviews exact shared documents and fingerprints them. Readable optional notes may be empty. Earlier Codex history pauses for fresh review; filename-mode history remains compatible. Document drift after review or inference rejects pending names.
+`InspectProjectContext()` returns Ready, CommandmentsVersion, PrimaryDocument, DocumentCount, Utf8Bytes and Detail after reading local entry/manifest-selected GameUse owners and the declared primary GDD. No account request, asset/supporting-document scan or file changes occur. Context and asset snapshots are rechecked after inference and before moves. Images send bounded previews; audio sends filename/clip metadata and is not listened to or transcribed. Other assets send bounded metadata and applicable text/hierarchy evidence. Actual visible Odin boxes and green Complete/red Incomplete setup steps are part of this release; rendered evidence and remaining limits are recorded separately.
 
 ## Compile-checked example
 
@@ -116,7 +112,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.6.0",
+  "packageVersion": "0.7.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0"
   }
