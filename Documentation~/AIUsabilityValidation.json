@@ -1,18 +1,18 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.5.0",
+  "packageVersion": "0.6.0",
   "unityVersion": "6000.6.3f1",
-  "sourceFingerprint": "cd92931237ea8416c68b443a3dd67ab4c35e81020eaca657e60f4924dad4109a",
-  "testedCandidateCommit": "f52b96719f13b542ca4d682a1607bbf0eebd3e99",
-  "recordedUtc": "2026-10-08T11:36:09.930078+00:00",
-  "passed": 267,
+  "sourceFingerprint": "54c06c6a458488303bc5c060a09d0408a3df01296e74222c65aff163e4cde34c",
+  "testedCandidateCommit": "e82443693e8db6a70b3e53ddd04205b53d991554",
+  "recordedUtc": "2026-10-09T08:29:57.395472+00:00",
+  "passed": 281,
   "failed": 0,
   "skipped": 2,
   "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "Immutable Git candidate in a hidden, graphics-enabled isolated Unity Editor. Real image/material import callbacks, deferred sort/name pipeline, GUID/meta/reference preservation, default-off consent, protected content and collisions. Codex bounded visual evidence and strict replies; importer, material texture and context drift; explicit moves, opt-out, reload without resending, owner lifetime and late replies. Actual signed-in CLI image naming of an unseeded synthetic icon. Actual child-process output draining, cancellation, 120-second timeout and temporary-file cleanup using a compiled local fixture without account usage. Compile-checked supported operations and no-code controls; twelve final 900/540-point rendered captures inspected.",
-  "resultFileSha256": "0f7e44e340cdb9150d41f57d2a7d1acbb75f28d175669ad1ea7a12c9f0609fc8",
+  "scope": "Immutable Git candidate in a hidden graphics-enabled isolated Unity Editor. Complete Angels Editor suite and supported example compile. Import sorting/naming, GUID/meta/reference preservation, default-off scope, protected content, collision and stale-state guards. Project context reads only selected local GameUse Commandments, design manifest and declared primary; optional notes, strict bounds, UTF-16/BOM byte preservation, malformed audiences and exact context fingerprints. Document changes before enablement, before requests and during inference pause/discard without paid resending. Signed-in Codex names a randomly named synthetic green triangle using primary GDD faction vocabulary with empty additional notes. Real controlled child-process cancellation, 120-second timeout, output draining and cleanup without account usage. Batch policy decisions use the injected review driver with the actual review tree; native modal input is not certified. Twelve rendered standalone normal/narrow import controls inspected.",
+  "resultFileSha256": "25edce3fbd287f232308d2e96d60df6e391a0dd6d542d39e58e15c6e2e451610",
   "conditionalChecks": [
     {
       "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
@@ -27,14 +27,16 @@
     "godVersion": "0.35.0",
     "godCommit": "86143ac85f94de86e3d94155eae9b7313f199725",
     "odinInspector": "4.0.2.4",
-    "testFramework": "1.8.0"
+    "testFramework": "1.8.0",
+    "commandmentsVersion": "0.53.0",
+    "commandmentsFixtureCommit": "0645c50570d6d6f730bcc9203e430526baa384a1"
   },
   "codex": {
     "cliVersion": "0.162.0-alpha.2",
     "authentication": "Existing ChatGPT sign-in; credentials were not read or copied",
     "model": "Codex CLI default with user configuration excluded; not pinned by Angels",
-    "realVisualSmoke": "Passed: concrete green triangle identified from attached synthetic image without seeding shape/color in filename or context",
-    "limitations": "Images and bounded material main-texture/color previews only; audio and animation excluded. Model confidence and semantic accuracy are not calibrated or guaranteed. Request content uses the account service and its usage."
+    "realVisualSmoke": "Passed: the signed-in CLI matched the synthetic green triangular emblem to VerdantBeacon from the manifest-selected primary GDD. Asset filename was random and additional notes empty.",
+    "limitations": "One synthetic primary-context semantic smoke; accuracy/confidence are not calibrated or guaranteed. Selected Commandments and the complete primary GDD are sent with bounded image/material evidence through the account service and use account usage. Supporting GDDs, audio and animation are excluded."
   },
   "processFixture": {
     "source": "Tools~/Validation/CodexProcessFixture.cs",
@@ -43,26 +45,26 @@
     "accountRequests": 0
   },
   "renderedCaptures": {
-    "angels_540_actions.png": "c12c1b76ead81e81aa32251f0e6877c4d7785ab6592d587d7da9fe22cf1f47f4",
-    "angels_540_codex_actions.png": "f1b30573292497d38e4616f2dc3cd27551d8940dcd100fa1e0c2b3b75b54bd68",
-    "angels_540_codex_connection.png": "50951238700a22896b298d32cf5ea22676fdc6a6d24e48d31b6e8a4179cc2846",
-    "angels_540_codex_context.png": "50951238700a22896b298d32cf5ea22676fdc6a6d24e48d31b6e8a4179cc2846",
-    "angels_540_naming.png": "354ab5dc0471cccc502f0e6caa91fb0cf033d408cfb328f8c7295ec625073fe3",
-    "angels_540_top.png": "c12c1b76ead81e81aa32251f0e6877c4d7785ab6592d587d7da9fe22cf1f47f4",
-    "angels_900_actions.png": "cb6d6b420069181c62972505d266dc975f701f437f44650c723325629d2bf074",
-    "angels_900_codex_actions.png": "9c68f1acd99a8f7afb429da44ff24cedb4a624062225d77b9af0e450bb25290d",
-    "angels_900_codex_connection.png": "09f95f9ac5a589225390c0019fb0d706ed115e50d0a0673fe922133c7b98bdfb",
-    "angels_900_codex_context.png": "cf7af264cafef412a9592f368f8817fc4431c1713b4b7df5c32b6a140e1fb9b6",
-    "angels_900_naming.png": "eb82a435c8fef8cc7920f3c72d09a578797ac1311f15ee3633e15fa46ce5c6c9",
-    "angels_900_top.png": "cb6d6b420069181c62972505d266dc975f701f437f44650c723325629d2bf074"
+    "angels_540_actions.png": "414c887fa2f468e2e186a2f19733c4b6e89bedf831b288bcdad59429eaddc96c",
+    "angels_540_codex_actions.png": "75415bef50df4b0e8788711af495bae73b44032b327e315b4f5f15ebc7c96f62",
+    "angels_540_codex_connection.png": "e7f972aa2d34f43e4cfd43de31c003f13976cf52a1724f24e5acb7e842c67b01",
+    "angels_540_codex_context.png": "e7f972aa2d34f43e4cfd43de31c003f13976cf52a1724f24e5acb7e842c67b01",
+    "angels_540_naming.png": "0fdede82b191340eb3830d1bc0d87059765f5bf67b97a50b15f8edf7b0b517b6",
+    "angels_540_top.png": "414c887fa2f468e2e186a2f19733c4b6e89bedf831b288bcdad59429eaddc96c",
+    "angels_900_actions.png": "d5ccdf2a6ba455e30fb5eab1c4fc52df15cd77c3194180869b612a70011160cd",
+    "angels_900_codex_actions.png": "f687211e837b295fc5a3f96deee50b32cfd9f6654bcfce852653f3c966f85113",
+    "angels_900_codex_connection.png": "df4bfe66ca59fea6e57e04be5b6e75e42c226681b872e750a1581a1554d1ee16",
+    "angels_900_codex_context.png": "bef35d9dda38029f4df193da3837cdb95335f5817ff314ba5187b14951b1ea03",
+    "angels_900_naming.png": "9dde76136a523d808decb138c21b3a5ce23a392ab44b986efdf86cb15ab06e5c",
+    "angels_900_top.png": "d5ccdf2a6ba455e30fb5eab1c4fc52df15cd77c3194180869b612a70011160cd"
   },
   "fixtureWarnings": [
     "Unchanged disposable IntegratedFixture.cs uses obsolete AssetDatabase.ImportPackage; no Angels implementation deprecation warnings were emitted."
   ],
   "unverified": [
-    "Physical desktop input, docking, alternate Editor skin and high DPI acceptance",
-    "Symbolic-link creation cases explicitly skipped on this host",
-    "Live consumer installation; users update manually",
-    "Semantic naming accuracy beyond the synthetic visual smoke test"
+    "Physical desktop input and native modal-button acceptance, docking, alternate Editor skin and high DPI",
+    "Symbolic-link cases explicitly skipped on this host",
+    "Live consumer installation; user installs manually",
+    "Semantic naming accuracy beyond the synthetic primary-vocabulary smoke"
   ]
 }
