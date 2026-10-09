@@ -21,6 +21,7 @@ namespace Geurts.GameForge.Angels.Editor
         [SerializeField, Tooltip("Naming context sent with previews after explicit enablement.")] private string _renameContext = "";
         private bool _renameDraftLoaded;
         private string _codexConnection = "Codex connection not checked.";
+        private AngelsCodexContextStatus _codexProjectContext;
 
         private void DrawAutoSort()
         {
@@ -138,10 +139,13 @@ namespace Geurts.GameForge.Angels.Editor
             var check = new Button(CheckCodexConnection) { text = "Test Codex connection", name = "angels_codex_check" };
             check.AddToClassList("angels-mutation"); section.Add(check);
             section.Add(Wrapped(_codexConnection));
-            var project = AngelsCodexNaming.InspectProjectContext();
-            var projectStatus = new HelpBox((project.Ready ? "Information: " : "Warning: ") + project.Detail, project.Ready ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning)
+            // Cache this explicit view-opening check: progress refreshes must not reread the GDD each frame.
+            var project = _codexProjectContext ??= AngelsCodexNaming.InspectProjectContext();
+            var projectStatus = new HelpBox((project.Ready ? "Information: last context check — " : "Warning: last context check — ") + project.Detail, project.Ready ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning)
                 { name = "angels_codex_project_context" };
             projectStatus.style.borderLeftColor = project.Ready ? ForgeEditorTheme.Text : ForgeEditorTheme.Warning; section.Add(projectStatus);
+            section.Add(new Button(() => { _codexProjectContext = AngelsCodexNaming.InspectProjectContext(); Refresh(); })
+                { text = "Refresh project context", name = "angels_codex_context_refresh" });
             var context = new TextField("Additional naming context (optional)") { value = _renameContext, multiline = true, isDelayed = true, maxLength = 2000, name = "angels_codex_context" };
             context.style.minHeight = 64;
             context.RegisterValueChangedCallback(evt => { _renameContext = evt.newValue; _sortPathsReviewed = false; Refresh(); }); section.Add(context);
