@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Text.RegularExpressions;
 using UnityEditor;
 
 namespace Geurts.GameForge.Angels.Editor
@@ -14,16 +13,15 @@ namespace Geurts.GameForge.Angels.Editor
         internal static string Allocate(string source, string folder, AngelsCodexName proof, IEnumerable<string> reserved = null)
         {
             var used = new HashSet<string>(reserved ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
-            string extension = Path.GetExtension(source), target = folder + "/" + proof.Name + extension;
+            string extension = Path.GetExtension(source);
             bool Occupied(string path) => used.Contains(path) || !string.Equals(source, path, StringComparison.Ordinal) && (File.Exists(path) || File.Exists(path + ".meta") || Directory.Exists(path) || Directory.Exists(path + ".meta") || !string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(path)));
             string[] segments = proof.Name.Split('_');
-            string stem = string.Join("_", segments, 0, 3), original = Path.GetFileNameWithoutExtension(source);
-            // Retain an already allocated identity even if another member of its series was removed.
-            if (Path.GetDirectoryName(source)?.Replace('\\', '/') == folder &&
-                Regex.IsMatch(original, "^" + Regex.Escape(stem) + @"_[0-9]+$") && !used.Contains(source))
-            {
-                proof.Name = original; return source;
-            }
+            string stem = string.Join("_", segments, 0, 3);
+            // A recorded allocation takes precedence on retries; otherwise retain the authored
+            // final number across semantic changes and folder moves. Never infer it from description digits.
+            string version = segments.Length == 4 ? segments[3] : AngelsAssetNames.ExistingVersionNumber(source);
+            proof.Name = version == null ? stem : stem + "_" + version;
+            string target = folder + "/" + proof.Name + extension;
             if (!Occupied(target)) return target;
             // Bound allocation to the largest reviewed current-assets scan; never overwrite on exhaustion.
             for (int number = 1; number <= 16384; number++)

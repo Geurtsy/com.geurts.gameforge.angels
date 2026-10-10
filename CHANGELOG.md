@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.2
+
+Preserve an authored optional numeric version/variety across Codex semantic renaming and combined organization moves. Keep exact padding, description digits, allocated retries, collision protections, GUID metadata and prefab-root correspondence. Existing consent must be reviewed again for the changed naming policy; no startup scan or automatic package installation is added.
+
+
 ## 0.9.1
 
 Codex duplicate names now use the documented optional _VersionNumber (_1, _2 and onward), preserving descriptions, extensions, GUIDs and prefab-root correspondence. Reserved/current destinations remain protected; repeated scans retain numbered names. Filename mode accepts the optional numeric segment. Commandments 0.58.3 / Setup 1.8.1 and fresh automatic review are required.

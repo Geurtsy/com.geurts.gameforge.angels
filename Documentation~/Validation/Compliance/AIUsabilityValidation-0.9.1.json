@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.angels",
+  "packageVersion": "0.9.1",
+  "unityVersion": "6000.6.3f1",
+  "sourceFingerprint": "7068229af4e26c118cc57857b120aecc0f9fefce85db14bb78a79807a71c89db",
+  "testedCandidateCommit": "bce7fe7339e9b31cb01bc3cfdd65c89bc6303684",
+  "recordedUtc": "2026-10-10T08:44:05.941059+00:00",
+  "passed": 338,
+  "failed": 0,
+  "skipped": 2,
+  "examplesCompiled": true,
+  "exampleSource": "Tools~/Examples/AutomationExample.cs",
+  "scope": "Complete Angels Editor regression suite in immutable Git-pinned disposable Unity 6000.6.3f1 Windows fixture. Documented _VersionNumber allocation protects existing asset/meta/folder and reserved case-colliding destinations, preserves meaningful descriptive digits and bounded full descriptions, avoids nested suffixes and retains numbered identities after the original is removed. Real equal Codex import suggestions and explicit current scans preserve original bytes and exact GUID metadata; the FX_Spirits_OrbWavesAndSparks example receives _1 and matching prefab root with retained child file IDs. The 130-file scan verifies numbering beyond 99. Existing audio, cancellation, source/context drift, exclusion, guarded move, structured-output, subprocess and signed-in primary-GDD visual checks remain passing. Native normal/narrow setup/naming/progress captures recorded; physical input and live audio-API semantic accuracy are unverified.",
+  "resultFileSha256": "021329ef6e5ace70d00effc92f1bb86dfb9b1c36abc6589634d4bd0a765af82d",
+  "conditionalChecks": [
+    {
+      "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
+      "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+    },
+    {
+      "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(True)",
+      "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+    }
+  ],
+  "dependencies": {
+    "godVersion": "0.35.0",
+    "godCommit": "86143ac85f94de86e3d94155eae9b7313f199725",
+    "odinInspector": "4.0.2.4",
+    "testFramework": "1.8.0",
+    "commandmentsVersion": "0.58.3",
+    "commandmentsFixtureCommit": "5304cf7776252252b2ad4aa88afb5e76316def3c"
+  },
+  "codex": {
+    "cliVersion": "codex-cli 0.162.0-alpha.17.2",
+    "authentication": "Existing ChatGPT sign-in; credentials were not read or copied",
+    "model": "Codex CLI default with user configuration excluded; not pinned by Angels",
+    "realVisualSmoke": "Passed: the signed-in CLI matched the synthetic green triangular emblem to VerdantBeacon from the manifest-selected primary GDD. Asset filename was random and additional notes empty.",
+    "limitations": "Real signed-in primary-GDD visual smoke passed; controlled audio replies verify ordering, context, preservation and failure/cancel handling. No OpenAI audio API key was configured for live sound identification. Audio API billing/semantic accuracy and confidence are not calibrated or guaranteed; only labelled coverage is supplied. Animation is not played; supporting GDDs are not scanned."
+  },
+  "processFixture": {
+    "source": "Tools~/Validation/CodexProcessFixture.cs",
+    "compiler": "Windows .NET Framework 4 C# compiler",
+    "executableSha256": "1750b76403da78d50859b0354b255a1dbe38b5c36aad4f837c9641e2245cab18",
+    "accountRequests": 0
+  },
+  "renderedCaptures": {
+    "angels_540_actions.png": "c5682c0caaf87a7a2bf19a50f6d2c10531af21041077eb5b4d7cefa4f7d83234",
+    "angels_540_audio_connection.png": "6017fd17bde98674c27c21a211d9f7817dee613c4f30bf437ccf5399a7f9d70a",
+    "angels_540_audio_setup.png": "9fe9d8decc8ea23c04194121ac45f4d38420611b8d44499b34a3e343864858d2",
+    "angels_540_codex_connection.png": "0d740583f4de1f34836035029f4bc2fa8e465757d40961041fb9588f45aeae00",
+    "angels_540_codex_context.png": "0d740583f4de1f34836035029f4bc2fa8e465757d40961041fb9588f45aeae00",
+    "angels_540_ignore_boxes.png": "22ec7d6c8890e4d4baaac9b174e3b2d6a2b785f21cb6d6544c4c2dc0205c6e9f",
+    "angels_540_naming.png": "65e5fa209375ecfb088d6fa8117c172594f7606743e370529b9ff80dbfb9b5e5",
+    "angels_540_rename_progress.png": "df813f003dc355b990895a58688ac5590713ecaf168bf18be780f764947b119c",
+    "angels_540_reorganise_progress.png": "be21effb2dacc4f9d7b64ddab037f9c6ecb52af3b7bf2f9e7e4e172d453f23c6",
+    "angels_540_top.png": "55249da3bf68cf0d94c6f18459908b437e39d3c2d07259b962f613e6f9cab234",
+    "angels_900_actions.png": "7c0399091920fddf1175bf613f8f0c0e98c3a6f6c17c6d84f84c635975f40242",
+    "angels_900_audio_connection.png": "67655ee00507fffb2a831104c160c234a3edb1a0510e796dce1037805478a653",
+    "angels_900_audio_setup.png": "1c95fd3b66395a43d5be6da4c8960857e555cc4f1e7269b0a2c16a3a71d39fd4",
+    "angels_900_codex_connection.png": "5a2848a497c6435929db2da3d46e19d3de876a6d43beac25fea4e339388e3f10",
+    "angels_900_codex_context.png": "5a2848a497c6435929db2da3d46e19d3de876a6d43beac25fea4e339388e3f10",
+    "angels_900_ignore_boxes.png": "bd61663b17aea8b1217cdf74585707ce2dc952f58e6b10f48feb3841611be964",
+    "angels_900_naming.png": "1be1b320fb3764f19c8d9637451f900adce8da37c208521ea87ee1323c3402d8",
+    "angels_900_rename_progress.png": "2d6d9e4221693cea289a73bf0344df06a60c61563af2b2539f108743db0e8aae",
+    "angels_900_reorganise_progress.png": "31b930f0a15c4ee3843bace4d603f2e32751bf0325dcf39d9b7bcfa16ee2c13c",
+    "angels_900_top.png": "d8d1a886536e946897d1cf32665d45b4c14b3a9612470f23ddb0d7f304d7ae32"
+  },
+  "fixtureWarnings": [
+    "Existing unrelated Assets/Editor/IntegratedFixture.cs uses deprecated ImportPackage; no changed Angels source deprecation warnings."
+  ],
+  "unverified": [
+    "Live OpenAI audio API identification and billing acceptance: no configured API key; semantic accuracy is not calibrated",
+    "Physical desktop/modal input, alternate skin, docking and high DPI",
+    "Conditional symbolic-link cases without host privilege",
+    "Live consumer installation; adoption remains manual",
+    "Dedicated MP3/OGG/AIFF and multichannel acceptance beyond the tested WAV/stereo/streaming fixtures"
+  ],
+  "publicationReady": true,
+  "upstreamComplianceValidation": {
+    "file": "Documentation~/Validation/Compliance/AIUsabilityValidation-0.7.1.json",
+    "sha256": "4aeec15a6e62de84f198a8b8586156d29cfcff5f240ddc5aa123f5d14e4b4bcc",
+    "version": "0.7.1",
+    "integratedMainCommit": "7fbcb8c84fa9332586c948c70d449cc3684415ee"
+  },
+  "previousReleaseEvidence": {
+    "file": "Documentation~/Validation/Compliance/AIUsabilityValidation-0.9.0.json",
+    "sha256": "3de07b403edc7256a95aa32c09f04812e5dad52d1f5abfa83f1efb2287818500",
+    "version": "0.9.0"
+  },
+  "validationRuns": [
+    {
+      "run": 15,
+      "passed": 262,
+      "failed": 0,
+      "skipped": 2,
+      "resultSha256": "96f5fdff17331381711249b3dd7cc68cadbf81b99fd422f61a1a1de7e6506e97",
+      "candidate": "54610464321edea221eacc92a14bccda6373b004",
+      "scope": "All Geurts.GameForge.Angels.Tests checks, including duplicate/import/current scan and audio regressions.",
+      "sourceFingerprint": "54eee551ac796f4c860d7ebd930d9138c7597cb1769f8c1441135b95c548738d"
+    },
+    {
+      "run": 16,
+      "passed": 338,
+      "failed": 0,
+      "skipped": 2,
+      "resultSha256": "021329ef6e5ace70d00effc92f1bb86dfb9b1c36abc6589634d4bd0a765af82d",
+      "candidate": "54610464321edea221eacc92a14bccda6373b004",
+      "scope": "Complete Angels Editor test assembly, including guides, theme and owner regressions. Same immutable candidate and complete documentation snapshot as run 15.",
+      "sourceFingerprint": "54eee551ac796f4c860d7ebd930d9138c7597cb1769f8c1441135b95c548738d"
+    },
+    {
+      "run": 17,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "resultSha256": "319c8517d2f6ba6d30759e41077e3f83bd6f54427d9b8cd5962250466882cbb8",
+      "candidate": "bce7fe7339e9b31cb01bc3cfdd65c89bc6303684",
+      "scope": "Current immutable candidate compilation, supported example compilation and focused duplicate tests. Only C# difference from full-suite candidate is a missing XML parameter comment added to the duplicate fixture; runtime and Editor implementation are identical. Also corrects capability documentation prerequisites.",
+      "sourceFingerprint": "7068229af4e26c118cc57857b120aecc0f9fefce85db14bb78a79807a71c89db"
+    }
+  ],
+  "audioAnalysis": {
+    "model": "gpt-audio-1.5",
+    "endpoint": "https://api.openai.com/v1/chat/completions",
+    "transport": "Production HTTP path with controlled message handler; no live API request",
+    "credentialStorage": "Windows Credential Manager; private per-test targets removed; production target untouched",
+    "coverage": "24 kHz 16-bit PCM, preserved stereo; <=45-second full clip or three15-second start/middle/end excerpts. First two channels only for multichannel, labelled.",
+    "realApiAcceptance": "Unavailable: no audio API key configured; no claim of live semantic accuracy",
+    "timeouts": "30-second local decode; separate 120-second API and Codex bounds",
+    "sourceGuidance": "https://developers.openai.com/api/docs/guides/audio-chat-completions"
+  },
+  "renderedReview": {
+    "inspected": [
+      "angels_540_actions.png",
+      "angels_900_actions.png",
+      "angels_540_naming.png",
+      "angels_900_naming.png",
+      "angels_540_rename_progress.png",
+      "angels_900_rename_progress.png",
+      "angels_540_codex_context.png"
+    ],
+    "result": "Updated numeric duplicate guidance wraps without overlap at normal/narrow widths; renaming/reorganising controls and measured bars remain separate and reachable. Existing boxes/context retained.",
+    "unverified": "Physical mouse/keyboard, alternate skins, docking and high DPI."
+  },
+  "duplicateNames": {
+    "format": "TYPE_Category_Description_VersionNumber",
+    "allocation": "First free positive integer from 1 through 16384; extension retained; no overwrites or nested numbers",
+    "stability": "Matching existing numbered source remains unchanged on repeat scans even if the unsuffixed original was removed",
+    "authority": "Commandments 0.58.3 / Naming 0.1.5 / Setup 1.8.1",
+    "consent": "Policy identity changed; old automatic consent must be reviewed again"
+  }
+}

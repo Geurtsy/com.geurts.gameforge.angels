@@ -29,7 +29,7 @@ namespace Geurts.GameForge.Angels.Editor
         internal AngelsRenameRules Copy() => new AngelsRenameRules { Category = Category, Images = Images, Audio = Audio,
             Source = Source, CodexExecutable = CodexExecutable, CodexContext = CodexContext, AnalyseAudio = AnalyseAudio, AudioCredentialIdentity = AudioCredentialIdentity };
         internal string Identity => Category + "|" + (int)Images + "|" + (int)Audio + (Source == ANGELS_NAMING_SOURCE.FILENAME ? "" :
-            "|estimated_segments_v4_numbered_duplicates|" + (int)Source + "|" + (CodexExecutable ?? "").Length + ":" + CodexExecutable + "|" + (CodexContext ?? "").Length + ":" + CodexContext +
+            "|estimated_segments_v5_preserved_versions|" + (int)Source + "|" + (CodexExecutable ?? "").Length + ":" + CodexExecutable + "|" + (CodexContext ?? "").Length + ":" + CodexContext +
             (AnalyseAudio ? "|audio:" + AngelsAudioAnalysis.Model + "|" + AngelsAudioAnalysis.SamplingPolicy + "|" + AudioCredentialIdentity : ""));
         internal void Validate()
         {
@@ -148,6 +148,14 @@ namespace Geurts.GameForge.Angels.Editor
                 original.Any(character => character > 127) || original.Contains("(") || original.Contains(")"))
                 throw new InvalidOperationException("Legacy prefixes, non-ASCII identities and generated duplicate suffixes need a separately authored name.");
             return null;
+        }
+        internal static string ExistingVersionNumber(string path)
+        {
+            string original = Path.GetFileNameWithoutExtension(path);
+            string[] parts = original.Split('_');
+            return parts.Length == 4 && _structured.IsMatch(original) && original.Length <= 134 &&
+                AngelsAssetClassification.Types(path).Contains(parts[0]) && parts[1].Length <= 40 &&
+                !AngelsRenameRules.Placeholder(parts[1]) && ValidDescription(parts[2]) ? parts[3] : null;
         }
         internal static bool ValidDescription(string description) => description != null && Regex.IsMatch(description, @"^[A-Z][A-Za-z0-9]{0,79}$") &&
             !AngelsRenameRules.Placeholder(description) && !Regex.IsMatch(description, @"^(?:Asset|Image|Texture|Material|Unknown|Untitled)[0-9]*$", RegexOptions.IgnoreCase);

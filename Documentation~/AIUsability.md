@@ -57,7 +57,7 @@ See [the setup-first workflow, data sharing and safeguards](../README.md#automat
 
 ## Duplicate names
 
-Codex still estimates Type, Category and Description. Angels locally resolves occupied destinations as `TYPE_Category_Description_1`, then `_2` and onward using the first available positive number. Existing asset files, metadata, folders and pending destinations are protected. Existing numbered names remain stable on repeat scans, even when the unsuffixed original was removed; a collision never creates nested numbers. Descriptive digits are retained. Prefab roots match the final numbered filename through Unity. Earlier completed files remain after cancellation or failure. Allocation is bounded to 16384 alternatives. Requires **Commandments 0.58.3 / Setup 1.8.1**; update guidance and review automatic enablement again after upgrading. Filename mode recognises documented numbered names and retains its narrower collision reporting.
+Codex still estimates Type, Category and Description. Angels locally resolves occupied destinations as `TYPE_Category_Description_1`, then `_2` and onward using the first available positive number. Existing asset files, metadata, folders and pending destinations are protected. An existing canonical final numeric segment is retained exactly (including existing padding) when Codex changes Type, Category or Description or organization changes the destination folder. For example, `FX_Project_RawEffect_7` may become `FX_Spirits_OrbWavesAndSparks_7`; the prefab root matches. A collision with that numbered destination uses the first free number and reports the change without overwriting. Digits inside Description, such as `Sparks2D`, never supply a version. Number preservation remains subject to the existing name/path bounds; invalid or overlong proposals stop before mutation. Existing numbered names remain stable on repeat scans, even when the unsuffixed original was removed; a collision never creates nested numbers. Descriptive digits are retained. Prefab roots match the final numbered filename through Unity. Earlier completed files remain after cancellation or failure. Allocation is bounded to 16384 alternatives. Requires **Commandments 0.58.3 / Setup 1.8.1**; update guidance and review automatic enablement again after upgrading. Filename mode recognises documented numbered names and retains its narrower collision reporting.
 
 ## Actual audio analysis (optional)
 
@@ -138,7 +138,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.9.1",
+  "packageVersion": "0.9.2",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0",
     "com.unity.modules.audio": "1.0.0",

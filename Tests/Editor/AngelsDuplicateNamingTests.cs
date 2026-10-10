@@ -63,6 +63,85 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(proof.Name, Is.EqualTo("MAT_Project_OrbWavesAndSparks_7"));
         }
 
+        /// <summary>Authored versions survive semantic recategorization and destination-folder changes.</summary>
+        /// <param name="number">The exact decimal segment to preserve, including existing padding.</param>
+        [TestCase("7"), TestCase("007"), TestCase("0")]
+        public void ExistingVersionSurvivesSemanticAndFolderChanges(string number)
+        {
+            string source = Material(name: "MAT_Project_OrbWavesAndSparks_" + number);
+            string folder = _source + "/Destination"; CreateFolder(folder);
+            var proof = new AngelsCodexName { Name = "MAT_Spirits_Sparks2D", Reason = "Observed effect" };
+            Assert.That(AngelsNamingDestination.Allocate(source, folder, proof), Is.EqualTo(folder + "/MAT_Spirits_Sparks2D_" + number + ".mat"));
+            Assert.That(proof.Name, Is.EqualTo("MAT_Spirits_Sparks2D_" + number));
+            Assert.DoesNotThrow(() => AngelsAssetNames.ValidateCodexName(source, CodexRules(), proof.Name));
+            Assert.That(File.Exists(source), Is.True);
+        }
+
+        /// <summary>Only an existing canonical final number supplies a version; descriptive digits remain semantic text.</summary>
+        /// <param name="original">The source identity whose digits must not become a version.</param>
+        [TestCase("MAT_Project_Sparks2D"), TestCase("raw effect 7"), TestCase("MAT_Project_Sparks_Final"), TestCase("MAT_Project_Sparks_1_2")]
+        public void NonVersionDigitsDoNotBecomeNumericSuffixes(string original)
+        {
+            string source = Material(name: original);
+            var proof = new AngelsCodexName { Name = "MAT_Spirits_Sparks2D", Reason = "Observed effect" };
+            Assert.That(AngelsNamingDestination.Allocate(source, _source, proof), Is.EqualTo(_source + "/MAT_Spirits_Sparks2D.mat"));
+        }
+
+        /// <summary>A colliding authored version gets a reported free number without overwriting or nesting.</summary>
+        [Test] public void ExistingVersionCollisionUsesFreeNumberAndStableRetry()
+        {
+            string source = Material(name: "MAT_Project_OrbWavesAndSparks_7");
+            string occupied = Material(name: "MAT_Spirits_Sparks2D_7"); byte[] bytes = File.ReadAllBytes(occupied);
+            var proof = new AngelsCodexName { Name = "MAT_Spirits_Sparks2D", Reason = "Observed effect" };
+            string allocated = AngelsNamingDestination.Allocate(source, _source, proof);
+            Assert.That(allocated, Is.EqualTo(_source + "/MAT_Spirits_Sparks2D_1.mat"));
+            Assert.That(proof.Reason, Does.Contain("Duplicate name resolved with version 1"));
+            Assert.That(AngelsNamingDestination.Allocate(source, _source, proof), Is.EqualTo(allocated));
+            Assert.That(File.ReadAllBytes(occupied), Is.EqualTo(bytes));
+        }
+
+        /// <summary>Preserved numbers never cause an overlong semantic name to bypass the existing validation gate.</summary>
+        [Test] public void PreservedVersionRemainsSubjectToNameBounds()
+        {
+            string source = Material(name: "MAT_Project_Sparks_" + new string('7', 80));
+            var proof = new AngelsCodexName { Name = "MAT_" + new string('A', 40) + "_" + new string('B', 80), Reason = "Observed effect" };
+            AngelsNamingDestination.Allocate(source, _source, proof);
+            Assert.Throws<InvalidOperationException>(() => AngelsAssetNames.ValidateCodexName(source, CodexRules(), proof.Name));
+            Assert.That(File.Exists(source), Is.True);
+        }
+
+        /// <summary>Opted-in imports retain a canonical number while Codex changes semantic segments and organization moves the asset.</summary>
+        [UnityTest] public IEnumerator AutomaticNamingAndSortingPreserveExistingVersion()
+        {
+            AngelsCodexInput captured = null;
+            AngelsCodexNaming.TransportForTests = (input, token) => { captured = input; return Task.FromResult(GoodReply()); };
+            CreateFolder(_source + "/Incoming"); Enable(); EnableCodex();
+            string source = Icon(_source + "/Incoming", "TEX_Project_RawIcon_7"), guid = AssetDatabase.AssetPathToGUID(source);
+            byte[] meta = File.ReadAllBytes(source + ".meta"); yield return FinishCodex();
+            string target = AssetDatabase.GUIDToAssetPath(guid);
+            Assert.That(target, Is.EqualTo("Assets/_Project/Art/Textures/TEX_UserInterface_GreenTriangle_7.png"), NamingStatus());
+            Assert.That(File.ReadAllBytes(target + ".meta"), Is.EqualTo(meta));
+            Assert.That(captured.Prompt, Does.Contain("retain an existing canonical final numeric segment"));
+        }
+
+        /// <summary>Explicit current-assets inference retains the FX version in filename and prefab root with exact GUID metadata.</summary>
+        [UnityTest] public IEnumerator CurrentPrefabNamingPreservesExistingVersionAndReferences()
+        {
+            UsePrimaryScope(); string incoming = _source + "/FX_Project_RawEffect_7.prefab";
+            var instance = new GameObject("AuthoredEffect"); instance.AddComponent<ParticleSystem>(); new GameObject("Sparks").transform.SetParent(instance.transform);
+            try { PrefabUtility.SaveAsPrefabAsset(instance, incoming); } finally { Object.DestroyImmediate(instance); } Track(incoming);
+            string guid = AssetDatabase.AssetPathToGUID(incoming); byte[] meta = File.ReadAllBytes(incoming + ".meta");
+            var child = AssetDatabase.LoadAssetAtPath<GameObject>(incoming).transform.GetChild(0);
+            Assert.That(AssetDatabase.TryGetGUIDAndLocalFileIdentifier(child, out string childGuid, out long childId), Is.True);
+            IgnoreOutsideTestScope(); AngelsCodexNaming.TransportForTests = (_, __) => Task.FromResult(GoodReply("OrbWavesAndSparks", "FX", "Spirits"));
+            Assert.That(AngelsAssetBatch.RenameCurrent(CodexRules(), true), Is.True); yield return FinishAssetBatch();
+            string target = _source + "/FX_Spirits_OrbWavesAndSparks_7.prefab";
+            Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(target));
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(target); Assert.That(prefab.name, Is.EqualTo("FX_Spirits_OrbWavesAndSparks_7"));
+            Assert.That(AssetDatabase.TryGetGUIDAndLocalFileIdentifier(prefab.transform.GetChild(0), out string afterGuid, out long afterId), Is.True);
+            Assert.That(afterGuid, Is.EqualTo(childGuid)); Assert.That(afterId, Is.EqualTo(childId)); Assert.That(File.ReadAllBytes(target + ".meta"), Is.EqualTo(meta));
+        }
+
         /// <summary>Filename formatting preserves documented numeric versions while rejecting arbitrary extra segments.</summary>
         [Test] public void FilenameModeRetainsDocumentedVersionNumber()
         {
