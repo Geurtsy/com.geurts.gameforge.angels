@@ -16,8 +16,8 @@ namespace Geurts.GameForge.Angels.Editor
     /// <summary>Seven project workflows with deliberate actions and an explicitly enabled, saved new-import policy. Opening/selection inspect only.</summary>
     public sealed partial class AngelsWindow : EditorWindow
     {
-        private static readonly string[] Tools = { "Project folders", "Asset organization", "Project Git", "Unity ignore rules", "Codex guide", "Game design context", "FMOD Git attributes" };
-        [SerializeField] private int _tool;
+        private static readonly string[] _tools = { "Project folders", "Asset organization", "Project Git", "Unity ignore rules", "Codex guide", "Game design context", "FMOD Git attributes" };
+        [SerializeField, Tooltip("The selected Angels workflow; opening a workflow does not apply it.")] private int _tool;
         private CommandmentsReadiness _foundation;
         private VisualElement _content;
         private HelpBox _status, _result;
@@ -43,9 +43,10 @@ namespace Geurts.GameForge.Angels.Editor
         [MenuItem("Tools/Geurts Game Forge/Angels", priority = 22), BrickEditorMenu(AngelsOperations.PackageId)]
         public static void Open() => OpenTool(0);
         /// <summary>Opens a selected owning tool without applying it.</summary>
+        /// <param name="tool">The zero-based workflow index: folders, assets, Git, ignore, guide, design or FMOD attributes.</param>
         public static void OpenTool(int tool)
         {
-            if (tool < 0 || tool >= Tools.Length) throw new ArgumentOutOfRangeException(nameof(tool));
+            if (tool < 0 || tool >= _tools.Length) throw new ArgumentOutOfRangeException(nameof(tool));
             var window = ForgeEditorTheme.OpenWindow<AngelsWindow>(new Vector2(540, 440)); window.titleContent = new GUIContent("Forge Angels"); window._tool = tool;
             window.Refresh();
         }
@@ -84,8 +85,8 @@ namespace Geurts.GameForge.Angels.Editor
             var page = new VisualElement(); page.AddToClassList("forge-page"); scroll.Add(page);
             page.Add(Wrapped("GEURTS  /  GAME FORGE", "forge-eyebrow")); page.Add(Wrapped("Angels project tools", "forge-title"));
             page.Add(Wrapped("Choose an independent workflow. Project artifacts remain yours when Angels is disabled or removed."));
-            var choice = new DropdownField("Tool", Tools.ToList(), Math.Max(0, Math.Min(_tool, Tools.Length - 1))) { name = "angels-tool" };
-            choice.RegisterValueChangedCallback(evt => { _tool = Tools.ToList().IndexOf(evt.newValue); Refresh(); }); page.Add(choice);
+            var choice = new DropdownField("Tool", _tools.ToList(), Math.Max(0, Math.Min(_tool, _tools.Length - 1))) { name = "angels-tool" };
+            choice.RegisterValueChangedCallback(evt => { _tool = _tools.ToList().IndexOf(evt.newValue); Refresh(); }); page.Add(choice);
             _status = new HelpBox("Local guidance not checked.", HelpBoxMessageType.Info) { name = "angels-foundation" }; page.Add(_status);
             page.Add(new Button(CommandmentsIntegration.OpenWindow) { text = "Open Commandments in God" });
             page.Add(new Button(Refresh) { text = "Recheck selected tool", name = "angels-recheck" });
@@ -103,7 +104,7 @@ namespace Geurts.GameForge.Angels.Editor
             _status.text = _foundation.Reason + (AngelsOperations.UnavailableReason == null ? "" : "\n" + AngelsOperations.UnavailableReason);
             _status.messageType = _foundation.Ready ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning;
             _content.Clear();
-            _content.Add(Wrapped(Tools[_tool], "forge-card-title"));
+            _content.Add(Wrapped(_tools[_tool], "forge-card-title"));
             var help = new Foldout { text = "Help", value = false, name = "angels-tool-help" };
             help.Add(Wrapped(HelpForTool(_tool))); _content.Add(help);
             try
@@ -126,7 +127,7 @@ namespace Geurts.GameForge.Angels.Editor
         {
             const string prerequisite = "Enable Angels in God and acquire compatible local Commandments first. ";
             string[] usage = {
-                "Create only the approved missing full-project folders. Example: create the structure before reviewing material destinations. Existing contents remain intact. Resolve occupied files or linked/case-colliding paths before retrying. Bootstrap remains a separate God action.",
+                "Before every folder setup run, including reruns, open Commandments in God and choose Update Geurts Game Forge Commandments. Accept its fresh cancel-default confirmation and wait for verified success for the documentation folder and all three AI routes. A metadata check, package update or saved automatic consent is insufficient. If Update is cancelled, fails or is unavailable offline, defer folder setup. Then return here and create only the approved missing full-project folders from that complete snapshot. Example: create the structure before reviewing material destinations. Existing contents remain intact. Resolve occupied files or linked/case-colliding paths before retrying. Bootstrap remains a separate God action.",
                 "Organization is off by default. Set up Codex and primary game context, create destination folders, then choose an existing first-party source folder and review name/path contracts. Green means Complete; red means Incomplete. Review and enable Codex organization enables naming and sorting together. Codex reads the local Commandments and registered primary Game Design Document, then chooses Type, Category and Description for all eligible non-code assets, including images and audio. Incoming moves and moved-folder descendants are included; assets present when enabled and reimports stay in place. Scripts, vendors and fixed Bootstrap identities are preserved. Prefab roots follow the final filename through Unity. Confident concrete suggestions apply automatically; uncertainty and collisions skip visibly. Audio uses filename/clip metadata and is not listened to or transcribed. Account usage and exact shared documents are reviewed before enablement. One request runs at a time, with a two-minute timeout and 128 pending assets maximum. Changed context, unsafe state or failures pause for fresh review without paid retries. Disable cancels queued work; earlier moves remain. Filename mode supplies the narrower legacy formatter with explicit category/image/audio choices. Existing content has the separate selected-assets preview/apply workflow with per-row path review. Public APIs include AngelsAutoSort.EnableOrganization, Inspect, Enable and Disable; AngelsAutoRename.Inspect, PreviewName, Enable and Disable; AngelsCodexNaming.InspectProjectContext and CheckConnectionAsync; AngelsAssetMoves.Preview and Apply.",
                 "Inspect Git availability and repository ownership. If the active Unity project has no current or enclosing repository, review local initialization with main as its default branch. Example: create metadata for a new project. This does not stage files, commit or create a remote. Existing repositories receive inspection only. Public extension: AngelsGit.",
                 "Install the approved Unity ignore payload only when the project-root file is absent. Example: protect generated Unity files before your own first commit. Existing differing rules are preserved and require manual review; an equivalent file needs no write.",
@@ -162,6 +163,8 @@ namespace Geurts.GameForge.Angels.Editor
         { if (this == null || _result == null) return; _result.text = message; _result.messageType = failed ? HelpBoxMessageType.Error : HelpBoxMessageType.Info; _result.style.display = DisplayStyle.Flex; }
         private void DrawFolders()
         {
+            _content.Add(new HelpBox("Before every run, including reruns: open Commandments in God, choose Update Geurts Game Forge Commandments, accept its fresh confirmation and wait for verified four-target success. Then return and create folders from that complete snapshot. A check, package update or saved automatic consent is insufficient. Cancelled, failed or offline Update means defer folder setup.", HelpBoxMessageType.Info) { name = "angels_folder_update_guidance" });
+            _content.Add(new Button(CommandmentsIntegration.OpenWindow) { text = "Open Commandments in God", name = "angels_open_commandments" });
             string[] paths = ForgeProjectLayout.Read(ProjectRoot);
             foreach (string path in paths) _content.Add(Wrapped((Directory.Exists(ForgeProjectPaths.SafePath(ProjectRoot, path)) ? "Exists · " : "Create · ") + path));
             _content.Add(Wrapped("Create only the approved missing folders. Existing files, folders, timestamps and obsolete roots are preserved."));

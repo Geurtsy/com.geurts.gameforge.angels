@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Angels
 
-Release 0.7.0. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.7.1. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -29,7 +29,7 @@ Omit `targets` for an owner-wide source inspection. An explicitly empty collecti
 
 | Operation | Explicit input | Dispatch |
 |---|---|---|
-| `create_folders` | No inputs. Active project; creates only missing approved folders. | Execute |
+| `create_folders` | No inputs. Before each run, complete a fresh confirmed God Commandments Update and wait for verified four-target success; then execute this separate create-only action. Cancellation, failure or offline Update defers setup. | Execute |
 | `install_root_guide` | No inputs. Exact active project-root AGENTS.md managed block. | Execute; explicit confirmation |
 | `install_selected_guide` | Argument `target`: exact selected AGENTS.md file path. | Execute; explicit overwrite confirmation |
 | `install_git_ignore` | No inputs. Active project-root .gitignore. | Execute; explicit confirmation |
@@ -112,7 +112,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.7.0",
+  "packageVersion": "0.7.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0"
   }
