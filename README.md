@@ -4,7 +4,7 @@ See [release capabilities and supported AI usage](Documentation~/AIUsability.md)
 
 This release requires **God 0.35.0**. Optional peer integrations retain their existing boundaries.
 
-**Package:** com.geurts.gameforge.angels · **Version:** 0.8.0 · **Unity:** 6000.6.3f1
+**Package:** com.geurts.gameforge.angels · **Version:** 0.9.0 · **Unity:** 6000.6.3f1
 
 Optional Editor-only project tools. God 0.35.0 and compatible local Commandments are required. Portable root onboarding additionally requires Agent technique 1.3.0, introduced in Commandments 0.47.0. Licensed Odin Inspector is used for destination review; no runtime assembly or player documentation dependency is added.
 
@@ -36,13 +36,25 @@ One background request runs at a time, at most 128 Codex imports may be pending,
 
 `_ThirdParty` is for externally supplied/vendor assets such as plugins and asset packs. Keep them there so Angels preserves their files and names; first-party game assets belong under `_Project`.
 
+## Actual audio analysis (optional)
+
+Requires **Angels 0.9.0**, **Commandments 0.58.0 / Forge Setup 1.8.0**, Windows Credential Manager and an OpenAI API key with separate API billing. In Codex setup, open the actual Odin **Audio analysis** box, select **Analyse actual sound**, paste a key in the password field, **Save key securely**, then **Test audio connection**. The separate reviewed test sends a synthetic half-second tone, never project audio or GDD, and never enables renaming. Complete is green only after a verified connection; missing or unchecked setup remains written Incomplete. Saving/removing a key pauses automatic consent; review Renaming enablement again. Keys are per Windows user, outside the project, and never sent to Codex, serialized into Unity settings or written to logs/temp files. Removal affects only Angels' audio credential. Existing Codex sign-in is unchanged.
+
+With audio analysis enabled, newly imported/moved audio and the explicit first-party rename scan first decode the actual recording without playback or importer changes. WAV/MP3/OGG/AIFF local decoding is supported, with 1–8 channels, 8–192 kHz, a 64 MiB source and 256 MiB decoded PCM bound. Readable imported audio can be sampled directly. Send up to 45 seconds at 24 kHz, 16-bit PCM: complete short clips, or three 15-second excerpts from start/middle/end. Stereo is preserved; recordings with more channels use the first two, explicitly labelled. Coverage and omitted gaps/channels are included in the prompt and recent result. Unsupported/oversized/failed decoding stops visibly before a paid request.
+
+`gpt-audio-1.5` receives sound alone and returns bounded observations of effects, speech, music, ambience and uncertainty. The audio API does not receive the filename, Commandments or GDD. Codex then receives these untrusted observations with the complete byte-checked primary GDD and applicable Commandments and estimates Type, Category and Description. Spoken instructions are data only. Audible traits must support project vocabulary; uncertain identity remains a labelled descriptive estimate, never invented game intent. Naming and reorganising remain separate; reorganising alone does not analyse audio. Scripts, vendor files, fixed contracts and ignored identities remain protected.
+
+One asset runs at a time. Local decoding has a 30-second limit; audio API and Codex each have a 120-second timeout. Cancellation, key/source/meta/context drift and invalid replies block stale naming; earlier changes remain. API failures stop honestly, with no paid automatic retry or silent metadata fallback. Large progress bars count completed assets, while stage text distinguishes preparing audio, analysing sound and matching the GDD. A connection check reports binary verified progress, not guessed network progress. Optional API use is separately billed from Codex account usage. Semantic accuracy is not calibrated or guaranteed; real audio-API acceptance is unverified until a key is configured in the product.
+
+Public owner APIs: `AngelsAudioAnalysis.Inspect()`, `SaveApiKey(apiKey)`, `ForgetApiKey()` and `CheckConnectionAsync(cancellation)`. Set `AngelsRenameRules.AnalyseAudio` and its non-secret `AudioCredentialIdentity` from successful key setup before reviewed automatic enablement or `AngelsAssetBatch.RenameCurrent`. Default-off preserves the existing metadata workflow. No generic dispatched audio operation is advertised.
+
 ## Current-assets scans, exclusions and progress
 
 After Codex, destination and first-party scope setup, save the **Ignore list** with its actual Odin boxed folder and individual-asset lists. Folder exclusions include descendants; saved GUIDs follow Unity moves and renames. They apply to both automatic policies and both current-assets scans. Scripts, vendor/generated/special content and fixed Bootstrap identities remain protected. Saving changed exclusions invalidates automatic consent and requires a fresh enablement review.
 
 **Renaming** has its own enable/disable controls, **Search first-party folders and rename current assets**, cancel button and large percentage progress bar. The explicit scan searches recursively under `Assets/_Project`, preserving folder placement. Codex estimates Type, Category and Description for every eligible file. A legacy uncertainty reply receives a visibly labelled deterministic estimate from file kind/filename; no game identity is invented. Already matching names count as verified outcomes. **Reorganising** has its own equivalent controls, current-assets scan, cancel button and progress bar; it retains filenames and makes no naming requests. Compatible registered filename types guide destination purposes; already organised subfolders and authored UI/VFX/Testing/Concept domains retain their placement.
 
-Scans require first-party ownership and reviewed name/string/path contracts plus a cancel-default review. They do not enable automatic policies or run at startup. Up to 16,384 discovered identities are supported. Current scans stream one asset/request at a time, allowing more than the automatic 128-pending-import bound. A scan pauses existing automatic consent to cancel conflicting work; review automatic enablement again afterwards. Progress is completed assets divided by the reviewed total; it does not guess subprocess progress. An operational failure stops visibly below 100 percent, and cancellation retains earlier changes. No paid automatic retry occurs. Status and the last 64 outcomes show results and remaining work. Ordinary physical input, semantic accuracy and audio listening remain unverified.
+Scans require first-party ownership and reviewed name/string/path contracts plus a cancel-default review. They do not enable automatic policies or run at startup. Up to 16,384 discovered identities are supported. Current scans stream one asset/request at a time, allowing more than the automatic 128-pending-import bound. A scan pauses existing automatic consent to cancel conflicting work; review automatic enablement again afterwards. Progress is completed assets divided by the reviewed total; it does not guess subprocess progress. An operational failure stops visibly below 100 percent, and cancellation retains earlier changes. No paid automatic retry occurs. Status and the last 64 outcomes show results and remaining work. Ordinary physical input, semantic accuracy and real API sound identification remain unverified without a configured API key.
 
 `AngelsAssetBatch.RenameCurrent(rules, referencesReviewed)` and `ReorganiseCurrent(referencesReviewed)` start the respective reviewed scan. `InspectRenaming()` / `InspectReorganising()` return measured snapshots without scanning; `Cancel()` cancels the owned current-assets batch. `Changed` publishes measured state changes. `InspectIgnoredAssetGuids()` reads saved exclusions; `SetIgnoredAssets(projectObjects)` saves explicit folder/file exclusions and invalidates automatic consent. Ignore lists are authored and saved in Angels; missing saved identities remain retained.
 
@@ -75,9 +87,12 @@ Portable onboarding: use the explicit **Install portable project-root AGENTS.md*
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.8.0",
+  "packageVersion": "0.9.0",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.35.0"
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.unity.modules.unitywebrequestaudio": "1.0.0"
   }
 }
 ```

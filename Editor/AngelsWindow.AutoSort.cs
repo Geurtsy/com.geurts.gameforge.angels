@@ -34,7 +34,8 @@ namespace Geurts.GameForge.Angels.Editor
             var state = AngelsAutoSort.Inspect();
             var renameState = AngelsAutoRename.Inspect();
             if (!_renameDraftLoaded) { _renameCategory = renameState.Rules.Category; _renameImages = renameState.Rules.Images; _renameAudio = renameState.Rules.Audio;
-                _renameSource = renameState.Enabled ? renameState.Rules.Source : ANGELS_NAMING_SOURCE.CODEX; _renameCodex = renameState.Rules.CodexExecutable; _renameContext = renameState.Rules.CodexContext; _renameDraftLoaded = true; }
+                _renameSource = renameState.Enabled ? renameState.Rules.Source : ANGELS_NAMING_SOURCE.CODEX; _renameCodex = renameState.Rules.CodexExecutable; _renameContext = renameState.Rules.CodexContext;
+                _analyseAudio = renameState.Rules.AnalyseAudio; _audioCredentialIdentity = renameState.Rules.AudioCredentialIdentity; _renameDraftLoaded = true; }
             if (string.IsNullOrEmpty(_sortFolder)) { _sortFolder = state.Settings.SourceFolder; _sortRecursive = state.Settings.IncludeSubfolders; }
             if (_renameSource == ANGELS_NAMING_SOURCE.CODEX) DrawCodexNaming(_content);
             DrawOrganizationDestination(_content);
@@ -167,14 +168,14 @@ namespace Geurts.GameForge.Angels.Editor
             var results = new Foldout { text = "Current-assets results (" + state.Results.Length + ")", value = false }; foreach (string result in state.Results) results.Add(Wrapped(result)); parent.Add(results);
         }
         private AngelsRenameRules DraftRenameRules() => new AngelsRenameRules { Category = _renameCategory, Images = _renameImages, Audio = _renameAudio,
-            Source = _renameSource, CodexExecutable = _renameCodex, CodexContext = _renameContext };
+            Source = _renameSource, CodexExecutable = _renameCodex, CodexContext = _renameContext, AnalyseAudio = _analyseAudio, AudioCredentialIdentity = _audioCredentialIdentity };
         private void DrawCodexNaming(VisualElement parent)
         {
             var project = _codexProjectContext ??= AngelsCodexNaming.InspectProjectContext();
             var section = new Foldout { text = "1. Codex setup and game context", value = true, viewDataKey = "angels_codex_naming" };
             section.AddToClassList("forge-card");
             SetupOutline(section, _codexConnected && project.Ready, _codexChecking); parent.Add(section);
-            var warning = new HelpBox("Warning: Codex receives bounded asset evidence, images when available, audio clip metadata, Commandments and the primary game document through your existing sign-in. This uses account usage. It chooses Type, Category and Description; best estimates apply automatically after review. Audio is not listened to or transcribed; animation is not played. Uncertain identities receive a labelled best estimate in Recent results.", HelpBoxMessageType.Warning);
+            var warning = new HelpBox("Warning: Codex receives bounded asset evidence, images when available, Commandments and the primary game document through your existing sign-in. This uses account usage. Optional audio analysis sends actual recording excerpts through the separately billed OpenAI API below; otherwise audio uses metadata. Animation is not played. Best estimates apply automatically after review; uncertain identities are labelled in Recent results.", HelpBoxMessageType.Warning);
             warning.style.borderLeftColor = ForgeEditorTheme.Warning; section.Add(warning);
             // Retain the same target/tree across status refreshes so Odin group contexts and authored drafts survive.
             _codexDraft ??= new AngelsCodexSetup();
@@ -217,6 +218,7 @@ namespace Geurts.GameForge.Angels.Editor
                 { text = "Refresh project context", name = "angels_codex_context_refresh" });
             var help = new HelpBox("Information: Codex reads the local Commandments and your registered primary Game Design Document for project rules and vocabulary. Add optional notes for this import folder, such as 'Environment surface textures; retain Albedo or Normal only when evidence supports that map role.' The documents and preview are shared through your signed-in account and use its usage. Missing, invalid or changed context pauses naming for a fresh review. One request runs at a time, with a two-minute timeout and a limit of 128 pending imports.", HelpBoxMessageType.Info);
             help.style.borderLeftColor = ForgeEditorTheme.Text; section.Add(help);
+            DrawAudioSetup(section);
             foreach (var element in section.Children()) element.style.marginBottom = 8;
         }
         private static void SetupOutline(VisualElement element, bool complete, bool checking = false)

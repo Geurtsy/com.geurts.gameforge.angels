@@ -187,12 +187,14 @@ namespace Geurts.GameForge.Angels.Editor
                     "\nPROJECT CONTEXT is sent with each eligible preview: " + projectContext.Status.Detail +
                     "\nShared Commandments files:\n" + string.Join("\n", projectContext.Commandments.Select(document => document.Path)) +
                     "\nShared design files:\n" + string.Join("\n", projectContext.GameDesign.Select(document => document.Path)) +
-                    "\nThis includes the complete primary GDD and project design manifest plus applicable GameUse Commandments. No supporting-document or whole-project scan. Document changes invalidate this consent and pending names. Images, audio and all eligible first-party non-code assets are included. Audio metadata is shared; audio is not listened to and animations are not played. At most 128 pending imports, one request at a time, 120-second timeout, no automatic retry or local naming fallback. Model suggestions can still be mistaken. ";
+                    "\nThis includes the complete primary GDD and project design manifest plus applicable GameUse Commandments. No supporting-document or whole-project scan. Document changes invalidate this consent and pending names. Images, audio and all eligible first-party non-code assets are included. Animations are not played. At most 128 pending imports, one asset at a time, 120-second Codex timeout, no automatic retry or local naming fallback. Model suggestions can still be mistaken. " +
+                    (settings.RenameRules.AnalyseAudio ? "\n" + AngelsAudioAnalysis.Sharing : "\nAudio uses filename/clip metadata only; actual sound is not sent.");
             if (!AngelsConfirmation.Confirm("Review automatic asset imports", "Source: " + sourceFolder + (includeSubfolders ? " and ordinary subfolders" : " only") +
                 "\n\n" + effects + "\n\nThese settings share one source scope and baseline. Prefab filename changes also save the matching authored root name through Unity. Scripts and vendor files remain preserved. Changing either option replaces that baseline and drops pending work. Future new imports and user moves entering the approved folder are eligible, including moved folder descendants. Assets already present at enablement are not scanned for catch-up; reimports and vendor/generated/special content are preserved. GUIDs are retained. Renaming resolves occupied names with an explicit stable asset-identity suffix; reorganising alone reports collisions. Existing files are never overwritten.\n\nYou reviewed string/name/path lookups and external naming contracts for this scope. Saved consent resumes after reload while Angels is enabled. Missing history or changed guidance pauses for review. Earlier changes remain after a failure; no rollback is provided. Disable either option at any time.")) return false;
             return AngelsOperations.Run(() =>
             {
                 ValidateScope(sourceFolder); if (settings.Enabled) RequireDestinations();
+                if (settings.RenameEnabled) settings.RenameRules.Validate();
                 if (AssetDatabase.AssetPathToGUID(sourceFolder) != folderGuid || Fingerprint(settings) != guidance || NamingPolicy(settings) != namingPolicy)
                     throw new InvalidOperationException("The source folder, naming rules or guidance changed during review. Review enablement again.");
                 if (projectContext != null && AngelsCodexProjectContext.Capture().Identity != projectContext.Identity)
@@ -468,7 +470,7 @@ namespace Geurts.GameForge.Angels.Editor
             if (_pending.Count > AngelsCodexNaming.PendingLimit) throw new IOException("Codex supports at most 128 pending imports. Review enablement before importing a smaller batch.");
             if (_codexTask != null)
             {
-                if (!_codexTask.IsCompleted) return true;
+                if (!_codexTask.IsCompleted) { if (!string.IsNullOrEmpty(_codexInput?.Stage)) _detail = _codexInput.Stage; return true; }
                 var result = AngelsCodexNaming.Complete(_codexInput, _codexTask.GetAwaiter().GetResult(), _settings.RenameRules);
                 if (_pending.Contains(result.Guid))
                 {

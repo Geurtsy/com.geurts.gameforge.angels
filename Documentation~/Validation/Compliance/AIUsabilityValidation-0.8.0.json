@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.angels",
+  "packageVersion": "0.8.0",
+  "unityVersion": "6000.6.3f1",
+  "sourceFingerprint": "a22bbf078e5c644a01d6928bf7d35ddff52ad91d1d161e7cca03cf263021902e",
+  "testedCandidateCommit": "0e993538e7bfa5565b85eaf927218d72af102858",
+  "recordedUtc": "2026-10-10T04:04:08.054314+00:00",
+  "passed": 302,
+  "failed": 0,
+  "skipped": 2,
+  "examplesCompiled": true,
+  "exampleSource": "Tools~/Examples/AutomationExample.cs",
+  "scope": "Complete Angels Editor suite, including current main compliance/FMOD tests, in an immutable Git-pinned disposable Unity 6000.6.3f1 Windows project. Separate rename/reorganisation current-assets scans, 130 streamed files, stable collision suffixes, GUID/meta retention, recursive GUID-backed exclusions and their moves/path boundaries, script protection, explicit consent/default-off behavior, cancellation and late replies, existing-policy lifecycle/drift, all compatible non-code kinds including images/audio, primary GDD and complete byte-checked Commandments context, context drift with parsed-text reuse, built-in material preview fallback, preservation of organised authored domains, prefab/scene/data references, controlled subprocess cancellation/120-second timeout and one real primary-vocabulary visual smoke. Actual editable Odin Codex/ignore boxes, retained values and large percentage bars rendered at normal/narrow widths. UI actions and review decisions use scripted fixture controls; physical input is not certified. Upstream compliance evidence remains archived separately.",
+  "resultFileSha256": "13bee271be0379aba0a7471e5fae452c9790787c676803f2017ae597843ccf86",
+  "conditionalChecks": [
+    {
+      "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
+      "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+    },
+    {
+      "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(True)",
+      "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+    }
+  ],
+  "dependencies": {
+    "godVersion": "0.35.0",
+    "godCommit": "86143ac85f94de86e3d94155eae9b7313f199725",
+    "odinInspector": "4.0.2.4",
+    "testFramework": "1.8.0",
+    "commandmentsVersion": "0.57.0",
+    "commandmentsFixtureCommit": "c7ca2b93f6a03c888aa2c2494e9a4d277bc5cc0d"
+  },
+  "codex": {
+    "cliVersion": "0.162.0-alpha.2",
+    "authentication": "Existing ChatGPT sign-in; credentials were not read or copied",
+    "model": "Codex CLI default with user configuration excluded; not pinned by Angels",
+    "realVisualSmoke": "Passed: the signed-in CLI matched the synthetic green triangular emblem to VerdantBeacon from the manifest-selected primary GDD. Asset filename was random and additional notes empty.",
+    "limitations": "One real synthetic primary-GDD visual naming smoke; semantic accuracy/confidence are not calibrated or guaranteed. Controlled replies validate broad asset inclusion and preservation, not real audio identification. Audio sends filename/clip metadata and explicit design evidence; it is not listened to or transcribed. Animation is not played and scenes are not executed. Supporting GDDs are not scanned. Requests share reviewed documents/evidence through the signed-in account and use account usage."
+  },
+  "processFixture": {
+    "source": "Tools~/Validation/CodexProcessFixture.cs",
+    "compiler": "Windows .NET Framework 4 C# compiler",
+    "executableSha256": "1750b76403da78d50859b0354b255a1dbe38b5c36aad4f837c9641e2245cab18",
+    "accountRequests": 0
+  },
+  "renderedCaptures": {
+    "angels_540_actions.png": "1ef469f7f95a97f7a17ea3db8b7b83ac22f8cb2c1d9826523932671e32ec6b18",
+    "angels_540_codex_connection.png": "175f090631b10cf78090d78e1e3a42dff8fd61a62539a3f6cd54b3b8efddf7f5",
+    "angels_540_codex_context.png": "175f090631b10cf78090d78e1e3a42dff8fd61a62539a3f6cd54b3b8efddf7f5",
+    "angels_540_ignore_boxes.png": "60e912786428db7146f8b0fef90b5ffca6ef86beb0bc5405fdc6552f62355610",
+    "angels_540_naming.png": "9bab33762af7b2c7775b948ab53406001c3e9ab8b7edf62697b005b55aceed67",
+    "angels_540_rename_progress.png": "6f5a73b82a92aa1c07808286a8d2aa634c68d4f20b7dfa12d019ad25d6b2b37c",
+    "angels_540_reorganise_progress.png": "a6075b8129e844e28275733e885a77580f8b440a3e2a6277d6997c2c0dd1445f",
+    "angels_540_top.png": "4538ff0381ef7b6ea6a8dbf541a5e114c345b2d6960f40abe08a29abc0e7d8a2",
+    "angels_900_actions.png": "de866c923e5ce66b9e09a9d07013e1de25c25b5c4f00b90391eab1ce8e7cbda3",
+    "angels_900_codex_connection.png": "32fb86864e784adbdb8bd9111834b46eeba2a7d56156b70a62db823f93d832be",
+    "angels_900_codex_context.png": "32fb86864e784adbdb8bd9111834b46eeba2a7d56156b70a62db823f93d832be",
+    "angels_900_ignore_boxes.png": "5d5f5d94a314509f2a4a8a03d9d6ac39d2d5e5cd3a17c682df6d9fa93964c08e",
+    "angels_900_naming.png": "6f5dcd8261115e53d9da9cfb537dd4e91fdca64d0062b359d30b4e9ab1c4946e",
+    "angels_900_rename_progress.png": "f62b17147747cc4270f6dc1a39726c706758199d82482db160520e81c7cab255",
+    "angels_900_reorganise_progress.png": "7ece68dba97ff8ef2ca38c3c5744326baa8207c1aca20a264801057d29cbacc1",
+    "angels_900_top.png": "c732219ae4eb791259dcf548d1cc8648a18ffcbc2478fc0e5fdddf14ee63c2aa"
+  },
+  "fixtureWarnings": [
+    "Unchanged disposable IntegratedFixture.cs uses obsolete AssetDatabase.ImportPackage; no Angels implementation deprecation warnings were emitted."
+  ],
+  "unverified": [
+    "Physical desktop/modal input, alternate skin, docking and high DPI",
+    "Conditional symbolic-link cases on hosts without link privilege",
+    "Live consumer installation; adoption remains manual",
+    "Semantic accuracy is not calibrated or guaranteed. Audio is not listened to or transcribed."
+  ],
+  "publicationReady": true,
+  "upstreamComplianceValidation": {
+    "file": "Documentation~/Validation/Compliance/AIUsabilityValidation-0.7.1.json",
+    "sha256": "4aeec15a6e62de84f198a8b8586156d29cfcff5f240ddc5aa123f5d14e4b4bcc",
+    "version": "0.7.1",
+    "integratedMainCommit": "7fbcb8c84fa9332586c948c70d449cc3684415ee"
+  }
+}

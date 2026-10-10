@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0
+
+Optional actual-audio analysis with OpenAI gpt-audio-1.5 before Codex applies primary-GDD vocabulary. Windows-secured API key setup, reviewed synthetic connection test, bounded full/excerpt coverage, independent API billing, visible stages and cancellation/drift guards. No importer edits, speakers, paid retry or silent fallback. Requires Commandments 0.58.0 / Setup 1.8.0 for this optional workflow.
+
+
 ## 0.8.0
 
 Separate renaming and reorganising sections, explicit recursive first-party current-assets scans, GUID-backed folder/asset ignore lists and large measured percentage bars. Codex always estimates eligible names, with labelled uncertain evidence and stable identity suffixes for collisions. Current scans stream beyond 128 files without enabling automatic policies. Cancellation and operational failures retain earlier changes and show remaining work.

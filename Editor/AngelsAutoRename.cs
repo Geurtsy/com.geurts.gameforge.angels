@@ -24,10 +24,13 @@ namespace Geurts.GameForge.Angels.Editor
         [Tooltip("Format the filename locally, or ask Codex for all three name segments using asset/project evidence.")] public ANGELS_NAMING_SOURCE Source;
         [Tooltip("Installed signed-in Windows Codex executable. No credentials are stored in Angels.")] public string CodexExecutable = "";
         [Tooltip("Optional additional naming notes. Commandments and the primary game-design document are included automatically after review.")] public string CodexContext = "";
+        [Tooltip("Analyse actual audio through the separately billed OpenAI audio API before Codex naming. Requires separate key setup and sharing review.")] public bool AnalyseAudio;
+        [Tooltip("Non-secret identity of the reviewed Windows-stored audio API credential. Never an API key.")] public string AudioCredentialIdentity = "";
         internal AngelsRenameRules Copy() => new AngelsRenameRules { Category = Category, Images = Images, Audio = Audio,
-            Source = Source, CodexExecutable = CodexExecutable, CodexContext = CodexContext };
+            Source = Source, CodexExecutable = CodexExecutable, CodexContext = CodexContext, AnalyseAudio = AnalyseAudio, AudioCredentialIdentity = AudioCredentialIdentity };
         internal string Identity => Category + "|" + (int)Images + "|" + (int)Audio + (Source == ANGELS_NAMING_SOURCE.FILENAME ? "" :
-            "|estimated_segments_v3|" + (int)Source + "|" + (CodexExecutable ?? "").Length + ":" + CodexExecutable + "|" + (CodexContext ?? "").Length + ":" + CodexContext);
+            "|estimated_segments_v3|" + (int)Source + "|" + (CodexExecutable ?? "").Length + ":" + CodexExecutable + "|" + (CodexContext ?? "").Length + ":" + CodexContext +
+            (AnalyseAudio ? "|audio:" + AngelsAudioAnalysis.Model + "|" + AngelsAudioAnalysis.SamplingPolicy + "|" + AudioCredentialIdentity : ""));
         internal void Validate()
         {
             if (Source != ANGELS_NAMING_SOURCE.CODEX && (Category == null || !Regex.IsMatch(Category, @"^[A-Z][A-Za-z0-9]*$") || Placeholder(Category)))
@@ -37,6 +40,7 @@ namespace Geurts.GameForge.Angels.Editor
             if (!Enum.IsDefined(typeof(ANGELS_NAMING_SOURCE), Source)) throw new InvalidOperationException("Choose filename naming or Codex visual naming.");
             if (Source == ANGELS_NAMING_SOURCE.CODEX)
             {
+                if (AnalyseAudio) { AngelsAssetNames.RequireGuidance(true, true); AngelsAudioAnalysis.RequireCredential(AudioCredentialIdentity); }
                 if ((Category ?? "").Length > 40) throw new InvalidOperationException("Choose a naming category of at most 40 characters for bounded Codex context.");
                 try { AngelsCodexNaming.ValidateExecutable(CodexExecutable); }
                 catch (Exception error) when (error is ArgumentException || error is IOException) { throw new InvalidOperationException(error.Message); }
@@ -98,7 +102,7 @@ namespace Geurts.GameForge.Angels.Editor
     {
         private static readonly Regex _structured = new Regex(@"^[A-Z][A-Z0-9]*_[A-Z][A-Za-z0-9]*_[A-Z][A-Za-z0-9]*$");
         internal static string GuidanceFingerprint() => AngelsAssetMoves.FingerprintWithNaming();
-        internal static void RequireGuidance(bool codex = false)
+        internal static void RequireGuidance(bool codex = false, bool audio = false)
         {
             string text = CommandmentsIntegration.ReadLocalDocument("GeurtsTechniques/GeurtsForgeSetupTechnique.md");
             var match = Regex.Match(text, @"(?m)^\*\*Version:\*\* (?<value>\d+\.\d+\.\d+)\r?$");
@@ -106,6 +110,8 @@ namespace Geurts.GameForge.Angels.Editor
                 throw new InvalidOperationException("Update local Commandments to 0.49.0 or newer: automatic renaming requires Forge Setup technique 1.2.0.");
             if (codex && version < new Version(1, 7, 0))
                 throw new InvalidOperationException("Update local Commandments to 0.57.0 or newer: Codex classification requires Forge Setup technique 1.7.0.");
+            if (audio && version < new Version(1, 8, 0))
+                throw new InvalidOperationException("Update local Commandments to 0.58.0 or newer: actual-audio analysis requires Forge Setup technique 1.8.0.");
             string naming = CommandmentsIntegration.ReadLocalDocument("GeurtsTechniques/GeurtsNamingTechnique.md");
             if (!naming.Contains("TYPE_Category_Description")) throw new InvalidOperationException("Compatible local Naming guidance is required.");
         }

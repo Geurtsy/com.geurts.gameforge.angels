@@ -84,9 +84,11 @@ namespace Geurts.GameForge.Angels.Editor
             string context = rules == null ? "" : AngelsCodexProjectContext.Capture().Identity;
             string detail = (rules == null ? "Reorganise " : "Rename ") + guids.Length + " eligible first-party files recursively within Assets/_Project.\nIgnored folders/assets, scripts, vendor files and fixed contracts are excluded.\n" +
                 (rules == null ? "Filenames are retained; registered destination folders must exist." : "Folders are retained. Codex estimates Type, Category and Description for every eligible file, including images and audio. This sends bounded Commandments, primary GDD and file evidence through your signed-in account. Uncertain legacy replies receive a labelled file-based estimate. Accuracy is not guaranteed.") +
+                (rules?.AnalyseAudio == true ? "\n" + AngelsAudioAnalysis.Sharing : "") +
                 "\nAny enabled automatic import policy is paused and its active request cancelled. Review automatic enablement again afterwards.\nReview string/path/name references. GUIDs are retained. Earlier changes remain after cancellation/failure. No automatic retry. Ignore entries: " + ignores.Length;
             if (!AngelsConfirmation.Confirm(rules == null ? "Review current-assets reorganisation" : "Review current-assets renaming", detail)) return false;
             if (guidance != AngelsAssetMoves.FingerprintWithNaming() || context != (rules == null ? "" : AngelsCodexProjectContext.Capture().Identity) || !ignores.SequenceEqual(AngelsAutoSort.ReadIgnores())) throw new InvalidOperationException("Context or exclusions changed during review. Review again.");
+            rules?.Validate();
             AngelsAutoSort.PauseForCurrentBatch();
             _state = rules == null ? _sort : _rename; _state.Total = guids.Length; _state.Completed = _state.Failed = 0; _state.Running = guids.Length > 0;
             _state.Detail = guids.Length == 0 ? "No eligible first-party assets found." : "Starting current-assets batch."; _state.Results = Array.Empty<string>(); _results.Clear();
@@ -118,7 +120,8 @@ namespace Geurts.GameForge.Angels.Editor
             if (!Running || AngelsOperations.UnavailableReason != null) return;
             try
             {
-                if (_task != null && !_task.IsCompleted) return;
+                if (_task != null && !_task.IsCompleted)
+                { string stage = _input?.Stage; if (!string.IsNullOrEmpty(stage) && _state.Detail != stage) { _state.Detail = stage; Notify(); } return; }
                 Consent();
                 string guid = _pending.Peek(), path = AssetDatabase.GUIDToAssetPath(guid);
                 if (!Eligible(path, _ignores)) { FinishAsset(path + ": excluded or changed since scan.", false); return; }

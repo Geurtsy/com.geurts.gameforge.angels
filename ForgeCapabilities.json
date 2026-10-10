@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.8.0",
+  "packageVersion": "0.9.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -38,6 +38,34 @@
       "minimumVersion": "",
       "required": false,
       "detail": "Optional signed-in Windows Codex CLI supporting structured output and images; semantic naming requires Commandments 0.57.0 / Forge Setup 1.7.0. Reviewed evidence/context uses account usage."
+    },
+    {
+      "id": "com.unity.modules.audio",
+      "kind": "package",
+      "minimumVersion": "1.0.0",
+      "required": true,
+      "detail": "Built-in Unity module used for local audio decoding and request handling."
+    },
+    {
+      "id": "com.unity.modules.unitywebrequest",
+      "kind": "package",
+      "minimumVersion": "1.0.0",
+      "required": true,
+      "detail": "Built-in Unity module used for local audio decoding and request handling."
+    },
+    {
+      "id": "com.unity.modules.unitywebrequestaudio",
+      "kind": "package",
+      "minimumVersion": "1.0.0",
+      "required": true,
+      "detail": "Built-in Unity module used for local audio decoding and request handling."
+    },
+    {
+      "id": "openai_audio_api",
+      "kind": "external_service",
+      "minimumVersion": "",
+      "required": false,
+      "detail": "Optional actual-sound analysis uses gpt-audio-1.5, a separate Windows-secured API key and API billing. Requires Commandments 0.58.0 / Setup 1.8.0."
     }
   ],
   "features": [
@@ -172,6 +200,21 @@
       "validation": [
         "native_normal_and_narrow_progress",
         "measured_current_batch_completion"
+      ]
+    },
+    {
+      "id": "actual_audio_analysis",
+      "description": "Opt-in bounded recording excerpts analysed by OpenAI before Codex matches observations to the complete registered primary GDD. Secure non-project key setup, independent synthetic connection check, coverage/stage reporting, cancellation and drift guards; no paid retry or silent fallback.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [],
+      "validation": [
+        "actual_pcm_and_long_clip_coverage",
+        "audio_request_contract_and_reply_guards",
+        "audio_to_codex_primary_gdd_context",
+        "secure_credential_rotation_and_cancellation",
+        "native_boxed_audio_setup"
       ]
     }
   ],
