@@ -3,6 +3,8 @@ using System;
 using System.Collections;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,12 +31,27 @@ namespace Geurts.GameForge.Angels.Tests
         public void Dispose()
         {
             AngelsAudioAnalysis.TransportForTests = null;
+            AngelsAudioAnalysis.HttpHandlerForTests = null;
             try { AngelsAudioCredentials.Forget(); Assert.That(AngelsAudioCredentials.Identity(), Is.Empty); }
             finally { AngelsAudioCredentials.TargetForTests = null; }
         }
     }
     public sealed class AngelsAudioAnalysisTests
     {
+        private sealed class ControlledHttp : HttpMessageHandler
+        {
+            internal int Status = 200;
+            internal string Body = Envelope(Observation), SeenBody;
+            internal string Endpoint, Authorization;
+            internal bool Disposed;
+            protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellation)
+            {
+                cancellation.ThrowIfCancellationRequested(); Endpoint = request.RequestUri.AbsoluteUri; Authorization = request.Headers.Authorization.ToString();
+                SeenBody = await request.Content.ReadAsStringAsync();
+                return new HttpResponseMessage((HttpStatusCode)Status) { Content = new StringContent(Body) };
+            }
+            protected override void Dispose(bool disposing) { Disposed = true; base.Dispose(disposing); }
+        }
         internal static string Envelope(string content, string finish = "stop") => "{\"choices\":[{\"finish_reason\":\"" + finish + "\",\"message\":{\"content\":" + JsonUtility.ToJson(new Text { value = content }).Substring(9).TrimEnd('}') + "}}]}";
         [Serializable] private sealed class Text { public string value; }
         internal static string Observation = "{\"Sounds\":\"A ringing metallic impact with a short decay.\",\"Speech\":\"None\",\"Music\":\"None\",\"Ambience\":\"None\",\"Uncertainty\":\"Exact object is uncertain.\"}";
@@ -110,6 +127,25 @@ namespace Geurts.GameForge.Angels.Tests
                 Assert.That(sent, Does.Contain("gpt-audio-1.5").And.Contain("input_audio").And.Contain("\"store\":false").And.Not.Contain("response_format"));
                 Assert.That(sent, Does.Not.Contain(AudioCredentialFixture.FakeKey).And.Not.Contain("GameDesignDocuments").And.Not.Contain("OriginalFilename").And.Not.Contain("Commandments"));
                 Assert.That(sent, Does.Contain(Convert.ToBase64String(AngelsAudioSamples.SyntheticTone().Wav)));
+            }
+        }
+        /// <summary>The production HTTP path uses a fixed HTTPS endpoint and header-only authentication; bounded replies and sanitized failures dispose owned transport.</summary>
+        [TestCase(200)][TestCase(401)][TestCase(429)][TestCase(500)][TestCase(302)][TestCase(65536)]
+        public void ProductionHttpContractAndFailureSanitization(int status)
+        {
+            using (var scope = new AudioCredentialFixture())
+            {
+                var http = new ControlledHttp { Status = status == 65536 ? 200 : status };
+                if (status != 200) http.Body = status == 65536 ? new string('x', 65537) : AudioCredentialFixture.FakeKey + " must never appear in failure";
+                AngelsAudioAnalysis.HttpHandlerForTests = () => http;
+                if (status == 200) Assert.That(AngelsAudioAnalysis.AnalyseAsync(AngelsAudioSamples.SyntheticTone(), scope.Identity, CancellationToken.None).GetAwaiter().GetResult().Sounds, Does.Contain("metallic"));
+                else
+                {
+                    var error = Assert.Throws<IOException>(() => AngelsAudioAnalysis.AnalyseAsync(AngelsAudioSamples.SyntheticTone(), scope.Identity, CancellationToken.None).GetAwaiter().GetResult());
+                    Assert.That(error.Message, Does.Not.Contain(AudioCredentialFixture.FakeKey));
+                }
+                Assert.That(http.Endpoint, Is.EqualTo("https://api.openai.com/v1/chat/completions")); Assert.That(http.Authorization, Is.EqualTo("Bearer " + AudioCredentialFixture.FakeKey));
+                Assert.That(http.SeenBody, Does.Not.Contain(AudioCredentialFixture.FakeKey)); Assert.That(http.Disposed, Is.True);
             }
         }
     }

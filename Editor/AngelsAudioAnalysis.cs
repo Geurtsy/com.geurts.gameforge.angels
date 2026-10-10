@@ -34,6 +34,7 @@ namespace Geurts.GameForge.Angels.Editor
         internal const string SamplingPolicy = "wav_24k_stereo_45sec_three15_v1";
         internal const string Sharing = "OpenAI audio analysis: actual sound is sent as WAV to api.openai.com using gpt-audio-1.5. This uses separate API billing. Up to 45 seconds: full short clips, or start/middle/end 15-second excerpts. Only sound is sent to this stage; Codex receives the observations with the primary GDD. Local decoding is bounded; API and Codex each have a 120-second timeout. No automatic retry or silent metadata fallback.";
         internal static Func<string, CancellationToken, Task<string>> TransportForTests;
+        internal static Func<HttpMessageHandler> HttpHandlerForTests;
         [Serializable] private sealed class AudioInput { public string data, format = "wav"; }
         [Serializable] private sealed class TextPart { public string type = "text", text; }
         [Serializable] private sealed class AudioPart { public string type = "input_audio"; public AudioInput input_audio; }
@@ -111,7 +112,7 @@ namespace Geurts.GameForge.Angels.Editor
         }
         private static async Task<string> SendAsync(string json, string identity, CancellationToken cancellation)
         {
-            using (var handler = new HttpClientHandler { AllowAutoRedirect = false })
+            using (var handler = HttpHandlerForTests != null ? HttpHandlerForTests() : new HttpClientHandler { AllowAutoRedirect = false })
             using (var client = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan })
             using (var request = new HttpRequestMessage(HttpMethod.Post, "https://api.openai.com/v1/chat/completions"))
             {

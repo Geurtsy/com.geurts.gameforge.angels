@@ -21,7 +21,8 @@ namespace Geurts.GameForge.Angels.Editor
             _audioStatus ??= AngelsAudioAnalysis.Inspect();
             var section = new Foldout { text = "Audio analysis (optional) — " + (!_analyseAudio ? "Off" : _audioConnected ? "Complete" : _audioChecking ? "Checking" : "Incomplete"),
                 value = _analyseAudio, name = "angels_audio_setup", viewDataKey = "angels_audio_setup" };
-            SetupOutline(section, !_analyseAudio || _audioConnected, _audioChecking); parent.Add(section);
+            SetupOutline(section, _audioConnected, _audioChecking); parent.Add(section);
+            if (!_analyseAudio) section.style.borderLeftColor = section.style.borderRightColor = section.style.borderTopColor = section.style.borderBottomColor = ForgeEditorTheme.Border;
             _audioDraft ??= new AngelsAudioSetup(); _audioDraft.Enabled = _analyseAudio;
             _audioDraft.Changed = () => { _analyseAudio = _audioDraft.Enabled; _audioCredentialIdentity = AngelsAudioAnalysis.Inspect().CredentialIdentity; _sortPathsReviewed = false; ScheduleRefresh(); };
             _audioTree ??= PropertyTree.Create(_audioDraft);
@@ -43,6 +44,10 @@ namespace Geurts.GameForge.Angels.Editor
             })) { text = "Remove saved key", name = "angels_audio_forget_key" }; forget.AddToClassList("angels-mutation"); section.Add(forget);
             var check = new Button(CheckAudioConnection) { text = "Test audio connection", name = "angels_audio_check" }; check.AddToClassList("angels-mutation"); section.Add(check);
             var progress = new ProgressBar { name = "angels_audio_connection_progress", title = _audioChecking ? "Checking audio connection…" : _audioConnected ? "100% — verified" : "0% — not verified", value = _audioConnected ? 100 : 0 };
+            foreach (string className in new[] { "unity-progress-bar__container", "unity-progress-bar__background", "unity-progress-bar__progress" })
+            { var part = progress.Q(className: className); if (part != null) { part.style.height = 40; part.style.minHeight = 40; } }
+            var fill = progress.Q(className: "unity-progress-bar__progress"); if (fill != null) fill.style.backgroundColor = _audioConnected ? ForgeEditorTheme.Green : ForgeEditorTheme.Border;
+            var title = progress.Q(className: "unity-progress-bar__title"); if (title != null) { title.style.height = 40; title.style.fontSize = 14; title.style.unityTextAlign = TextAnchor.MiddleCenter; title.style.color = _audioConnected ? ForgeEditorTheme.Background : ForgeEditorTheme.Text; }
             progress.style.height = 40; progress.style.minHeight = 40; section.Add(progress);
             section.Add(Wrapped(_audioStatus.Detail + "\n" + _audioConnection));
             section.Add(new Button(() => { _audioStatus = AngelsAudioAnalysis.Inspect(); _audioCredentialIdentity = _audioStatus.CredentialIdentity; _audioConnected = false; _sortPathsReviewed = false; Refresh(); })

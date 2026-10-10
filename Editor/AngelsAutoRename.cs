@@ -22,7 +22,7 @@ namespace Geurts.GameForge.Angels.Editor
         [Tooltip("Choose whether images in this scope are textures/sprites, source artwork/reference, or excluded.")] public ANGELS_IMAGE_PURPOSE Images;
         [Tooltip("Choose the recording purpose for this scope, or exclude ambiguous audio.")] public ANGELS_AUDIO_PURPOSE Audio;
         [Tooltip("Format the filename locally, or ask Codex for all three name segments using asset/project evidence.")] public ANGELS_NAMING_SOURCE Source;
-        [Tooltip("Installed signed-in Windows Codex executable. No credentials are stored in Angels.")] public string CodexExecutable = "";
+        [Tooltip("Installed signed-in Windows Codex executable. Angels never copies its sign-in credentials.")] public string CodexExecutable = "";
         [Tooltip("Optional additional naming notes. Commandments and the primary game-design document are included automatically after review.")] public string CodexContext = "";
         [Tooltip("Analyse actual audio through the separately billed OpenAI audio API before Codex naming. Requires separate key setup and sharing review.")] public bool AnalyseAudio;
         [Tooltip("Non-secret identity of the reviewed Windows-stored audio API credential. Never an API key.")] public string AudioCredentialIdentity = "";

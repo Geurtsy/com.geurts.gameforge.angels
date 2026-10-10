@@ -40,7 +40,7 @@ namespace Geurts.GameForge.Angels.Editor
                 if (Marshal.GetLastWin32Error() == 1168) return "";
                 throw new IOException("Windows credential storage is unavailable. Check your Windows user session.");
             }
-            try { return Marshal.PtrToStructure<Credential>(pointer).UserName ?? ""; }
+            try { return IdentityOf(Marshal.PtrToStructure<Credential>(pointer)); }
             finally { CredFree(pointer); }
         }
         internal static string Save(string key)
@@ -57,7 +57,7 @@ namespace Geurts.GameForge.Angels.Editor
                 var credential = new Credential { Type = 1, TargetName = CurrentTarget, UserName = Guid.NewGuid().ToString("N"),
                     Persist = 2, CredentialBlob = pointer, CredentialBlobSize = (uint)bytes.Length };
                 if (!Write(ref credential, 0)) throw new IOException("Windows could not save the API key securely.");
-                return credential.UserName;
+                return Identity();
             }
             finally { for (int i = 0; i < bytes.Length; i++) Marshal.WriteByte(pointer, i, 0); Marshal.FreeHGlobal(pointer); Array.Clear(bytes, 0, bytes.Length); }
         }
@@ -73,7 +73,7 @@ namespace Geurts.GameForge.Angels.Editor
             try
             {
                 var credential = Marshal.PtrToStructure<Credential>(pointer);
-                if (credential.UserName != identity || credential.CredentialBlobSize == 0 || credential.CredentialBlobSize > 512)
+                if (IdentityOf(credential) != identity || credential.CredentialBlobSize == 0 || credential.CredentialBlobSize > 512)
                     throw new IOException("The saved audio API key changed. Review audio analysis again.");
                 var bytes = new byte[(int)credential.CredentialBlobSize];
                 try { Marshal.Copy(credential.CredentialBlob, bytes, 0, bytes.Length); return Encoding.UTF8.GetString(bytes); }
@@ -83,5 +83,11 @@ namespace Geurts.GameForge.Angels.Editor
         }
         private static void RequireWindows()
         { if (Environment.OSVersion.Platform != PlatformID.Win32NT) throw new InvalidOperationException("OpenAI audio analysis requires the Windows Editor and Windows Credential Manager."); }
+        private static string IdentityOf(Credential credential)
+        {
+            if (!Guid.TryParseExact(credential.UserName, "N", out _)) throw new IOException("The stored audio credential needs fresh secure setup.");
+            ulong written = ((ulong)(uint)credential.LastWritten.dwHighDateTime << 32) | (uint)credential.LastWritten.dwLowDateTime;
+            return credential.UserName + "_" + written.ToString("X16");
+        }
     }
 }
