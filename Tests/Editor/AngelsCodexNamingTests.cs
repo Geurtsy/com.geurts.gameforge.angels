@@ -85,14 +85,18 @@ namespace Geurts.GameForge.Angels.Tests
             var image = new Texture2D(2, 2); try { image.LoadImage(captured.Preview); Assert.That(image.width <= 512 && image.height <= 512, Is.True); } finally { Object.DestroyImmediate(image); }
         }
 
-        /// <summary>Both confident suggestions are known before applying a combined sort/name move, so equal destinations skip both imports.</summary>
-        [UnityTest] public IEnumerator CodexCollisionsAllocateStableIdentities()
+        /// <summary>Equal semantic suggestions receive distinct documented names before a combined move, with retained GUIDs.</summary>
+        [UnityTest] public IEnumerator CodexCollisionsAllocateVersionNumbers()
         {
             AngelsCodexNaming.TransportForTests = (input, token) => Task.FromResult(GoodReply());
             CreateFolder(_source + "/A"); CreateFolder(_source + "/B"); Enable(); EnableCodex();
-            string one = Icon(_source + "/A"), two = Icon(_source + "/B"); yield return FinishCodex();
+            string one = Icon(_source + "/A"), two = Icon(_source + "/B");
+            string firstGuid = AssetDatabase.AssetPathToGUID(one), secondGuid = AssetDatabase.AssetPathToGUID(two);
+            byte[] firstMeta = File.ReadAllBytes(one + ".meta"), secondMeta = File.ReadAllBytes(two + ".meta"); yield return FinishCodex();
             Assert.That(File.Exists(one) || File.Exists(two), Is.False, NamingStatus());
-            Assert.That(AngelsAutoRename.Inspect().RecentResults.Any(result => result.Contains("Id")), Is.True, NamingStatus());
+            string first = AssetDatabase.GUIDToAssetPath(firstGuid), second = AssetDatabase.GUIDToAssetPath(secondGuid);
+            Assert.That(new[] { Path.GetFileName(first), Path.GetFileName(second) }, Is.EquivalentTo(new[] { "TEX_UserInterface_GreenTriangle.png", "TEX_UserInterface_GreenTriangle_1.png" }), NamingStatus());
+            Assert.That(File.ReadAllBytes(first + ".meta"), Is.EqualTo(firstMeta)); Assert.That(File.ReadAllBytes(second + ".meta"), Is.EqualTo(secondMeta));
         }
 
         /// <summary>Uncertain visual identity retains the original name, and no filename-derived fallback is invented.</summary>

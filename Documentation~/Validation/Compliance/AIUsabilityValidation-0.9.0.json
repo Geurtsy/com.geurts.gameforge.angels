@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.angels",
+  "packageVersion": "0.9.0",
+  "unityVersion": "6000.6.3f1",
+  "sourceFingerprint": "ce81edf8ac8eab6c81576a4480ce288d54f428f2e824e7cc9d1fb2762f6127fb",
+  "testedCandidateCommit": "f8249be1ec88a574b9ae1caad1fc966b14474ada",
+  "recordedUtc": "2026-10-10T06:33:16.751773+00:00",
+  "passed": 328,
+  "failed": 0,
+  "skipped": 2,
+  "examplesCompiled": true,
+  "exampleSource": "Tools~/Examples/AutomationExample.cs",
+  "scope": "Complete Angels Editor suite in immutable Git-pinned disposable Unity 6000.6.3f1 Windows fixture. Actual mono/stereo PCM, full and three-excerpt coverage, streaming local decoding without import changes, Windows native private-test credential save/read/replacement/cleanup, secret-free serialization, fixed-endpoint/header-only HTTP authorization, bounded complete observations and sanitized auth/quota/server/redirect/oversize failures. Controlled audio observations precede Codex primary-GDD naming; source/meta/GUID retention, cancellation and credential replacement reject late replies, and selected audio failures never silently fall back. Actual retained Odin audio box, password field, secure-save and separate synthetic-check controls plus large verified progress captured at normal/narrow widths. Existing 130-file streaming/current scans, ignores, references, lifecycle/context drift, subprocess cancellation/120-second timeout and real primary-vocabulary visual smoke remain passing. Real audio API semantic acceptance and physical input are unverified.",
+  "resultFileSha256": "27279a3236b0b4a2c6bdd94f65660116d3acf2746c7e9ac3628acca454cc3388",
+  "conditionalChecks": [
+    {
+      "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
+      "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+    },
+    {
+      "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(True)",
+      "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+    }
+  ],
+  "dependencies": {
+    "godVersion": "0.35.0",
+    "godCommit": "86143ac85f94de86e3d94155eae9b7313f199725",
+    "odinInspector": "4.0.2.4",
+    "testFramework": "1.8.0",
+    "commandmentsVersion": "0.58.0",
+    "commandmentsFixtureCommit": "d856f1e751a0fa40a6fd8edaa99ff3459734a08a"
+  },
+  "codex": {
+    "cliVersion": "codex-cli 0.162.0-alpha.17.2",
+    "authentication": "Existing ChatGPT sign-in; credentials were not read or copied",
+    "model": "Codex CLI default with user configuration excluded; not pinned by Angels",
+    "realVisualSmoke": "Passed: the signed-in CLI matched the synthetic green triangular emblem to VerdantBeacon from the manifest-selected primary GDD. Asset filename was random and additional notes empty.",
+    "limitations": "Real signed-in primary-GDD visual smoke passed; controlled audio replies verify ordering, context, preservation and failure/cancel handling. No OpenAI audio API key was configured for live sound identification. Audio API billing/semantic accuracy and confidence are not calibrated or guaranteed; only labelled coverage is supplied. Animation is not played; supporting GDDs are not scanned."
+  },
+  "processFixture": {
+    "source": "Tools~/Validation/CodexProcessFixture.cs",
+    "compiler": "Windows .NET Framework 4 C# compiler",
+    "executableSha256": "1750b76403da78d50859b0354b255a1dbe38b5c36aad4f837c9641e2245cab18",
+    "accountRequests": 0
+  },
+  "renderedCaptures": {
+    "angels_540_actions.png": "2e13367bb85f83eedf2f2b0f4fcd5ab084a27cf9a8af510c4f92fc7957f8b02c",
+    "angels_540_audio_connection.png": "2699ba0a39c022172dd56661fc2bc3be03e34b554ec191df8dc5f15f0eee47ff",
+    "angels_540_audio_setup.png": "aae61076ad380676c8517a0e574574037c8ddc3458d2d41eecdf32265fb12447",
+    "angels_540_codex_connection.png": "647df76069d624b5d04deb2889b826b31d9f8c3929cc8822b0828e2b37a869bb",
+    "angels_540_codex_context.png": "647df76069d624b5d04deb2889b826b31d9f8c3929cc8822b0828e2b37a869bb",
+    "angels_540_ignore_boxes.png": "c1f23424f12167364db09dd48ac82bbcc2257d80e04f39b7e0ffad2633249a38",
+    "angels_540_naming.png": "841c7b888d4bae53fef6a07c8b4b5b61919398cab86e028dcc597fe9d9a66c41",
+    "angels_540_rename_progress.png": "38dcdf2ad800f053f75ec732b500f5a8de4c9c05b84d8083bf1dba5d3d022dcb",
+    "angels_540_reorganise_progress.png": "68f250f6ddd47d2ca4a2c4f570c37b681718884b968def00d31c0462842b2f52",
+    "angels_540_top.png": "88f6abb48e3ea07afeeab6962423f91c6a45a542372a10df76fcaec6078ed9de",
+    "angels_900_actions.png": "afbd826235eefee4832b377bfdb7cf75547eafc58aef7330155f500de04c5aa6",
+    "angels_900_audio_connection.png": "2f92e2edad93ba2bb71a7dc927629295a8e3363b062f819bd7e2234ba32cdd8a",
+    "angels_900_audio_setup.png": "a56a49dacef5a86c4b0238a2e687793f94bbbd00286121e612f1de6070aa9ad4",
+    "angels_900_codex_connection.png": "2b6c640f355063bf62a47e771ced9dfe92529ef1aec5b69727cc3fe6f9cc42ad",
+    "angels_900_codex_context.png": "2b6c640f355063bf62a47e771ced9dfe92529ef1aec5b69727cc3fe6f9cc42ad",
+    "angels_900_ignore_boxes.png": "8b4fc9487581f355708b7259183a2b1dd2b7a4e5470277360bce11a59f3fb699",
+    "angels_900_naming.png": "5616854c5608269647db87f86eecd55db5b970ab169d409331a245c683771150",
+    "angels_900_rename_progress.png": "dc430be83209e4946590e2fafb372c8a5dc9064053ba454c84f8b09ec96fc094",
+    "angels_900_reorganise_progress.png": "bba935985ddb41b09a5c7d8ff53610fd8f72dc739b5108cb0fa9ce57a96b5a91",
+    "angels_900_top.png": "82552cc45ca4d804bdd544bfed560452ab00f9f0a9672f29a5194251e1434e21"
+  },
+  "fixtureWarnings": [
+    "Unchanged disposable IntegratedFixture.cs uses obsolete AssetDatabase.ImportPackage; no Angels implementation deprecation warnings were emitted."
+  ],
+  "unverified": [
+    "Live OpenAI audio API identification and billing acceptance: no configured API key; semantic accuracy is not calibrated",
+    "Physical desktop/modal input, alternate skin, docking and high DPI",
+    "Conditional symbolic-link cases without host privilege",
+    "Live consumer installation; adoption remains manual",
+    "Dedicated MP3/OGG/AIFF and multichannel acceptance beyond the tested WAV/stereo/streaming fixtures"
+  ],
+  "publicationReady": true,
+  "upstreamComplianceValidation": {
+    "file": "Documentation~/Validation/Compliance/AIUsabilityValidation-0.7.1.json",
+    "sha256": "4aeec15a6e62de84f198a8b8586156d29cfcff5f240ddc5aa123f5d14e4b4bcc",
+    "version": "0.7.1",
+    "integratedMainCommit": "7fbcb8c84fa9332586c948c70d449cc3684415ee"
+  },
+  "previousReleaseEvidence": {
+    "file": "Documentation~/Validation/Compliance/AIUsabilityValidation-0.8.0.json",
+    "sha256": "e341130bdbd748979a4dad4de2ddc02814b42cf3779fb004d2ac35ed4511cf80",
+    "version": "0.8.0"
+  },
+  "validationRuns": [
+    {
+      "run": 13,
+      "passed": 327,
+      "failed": 1,
+      "skipped": 2,
+      "resultSha256": "27279a3236b0b4a2c6bdd94f65660116d3acf2746c7e9ac3628acca454cc3388",
+      "fixtureFailure": "The saved real Codex executable path had expired; no source defect."
+    },
+    {
+      "run": 14,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "resultSha256": "0cc9d9d53712c7e2a61ec095855c9ddfc5e0bc934cf5c68b1b6fc1c562054ac3",
+      "scope": "Only RealCodexUsesPrimaryGameVocabulary rerun with the current installed executable; same immutable Angels source and docs fixture."
+    }
+  ],
+  "audioAnalysis": {
+    "model": "gpt-audio-1.5",
+    "endpoint": "https://api.openai.com/v1/chat/completions",
+    "transport": "Production HTTP path with controlled message handler; no live API request",
+    "credentialStorage": "Windows Credential Manager; private per-test targets removed; production target untouched",
+    "coverage": "24 kHz 16-bit PCM, preserved stereo; <=45-second full clip or three15-second start/middle/end excerpts. First two channels only for multichannel, labelled.",
+    "realApiAcceptance": "Unavailable: no audio API key configured; no claim of live semantic accuracy",
+    "timeouts": "30-second local decode; separate 120-second API and Codex bounds",
+    "sourceGuidance": "https://developers.openai.com/api/docs/guides/audio-chat-completions"
+  }
+}

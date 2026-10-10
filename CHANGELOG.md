@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1
+
+Codex duplicate names now use the documented optional _VersionNumber (_1, _2 and onward), preserving descriptions, extensions, GUIDs and prefab-root correspondence. Reserved/current destinations remain protected; repeated scans retain numbered names. Filename mode accepts the optional numeric segment. Commandments 0.58.3 / Setup 1.8.1 and fresh automatic review are required.
+
+
 ## 0.9.0
 
 Optional actual-audio analysis with OpenAI gpt-audio-1.5 before Codex applies primary-GDD vocabulary. Windows-secured API key setup, reviewed synthetic connection test, bounded full/excerpt coverage, independent API billing, visible stages and cancellation/drift guards. No importer edits, speakers, paid retry or silent fallback. Requires Commandments 0.58.0 / Setup 1.8.0 for this optional workflow.

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.9.0",
+  "packageVersion": "0.9.1",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -37,7 +37,7 @@
       "kind": "external_tool",
       "minimumVersion": "",
       "required": false,
-      "detail": "Optional signed-in Windows Codex CLI supporting structured output and images; semantic naming requires Commandments 0.57.0 / Forge Setup 1.7.0. Reviewed evidence/context uses account usage."
+      "detail": "Optional signed-in Windows Codex CLI supporting structured output and images; semantic naming requires Commandments 0.58.3 / Forge Setup 1.8.1. Reviewed evidence/context uses account usage."
     },
     {
       "id": "com.unity.modules.audio",
@@ -65,7 +65,7 @@
       "kind": "external_service",
       "minimumVersion": "",
       "required": false,
-      "detail": "Optional actual-sound analysis uses gpt-audio-1.5, a separate Windows-secured API key and API billing. Requires Commandments 0.58.0 / Setup 1.8.0."
+      "detail": "Optional actual-sound analysis uses gpt-audio-1.5, a separate Windows-secured API key and API billing. Requires Commandments 0.58.3 / Setup 1.8.1."
     }
   ],
   "features": [
@@ -215,6 +215,20 @@
         "audio_to_codex_primary_gdd_context",
         "secure_credential_rotation_and_cancellation",
         "native_boxed_audio_setup"
+      ]
+    },
+    {
+      "id": "numbered_duplicate_names",
+      "description": "Codex semantic names use the documented optional _VersionNumber when occupied. First free _1, _2 and onward, accounting for pending destinations, asset/meta/folder occupancy and repeat scans; no overwrites or nested suffixes. Requires Commandments 0.58.3 / Setup 1.8.1.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [],
+      "validation": [
+        "duplicate_imports_and_current_scan",
+        "reserved_and_existing_asset_meta_names",
+        "repeat_scan_stability",
+        "prefab_root_and_guid_preservation"
       ]
     }
   ],

@@ -55,6 +55,23 @@ namespace Geurts.GameForge.Angels.Tests
             while (AngelsAssetBatch.Running && EditorApplication.timeSinceStartup < limit) { AngelsAssetBatch.Tick(); yield return null; }
             Assert.That(AngelsAssetBatch.Running, Is.False); Assert.That(AngelsAssetBatch.InspectRenaming().Failed + AngelsAssetBatch.InspectReorganising().Failed, Is.Zero);
         }
+        /// <summary>Occupied original and numbered files survive a current scan; a second scan retains each allocated GUID identity.</summary>
+        [UnityTest] public IEnumerator CurrentDuplicateNumbersRetainOriginalAndRepeatScanNames()
+        {
+            UsePrimaryScope();
+            string original = Material(name: "MAT_Project_OrbWavesAndSparks"), numbered = Material(name: "MAT_Project_OrbWavesAndSparks_1");
+            string incoming = Material(name: "raw effect"); string guid = AssetDatabase.AssetPathToGUID(incoming);
+            byte[] originalBytes = File.ReadAllBytes(original), numberedBytes = File.ReadAllBytes(numbered), meta = File.ReadAllBytes(incoming + ".meta");
+            IgnoreOutsideTestScope(); AngelsAutoSort.SaveIgnores(AngelsAutoSort.ReadIgnores().Concat(new[] { AssetDatabase.AssetPathToGUID(original), AssetDatabase.AssetPathToGUID(numbered) }).ToArray());
+            AngelsCodexNaming.TransportForTests = (_, __) => Task.FromResult(GoodReply("OrbWavesAndSparks", "MAT", "Project"));
+            Assert.That(AngelsAssetBatch.RenameCurrent(CodexRules(), true), Is.True); yield return FinishAssetBatch();
+            string final = _source + "/MAT_Project_OrbWavesAndSparks_2.mat";
+            Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(final)); Assert.That(File.ReadAllBytes(final + ".meta"), Is.EqualTo(meta));
+            Assert.That(File.ReadAllBytes(original), Is.EqualTo(originalBytes)); Assert.That(File.ReadAllBytes(numbered), Is.EqualTo(numberedBytes));
+            AssetDatabase.DeleteAsset(original);
+            Assert.That(AngelsAssetBatch.RenameCurrent(CodexRules(), true), Is.True); yield return FinishAssetBatch();
+            Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(final)); Assert.That(AngelsAssetBatch.InspectRenaming().Percentage, Is.EqualTo(100));
+        }
         /// <summary>Explicit scan renames existing files in place without turning on either import option and retains exact metadata bytes.</summary>
         [UnityTest] public IEnumerator CurrentScanRenamesInPlaceAndMeasuresCompletion()
         {
@@ -103,6 +120,9 @@ namespace Geurts.GameForge.Angels.Tests
             AngelsCodexNaming.TransportForTests = (input, _) => { calls++; return Task.FromResult(GoodReply("ImportedMaterial", "MAT", "Project")); };
             Assert.That(AngelsAssetBatch.RenameCurrent(CodexRules(), true), Is.True); Assert.That(AngelsAssetBatch.InspectRenaming().Total, Is.EqualTo(130)); yield return FinishAssetBatch();
             Assert.That(calls, Is.EqualTo(130)); Assert.That(AngelsAssetBatch.InspectRenaming().Completed, Is.EqualTo(130)); Assert.That(AngelsAssetBatch.InspectRenaming().Percentage, Is.EqualTo(100));
+            Assert.That(File.Exists(_source + "/MAT_Project_ImportedMaterial.mat"), Is.True);
+            Assert.That(File.Exists(_source + "/MAT_Project_ImportedMaterial_99.mat"), Is.True);
+            Assert.That(File.Exists(_source + "/MAT_Project_ImportedMaterial_129.mat"), Is.True);
         }
     }
 }

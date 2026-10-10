@@ -29,7 +29,7 @@ namespace Geurts.GameForge.Angels.Editor
         internal AngelsRenameRules Copy() => new AngelsRenameRules { Category = Category, Images = Images, Audio = Audio,
             Source = Source, CodexExecutable = CodexExecutable, CodexContext = CodexContext, AnalyseAudio = AnalyseAudio, AudioCredentialIdentity = AudioCredentialIdentity };
         internal string Identity => Category + "|" + (int)Images + "|" + (int)Audio + (Source == ANGELS_NAMING_SOURCE.FILENAME ? "" :
-            "|estimated_segments_v3|" + (int)Source + "|" + (CodexExecutable ?? "").Length + ":" + CodexExecutable + "|" + (CodexContext ?? "").Length + ":" + CodexContext +
+            "|estimated_segments_v4_numbered_duplicates|" + (int)Source + "|" + (CodexExecutable ?? "").Length + ":" + CodexExecutable + "|" + (CodexContext ?? "").Length + ":" + CodexContext +
             (AnalyseAudio ? "|audio:" + AngelsAudioAnalysis.Model + "|" + AngelsAudioAnalysis.SamplingPolicy + "|" + AudioCredentialIdentity : ""));
         internal void Validate()
         {
@@ -100,7 +100,7 @@ namespace Geurts.GameForge.Angels.Editor
 
     internal static class AngelsAssetNames
     {
-        private static readonly Regex _structured = new Regex(@"^[A-Z][A-Z0-9]*_[A-Z][A-Za-z0-9]*_[A-Z][A-Za-z0-9]*$");
+        private static readonly Regex _structured = new Regex(@"^[A-Z][A-Z0-9]*_[A-Z][A-Za-z0-9]*_[A-Z][A-Za-z0-9]*(?:_[0-9]+)?$");
         internal static string GuidanceFingerprint() => AngelsAssetMoves.FingerprintWithNaming();
         internal static void RequireGuidance(bool codex = false, bool audio = false)
         {
@@ -108,8 +108,8 @@ namespace Geurts.GameForge.Angels.Editor
             var match = Regex.Match(text, @"(?m)^\*\*Version:\*\* (?<value>\d+\.\d+\.\d+)\r?$");
             if (!match.Success || !Version.TryParse(match.Groups["value"].Value, out var version) || version < new Version(1, 2, 0))
                 throw new InvalidOperationException("Update local Commandments to 0.49.0 or newer: automatic renaming requires Forge Setup technique 1.2.0.");
-            if (codex && version < new Version(1, 7, 0))
-                throw new InvalidOperationException("Update local Commandments to 0.57.0 or newer: Codex classification requires Forge Setup technique 1.7.0.");
+            if (codex && version < new Version(1, 8, 1))
+                throw new InvalidOperationException("Update local Commandments to 0.58.3 or newer: Codex duplicate numbering requires Forge Setup technique 1.8.1.");
             if (audio && version < new Version(1, 8, 0))
                 throw new InvalidOperationException("Update local Commandments to 0.58.0 or newer: actual-audio analysis requires Forge Setup technique 1.8.0.");
             string naming = CommandmentsIntegration.ReadLocalDocument("GeurtsTechniques/GeurtsNamingTechnique.md");
@@ -154,7 +154,7 @@ namespace Geurts.GameForge.Angels.Editor
         internal static void ValidateCodexName(string path, AngelsRenameRules rules, string name)
         {
             string[] parts = (name ?? "").Split('_');
-            if (rules.Source != ANGELS_NAMING_SOURCE.CODEX || !_structured.IsMatch(name ?? "") || name.Length > 128 || parts.Length != 3 ||
+            if (rules.Source != ANGELS_NAMING_SOURCE.CODEX || !_structured.IsMatch(name ?? "") || name.Length > 134 || (parts.Length != 3 && parts.Length != 4) ||
                 !AngelsAssetClassification.Types(path).Contains(parts[0]) || parts[1].Length > 40 || AngelsRenameRules.Placeholder(parts[1]) || !ValidDescription(parts[2]))
                 throw new InvalidOperationException("Codex's proposed type, category or description violates the registered kind or concrete naming rules.");
         }
