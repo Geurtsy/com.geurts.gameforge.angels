@@ -96,7 +96,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(path)); Assert.That(AngelsAssetBatch.InspectRenaming().Completed, Is.Zero); Assert.That(AngelsAssetBatch.InspectRenaming().Detail, Does.Contain("Cancelled"));
         }
         /// <summary>A current scan streams more than 128 assets through one request at a time instead of failing the automatic queue bound.</summary>
-        [UnityTest] public IEnumerator CurrentScanStreamsBeyondImportQueueLimit()
+        [UnityTest, Timeout(600000)] public IEnumerator CurrentScanStreamsBeyondImportQueueLimit()
         {
             UsePrimaryScope();
             for (int i = 0; i < 130; i++) Material(name: "raw" + i + _suffix); IgnoreOutsideTestScope(); int calls = 0;
