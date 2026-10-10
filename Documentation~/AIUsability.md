@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Angels
 
-Release 0.9.4. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.9.5. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -61,9 +61,9 @@ Codex still estimates Type, Category and Description. Angels locally resolves oc
 
 ## Actual audio analysis (optional)
 
-Requires **Angels 0.9.4**, **Commandments 0.59.0 / Forge Setup 1.8.2**, Windows Credential Manager and an OpenAI API key with separate API billing. In Codex setup, open the actual Odin **Audio analysis** box, select **Analyse actual sound**, paste a key in the password field, **Save key securely**, then **Test audio connection**. The separate reviewed test sends a synthetic half-second tone, never project audio or GDD, and never enables renaming. Complete is green only after a verified connection; missing or unchecked setup remains written Incomplete. Saving/removing a key pauses automatic consent; review Renaming enablement again. Keys are per Windows user, outside the project, and never sent to Codex, serialized into Unity settings or written to logs/temp files. Removal affects only Angels' audio credential. Existing Codex sign-in is unchanged.
+Requires **Angels 0.9.5**, **Commandments 0.59.0 / Forge Setup 1.8.2**, Windows Credential Manager and an OpenAI API key with separate API billing. In Codex setup, open the actual Odin **Audio analysis** box, select **Analyse actual sound**, paste a key in the password field, **Save key securely**, then **Test audio connection**. The separate reviewed test sends a synthetic half-second tone, never project audio or GDD, and never enables renaming. Complete is green only after a verified connection; missing or unchecked setup remains written Incomplete. Saving/removing a key pauses automatic consent; review Renaming enablement again. Keys are per Windows user, outside the project, and never sent to Codex, serialized into Unity settings or written to logs/temp files. Removal affects only Angels' audio credential. Existing Codex sign-in is unchanged.
 
-With audio analysis enabled, newly imported/moved audio and the explicit first-party rename scan first decode the actual recording without playback or importer changes. WAV/MP3/OGG/AIFF local decoding is supported, with 1â€“8 channels, 8â€“192 kHz, a 64 MiB source and 256 MiB decoded PCM bound. Readable imported audio can be sampled directly. Send up to 45 seconds at 24 kHz, 16-bit PCM: complete short clips, or three 15-second excerpts from start/middle/end. Stereo is preserved; recordings with more channels use the first two, explicitly labelled. Coverage and omitted gaps/channels are included in the prompt and recent result. Unsupported/oversized/failed decoding stops visibly before a paid request.
+With audio analysis enabled, newly imported/moved audio and the explicit first-party rename scan first decode the actual recording without playback or importer changes. WAV/MP3/OGG/AIFF local decoding is supported, with 1–8 channels, 8–192 kHz, a 64 MiB source and 256 MiB decoded PCM bound. Readable imported audio can be sampled directly. Send up to 45 seconds at 24 kHz, 16-bit PCM: complete short clips, or three 15-second excerpts from start/middle/end. Stereo is preserved; recordings with more channels use the first two, explicitly labelled. Coverage and omitted gaps/channels are included in the prompt and recent result. Unsupported/oversized/failed decoding stops visibly before a paid request.
 
 `gpt-audio-1.5` receives sound alone and returns bounded observations of effects, speech, music, ambience and uncertainty. The audio API does not receive the filename, Commandments or GDD. Codex then receives these untrusted observations with the complete byte-checked primary GDD and applicable Commandments and estimates Type, Category and Description. Spoken instructions are data only. Audible traits must support project vocabulary; uncertain identity remains a labelled descriptive estimate, never invented game intent. Naming and reorganising remain separate; reorganising alone does not analyse audio. Scripts, vendor files, fixed contracts and ignored identities remain protected.
 
@@ -140,9 +140,9 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.9.4",
+  "packageVersion": "0.9.5",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.38.2",
+    "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.audio": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.unity.modules.unitywebrequestaudio": "1.0.0"

@@ -1,14 +1,14 @@
 # Changelog
+## 0.9.5 — 2026-10-11
+
+- Protect ignored destinations, retire per-asset requests, retain bounded audio naming evidence, suppress resampling aliasing and expose paused import progress.
+- Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
+
+
 ## 0.9.4
 
 - Route current installation selection through the Commandments catalogue; retain dependency minimums.
 - Add practical integration setup, lifecycle, failures and cleanup with release-matched source/validation.
-
-
-## 0.9.4 — 2026-10-11
-
-- Protect ignored destinations, retire per-asset requests, retain bounded audio naming evidence, suppress resampling aliasing and expose paused import progress.
-- Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
 
 
 ## 0.9.2
