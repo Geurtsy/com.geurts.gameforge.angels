@@ -43,7 +43,7 @@ namespace Geurts.GameForge.Angels.Editor
             bool scopeReady = false;
             try { AngelsAutoSort.ValidateScope(_sortFolder); scopeReady = _sortFirstParty && _sortPathsReviewed; } catch (Exception) { }
             SetupOutline(section, scopeReady); section.text += scopeReady ? " — Complete" : " — Incomplete"; _content.Add(section);
-            var instructions = new HelpBox("Information: choose a first-party import folder. Use each operation’s own review button below. Each review records existing assets and drops pending work. New imports and assets moved into this approved folder are processed as soon as Unity and Codex finish their checks.", HelpBoxMessageType.Info);
+            var instructions = new HelpBox("Information: current-assets scans search all primary first-party folders under Assets/_Project. Choose the automatic import folder below. Use each operation’s own review button below. Each review records existing assets and drops pending work. New imports and assets moved into this approved folder are processed as soon as Unity and Codex finish their checks.", HelpBoxMessageType.Info);
             instructions.style.borderLeftColor = ForgeEditorTheme.Text; section.Add(instructions);
             string status = state.Settings.Enabled ? (state.Paused ? "Paused" : state.Active ? "Enabled" : "Waiting for Angels") : "Off";
             var statusBox = new HelpBox((state.Paused ? "Warning: " : "Information: ") + status + " — " + state.Detail +
@@ -58,12 +58,12 @@ namespace Geurts.GameForge.Angels.Editor
             var paths = new Toggle("I reviewed string/name/path lookups and contracts") { value = _sortPathsReviewed, name = "angels_auto_sort_path_review" };
             paths.RegisterValueChangedCallback(evt => { _sortPathsReviewed = evt.newValue; ScheduleRefresh(); }); section.Add(paths);
             foreach (var control in new VisualElement[] { folder, children, ownership, paths }) control.style.marginBottom = 8;
-            var warning = new HelpBox("Warning: save or close dirty/untitled scenes before imports are sorted. Vendor/generated/special folders and Addressables are excluded. Missing destinations and collisions are skipped. A failed or paused batch needs a new explicit review; earlier moves remain.", HelpBoxMessageType.Warning);
+            var warning = new HelpBox("Warning: save or close dirty/untitled scenes before imports are sorted. Vendor/generated/special folders and Addressables are excluded. Missing destinations stop the batch. Reorganisation reports collisions; naming uses stable identity suffixes. A failed or paused batch needs a new explicit review; earlier moves remain.", HelpBoxMessageType.Warning);
             warning.style.borderLeftColor = ForgeEditorTheme.Warning; section.Add(warning);
             DrawIgnoreList(_content);
             DrawAutoRename(_content, renameState);
             section = new Foldout { text = "6. Reorganising", value = true, name = "angels_reorganising_section", viewDataKey = "angels_reorganising" };
-            section.AddToClassList("forge-card"); _content.Add(section);
+            section.AddToClassList("forge-card"); _content.Add(section); section.Add(statusBox);
             section.Add(Wrapped("Move assets into their registered first-party folders while retaining filenames. Automatic sorting and the current-assets scan have separate actions."));
             DrawAssetProgress(section, false);
             var scanSort = new Button(() => Action(() => AngelsAssetBatch.ReorganiseCurrent(_sortFirstParty && _sortPathsReviewed) ? "Current first-party reorganisation requested." : "Review cancelled."))

@@ -263,7 +263,7 @@ namespace Geurts.GameForge.Angels.Editor
         // Legacy uncertain responses still produce a bounded, visibly estimated descriptive name.
         internal static string Estimate(string path, AngelsRenameRules rules)
         {
-            string type = AngelsAssetClassification.Types(path)[0];
+            string[] types = AngelsAssetClassification.Types(path); string type = types.Contains("MISC") ? "MISC" : types[0];
             string category = System.Text.RegularExpressions.Regex.IsMatch(rules.Category ?? "", @"^[A-Z][A-Za-z0-9]{0,39}$") && !AngelsRenameRules.Placeholder(rules.Category) ? rules.Category : "Project";
             string description = string.Concat(System.Text.RegularExpressions.Regex.Matches(Path.GetFileNameWithoutExtension(path), @"[A-Za-z][A-Za-z0-9]*").Cast<Match>().Select(m => char.ToUpperInvariant(m.Value[0]) + m.Value.Substring(1)));
             if (description.Length > 68) description = description.Substring(0, 68);

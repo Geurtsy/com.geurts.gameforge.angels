@@ -258,7 +258,7 @@ namespace Geurts.GameForge.Angels.Editor
                 if (!MatchesCache(_settings) || _cache.Known == null || _cache.Pending == null || _cache.Known.Length > HistoryLimit || _cache.Pending.Length > QueueLimit ||
                     _cache.Known.Concat(_cache.Pending).Any(guid => !ValidGuid(guid)) || _cache.Pending.Except(_cache.Known).Any())
                     throw new IOException("Import history does not match the saved policy. Review and enable again.");
-                _known.UnionWith(_cache.Known); _pending.UnionWith(_cache.Pending);
+                _known.UnionWith(_cache.Known); _pending.UnionWith(_cache.Pending); _progressCompleted = 0; _progressTotal = _pending.Count;
                 var codex = _cache.CodexNames ?? Array.Empty<AngelsCodexName>();
                 if (UsesCodex && (_cache.ProjectContextHash == null || !Regex.IsMatch(_cache.ProjectContextHash, @"^[A-F0-9]{64}$") || codex.Any(name => name?.ProjectContextHash != _cache.ProjectContextHash)))
                     throw new IOException("Saved Codex naming lacks the reviewed project-context evidence. Review enablement again.");

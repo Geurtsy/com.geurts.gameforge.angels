@@ -10,7 +10,7 @@ namespace Geurts.GameForge.Angels.Editor
     // Format admission is separate from semantic classification. Codex chooses among compatible registered kinds.
     internal static class AngelsAssetClassification
     {
-        private static readonly string[] Code = { ".cs", ".js", ".boo", ".dll", ".pdb", ".asmdef", ".asmref", ".shader", ".compute", ".hlsl", ".cginc", ".rsp" };
+        private static readonly string[] Code = { ".cs", ".js", ".boo", ".dll", ".pdb", ".asmdef", ".asmref", ".shader", ".compute", ".hlsl", ".cginc", ".rsp", ".py", ".sh", ".bat", ".cmd", ".ps1", ".lua", ".cpp", ".c", ".h", ".mm", ".m", ".java", ".ts", ".tsx", ".jsx", ".glsl", ".wgsl", ".metal" };
         internal static string[] Types(string path)
         {
             string ext = Path.GetExtension(path).ToLowerInvariant();

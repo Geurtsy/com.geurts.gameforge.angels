@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Geurts.GameForge.God;
 using Geurts.GameForge.God.Editor;
 using UnityEditor;
 
@@ -99,6 +100,7 @@ namespace Geurts.GameForge.Angels.Editor
             if (!Running || AngelsOperations.UnavailableReason != null) return;
             try
             {
+                if (_task != null && !_task.IsCompleted) return;
                 Consent();
                 string guid = _pending.Peek(), path = AssetDatabase.GUIDToAssetPath(guid);
                 if (!Eligible(path, _ignores)) { FinishAsset(path + ": excluded or changed since scan.", false); return; }

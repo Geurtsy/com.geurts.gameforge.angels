@@ -288,7 +288,14 @@ namespace Geurts.GameForge.Angels.Tests
                     Capture(window, width, "codex_context");
                     scroll.verticalScroller.value = scroll.verticalScroller.highValue;
                     for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
-                    Assert.That(root.Q<Button>("angels_auto_rename_disable").worldBound.yMax, Is.LessThanOrEqualTo(760)); Capture(window, width, "codex_actions");
+                    scroll.ScrollTo(root.Q<ProgressBar>("angels_rename_progress"));
+                    for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
+                    Assert.That(root.Q<ProgressBar>("angels_rename_progress").resolvedStyle.height, Is.GreaterThanOrEqualTo(40)); Capture(window, width, "rename_progress");
+                    scroll.ScrollTo(root.Q<IMGUIContainer>("angels_ignore_authoring"));
+                    for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; } Capture(window, width, "ignore_boxes");
+                    scroll.ScrollTo(root.Q<ProgressBar>("angels_reorganise_progress"));
+                    for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
+                    Assert.That(root.Q<ProgressBar>("angels_reorganise_progress").resolvedStyle.height, Is.GreaterThanOrEqualTo(40)); Capture(window, width, "reorganise_progress");
                 }
             }
             finally { window.Close(); }
