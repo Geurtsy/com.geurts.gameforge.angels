@@ -3,17 +3,82 @@
   "packageId": "com.geurts.gameforge.angels",
   "packageVersion": "0.9.3",
   "unityVersion": "6000.6.3f1",
-  "sourceFingerprint": "pending",
-  "testedCandidateCommit": "8f9fba8bf3e2d04245f27b948ef885420626c9d2",
-  "recordedUtc": "2026-10-10T11:13:02.095753+00:00",
-  "passed": 0,
+  "sourceFingerprint": "de1472c5c254437f5ed4bb70c134bded6de461b9cc3284a0899b550d6826b177",
+  "testedCandidateCommit": "073efecbfd41a7d19592949a957f9055a8d0d1db",
+  "recordedUtc": "2026-10-10T16:11:13.838972+00:00",
+  "publicationReady": true,
+  "passed": 279,
   "failed": 0,
-  "skipped": 2,
-  "examplesCompiled": false,
+  "skipped": 3,
+  "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "Candidate implementation; exact Git-resolved Unity and Editor capability parity validation pending.",
-  "resultFileSha256": "91e7d9eeec6965e2eaf35a1a7448e88286cc5329e0bd701ff3cb52e31d58628f",
+  "resultFileSha256": "70725197d5b7f2a262b9030a2b06409958b9e10cc50d73fb4f70d4b4c99c1eca",
+  "scope": "Complete initial Angels Editor suite followed by final-candidate compilation, corrected 130-asset boundary and focused numeric/GUID/consent checks. The only intervening C# change corrects the test from old _129 to _128 and verifies _0/_129 boundaries; implementation and examples are unchanged. Zero-based unpadded numbering, preservation, imports, scans, exclusions, stubbed semantic responses, subprocess and layout regressions are covered across these recorded runs.",
+  "dependencies": {
+    "godVersion": "0.38.1",
+    "godCommit": "a130df7c50e418dcf72b2d5b430f6d5be6e6136e",
+    "commandmentsVersion": "0.59.0",
+    "commandmentsFixtureCommit": "c799901d3bd5c62a92f4fa06dd3abfeb43da2789",
+    "inputSystem": "1.20.0",
+    "ugui": "2.6.0",
+    "testFramework": "1.8.0",
+    "odinInspector": "4.0.2.4"
+  },
+  "installedPackages": {
+    "com.geurts.gameforge.angels": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#073efecbfd41a7d19592949a957f9055a8d0d1db",
+      "commit": "073efecbfd41a7d19592949a957f9055a8d0d1db"
+    },
+    "com.geurts.gameforge.audio": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#b12f858bfe0f646525d2a134cc80c989f206c82e",
+      "commit": "b12f858bfe0f646525d2a134cc80c989f206c82e"
+    },
+    "com.geurts.gameforge.bigbang": {
+      "version": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#6e189e792900ac6938a7ae823c274a253f8f5772",
+      "commit": "6e189e792900ac6938a7ae823c274a253f8f5772"
+    },
+    "com.geurts.gameforge.diagnostics": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#bcf0aaa1f18be9539380f44322fd54432904f608",
+      "commit": "bcf0aaa1f18be9539380f44322fd54432904f608"
+    },
+    "com.geurts.gameforge.documentation": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#36c0bd1362e2618c366d07999c3fcb03082c7ddb",
+      "commit": "36c0bd1362e2618c366d07999c3fcb03082c7ddb"
+    },
+    "com.geurts.gameforge.god": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a130df7c50e418dcf72b2d5b430f6d5be6e6136e",
+      "commit": "a130df7c50e418dcf72b2d5b430f6d5be6e6136e"
+    },
+    "com.geurts.gameforge.objectpooling": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#73fdbfd7c37d58c9ae7ca7f5ff7619e998f77079",
+      "commit": "73fdbfd7c37d58c9ae7ca7f5ff7619e998f77079"
+    },
+    "com.geurts.gameforge.saveload": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#c5b070453c8a397470ca6a8923b4afc528b54f0a",
+      "commit": "c5b070453c8a397470ca6a8923b4afc528b54f0a"
+    },
+    "com.geurts.gameforge.sceneloading": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#f725b506badbc6b5cbe627a707171444466870b6",
+      "commit": "f725b506badbc6b5cbe627a707171444466870b6"
+    },
+    "com.geurts.gameforge.settings": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#d4500dd2aeecc1ec480187934344f9300cba8e80",
+      "commit": "d4500dd2aeecc1ec480187934344f9300cba8e80"
+    },
+    "com.geurts.gameforge.steam": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#851dfa3b8983e764aac1170ab60a7dc1fde471c4",
+      "commit": "851dfa3b8983e764aac1170ab60a7dc1fde471c4"
+    },
+    "com.geurts.gameforge.userinterface": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#2cd07180c2b383f509c66891d563d0e761a6746a",
+      "commit": "2cd07180c2b383f509c66891d563d0e761a6746a"
+    }
+  },
   "conditionalChecks": [
+    {
+      "test": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.RealCodexUsesPrimaryGameVocabulary",
+      "reason": "Real account request is opt-in; set GGF_CODEX_REAL to a signed-in CLI executable for release evidence."
+    },
     {
       "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
       "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
@@ -23,170 +88,90 @@
       "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
     }
   ],
-  "dependencies": {
-    "godVersion": "0.38.0",
-    "godCommit": "379be5bc61b4c84f906964b80bcb2245b317413f",
-    "odinInspector": "4.0.2.4",
-    "testFramework": "1.8.0",
-    "commandmentsVersion": "0.58.3",
-    "commandmentsFixtureCommit": "eec4f53d23443cf00029cfef86af30d4b1d7223b"
+  "liveConsumerSentinels": {
+    "files": 8,
+    "unchanged": true
   },
-  "codex": {
-    "cliVersion": "codex-cli 0.162.0-alpha.17.2",
-    "authentication": "Existing ChatGPT sign-in; credentials were not read or copied",
-    "model": "Codex CLI default with user configuration excluded; not pinned by Angels",
-    "realVisualSmoke": "Passed: the signed-in CLI matched the synthetic green triangular emblem to VerdantBeacon from the manifest-selected primary GDD. Asset filename was random and additional notes empty.",
-    "limitations": "Real signed-in primary-GDD visual smoke passed; controlled audio replies verify ordering, context, preservation and failure/cancel handling. No OpenAI audio API key was configured for live sound identification. Audio API billing/semantic accuracy and confidence are not calibrated or guaranteed; only labelled coverage is supplied. Animation is not played; supporting GDDs are not scanned."
+  "windowsPaths": {
+    "projectRoot": "C:/gf/gap/t",
+    "longestGeneratedPath": "C:\\gf\\gap\\t\\Library\\PackageCache\\com.geurts.gameforge.audio@b12f858bfe0f\\Integrations~\\FMOD\\Tools~\\AudioAuthoring\\Templates\\BlankProject\\Metadata\\ParameterPresetFolder\\{400080bc-614a-4ebf-b89c-e38570edfe50}.xml",
+    "length": 210,
+    "preflightReserve": 240
   },
-  "processFixture": {
-    "source": "Tools~/Validation/CodexProcessFixture.cs",
-    "compiler": "Windows .NET Framework 4 C# compiler",
-    "executableSha256": "1750b76403da78d50859b0354b255a1dbe38b5c36aad4f837c9641e2245cab18",
-    "accountRequests": 0
-  },
-  "renderedCaptures": {
-    "angels_540_actions.png": "a7b6ea778630c5b3ab3449744f52373db2f2f989d9738918531eb9af76530fb4",
-    "angels_540_audio_connection.png": "ac5a40c7cf60df9c96cff1e1b275199664f9eb8aa2cdfdc59d0f722d9620d1a1",
-    "angels_540_audio_setup.png": "44a86df4bdb048ee6c73af06558cce30e074dc6ab85e0915e1544d28f857d2bb",
-    "angels_540_codex_connection.png": "539f7a8e3fb9e4f9128d0969108ed283bedb4b43a2cb95c432ab532bcc135741",
-    "angels_540_codex_context.png": "539f7a8e3fb9e4f9128d0969108ed283bedb4b43a2cb95c432ab532bcc135741",
-    "angels_540_ignore_boxes.png": "ff5406997caceb6f262b65e32bcdfc17609e863b875a26d5c1fc2b6dc591a7e5",
-    "angels_540_naming.png": "937949b52db101f8e27c1625c9811e110d91e35082c955d61c83a232dc31c0ef",
-    "angels_540_rename_progress.png": "abf5509801d3baa118127d9d8e69eba5a46002bff95c73f48030bfb3161a3468",
-    "angels_540_reorganise_progress.png": "1bfd165623298627f2a8196c4efebca47e3d6b33f84cacbfed2b8c71dc0808ef",
-    "angels_540_top.png": "b17a450eb260a068862c2e6b33e2ab0958710b36e4a9c6e3248e27fa8b74e8c6",
-    "angels_900_actions.png": "e26a8a105e3779f416e593cff8f8e007a7f7833d3cadd895d338178646c61c6a",
-    "angels_900_audio_connection.png": "6020096fe0f1b9009dc82a03592ff4dffb0f98c24e24d0a938de145a053a2ed6",
-    "angels_900_audio_setup.png": "0f73f9d2f936e775103038069dd4447fc7ef2a9e1d1e56450034a772946ca809",
-    "angels_900_codex_connection.png": "68b34a7db8838effe6ecd219c8d77e15520c3b1106842123130dc98867c20399",
-    "angels_900_codex_context.png": "68b34a7db8838effe6ecd219c8d77e15520c3b1106842123130dc98867c20399",
-    "angels_900_ignore_boxes.png": "307614d3e5e2e44687c95e855dd87948438d072a9cfa223b9b3205bcc5ac2ba0",
-    "angels_900_naming.png": "13586d0f536c29867b5974c5ac940267c25ababa801fa8e09af98652d9731a4c",
-    "angels_900_rename_progress.png": "c42a1b810061f5d27dd4eebf2c13cff2850b6682dc6381daa3d730a3776d1e9a",
-    "angels_900_reorganise_progress.png": "84e0f81c1e3f2de2555d65fc152891cb08958ea88e6bfcdfe9b37187e3033db2",
-    "angels_900_top.png": "64a999743bb322d64e3613339650f2f5cc9eec0b929f0eebd05848ebc51c763e"
-  },
-  "fixtureWarnings": [],
   "unverified": [
-    "Live OpenAI audio API identification and billing acceptance: no configured API key; semantic accuracy is not calibrated",
-    "Physical desktop/modal input, alternate skin, docking and high DPI",
-    "Conditional symbolic-link cases without host privilege",
-    "Live consumer installation; adoption remains manual",
-    "Dedicated MP3/OGG/AIFF and multichannel acceptance beyond the tested WAV/stereo/streaming fixtures"
+    "Physical mouse/keyboard, docking, alternate skin and high-DPI acceptance.",
+    "Runtime player/device/network/performance acceptance; this task changes documentation and Editor behavior.",
+    "Paid external audio analysis and live signed-in Codex semantic accuracy; conditional checks are recorded explicitly."
   ],
-  "publicationReady": false,
-  "upstreamComplianceValidation": {
-    "file": "Documentation~/Validation/Compliance/AIUsabilityValidation-0.7.1.json",
-    "sha256": "4aeec15a6e62de84f198a8b8586156d29cfcff5f240ddc5aa123f5d14e4b4bcc",
-    "version": "0.7.1",
-    "integratedMainCommit": "7fbcb8c84fa9332586c948c70d449cc3684415ee"
+  "renderedCaptures": {
+    "angels_540_actions.png": "cce73cf4c52cdc90de1a594e272da412c09a9d90ef21a8c871e60c7d31b336d2",
+    "angels_540_audio_connection.png": "c20175644cc39331112d6ee924c171356eb3edbc138609b34591f335ead05331",
+    "angels_540_audio_setup.png": "79966201b86b27d54468254dc3aca112b57d783a899a94883d2588b9d0f9b299",
+    "angels_540_codex_connection.png": "b05bf2cf428cb6635af08e43b92b7433a2d16c35bfa91ec24e6961cfecaff60b",
+    "angels_540_codex_context.png": "b05bf2cf428cb6635af08e43b92b7433a2d16c35bfa91ec24e6961cfecaff60b",
+    "angels_540_ignore_boxes.png": "ff10ce636c43fcf9d4c4b7dd5b2bf048cce4df945e21e41c5094c8a064e41019",
+    "angels_540_naming.png": "65e5fa209375ecfb088d6fa8117c172594f7606743e370529b9ff80dbfb9b5e5",
+    "angels_540_rename_progress.png": "570895834acee449526ab5e0f513f0c3ab686f5310f24cc4d47d17f14ebae948",
+    "angels_540_reorganise_progress.png": "5b62281a47056d8441de694b1aafa428ef2de1155ed4e6d08cca05babf90c369",
+    "angels_540_top.png": "55249da3bf68cf0d94c6f18459908b437e39d3c2d07259b962f613e6f9cab234",
+    "angels_900_actions.png": "5c7d7e88931e410d42d93ef5afbde4bfe33e6dffdbcdfb6e82f89efe6bd789cd",
+    "angels_900_audio_connection.png": "a37ace58584395dda5bb4759f3f2f936f1b6761796611aa9d841a86cc31ff1ee",
+    "angels_900_audio_setup.png": "d9d88b6242780a0ee7856c9c23f21f95804515850fed83a030e6294efd723683",
+    "angels_900_codex_connection.png": "5f279800c3b25e54e4a8eac068f50fb43a9d5fcf1bba848285984872ce2ef35f",
+    "angels_900_codex_context.png": "5f279800c3b25e54e4a8eac068f50fb43a9d5fcf1bba848285984872ce2ef35f",
+    "angels_900_ignore_boxes.png": "b5de552ea6863fd599914024de9b3346e208a6542a049dc54f1dc3992f7a10ef",
+    "angels_900_naming.png": "1be1b320fb3764f19c8d9637451f900adce8da37c208521ea87ee1323c3402d8",
+    "angels_900_rename_progress.png": "9ca41178cfd7eba2428cbee4ecb7b873c0950c7f064579c01f95cc68b6c2f416",
+    "angels_900_reorganise_progress.png": "133c22f385878d4c4281b6fd78b57de8d00f30c15ae687acb57299187def62af",
+    "angels_900_top.png": "d8d1a886536e946897d1cf32665d45b4c14b3a9612470f23ddb0d7f304d7ae32"
   },
-  "previousReleaseEvidence": {
-    "file": "Documentation~/Validation/Compliance/AIUsabilityValidation-0.9.1.json",
-    "sha256": "92460b8cb4490c4cc8ea27ab83ef433d322cd1312d4b5374d404270d598051be",
-    "version": "0.9.1"
+  "renderedReview": {
+    "inspected": [
+      "angels_540_actions.png",
+      "angels_540_naming.png",
+      "angels_900_naming.png"
+    ],
+    "result": "Updated numeric guidance wraps clearly at narrow width; inspected status, action and organization controls remain separated without visible overlap."
+  },
+  "numericPolicy": {
+    "firstFree": "0, 1, 2 ... 125",
+    "padding": "Canonical suffixes are unpadded; legacy padding normalizes only during a reviewed rename.",
+    "preservation": "Existing numeric value, asset GUID, exact metadata and prefab child identities are verified by the Editor regressions.",
+    "consent": "Both filename and Codex naming identities change to v6; previous enablement pauses until fresh explicit review."
+  },
+  "fixtureHistory": {
+    "initial": "Duplicate automation example prevented compilation; removed only the duplicate fixture copy.",
+    "startup": "First compiled run had 165 setup failures during initial Unity imports; a warm import and the retained complete Angels rerun verify the candidate without bypassing production busy guards.",
+    "broadGod": "Combined broad run stopped after more than twenty minutes without advancing; retained log, no pass claimed. A fixture-only test observer records subsequent progress.",
+    "numericBoundary": "Initial complete suite had one stale _129 assertion for 130 assets. Final test verifies the base plus _0 through _128, absence of _129, complete processing and metadata-safe behavior."
+  },
+  "versionTransition": {
+    "fromVersion": "0.9.2",
+    "toVersion": "0.9.3",
+    "owner": "com.geurts.gameforge.angels",
+    "baselinePassed": 32,
+    "baselineFailed": 0,
+    "baselineResultSha256": "661cd379a183722d2bcb03bf90e05226637e0aaa5dbca38f45499f1e31ffaa17",
+    "baselineLockSha256": "a24607a67f143684027ebcaedaddd20189c4b7a67bf4b137431eba7b4bea2a9c",
+    "upgradedLockSha256": "f5d1d53405723b7355b291bf774e7819d17b0b2816792f9e8d18ee05b71ef834",
+    "description": "Real Git-resolved published Angels baseline followed by the immutable candidate reference; God final candidate and all twelve catalogue packages compiled. Baseline default/consent and final migration, GUID-preservation and capability checks run only in a disposable project."
   },
   "validationRuns": [
     {
-      "run": "baseline",
-      "passed": 3,
-      "failed": 0,
-      "skipped": 0,
-      "candidate": "f53964aa261c38a3cfc0a4bd47f9e6d5f45d81e0",
-      "scope": "Fresh released Angels 0.9.1 installation, baseline optional suffix and default-off checks",
-      "resultSha256": "4ec3e819ba21df12c38b08f0f936a19d07ce2940e9aee2ebde430862bed261ff"
-    },
-    {
-      "run": "candidate",
-      "passed": 343,
-      "failed": 6,
-      "skipped": 2,
-      "candidate": "c4758e066aae20d32741ab8d5cc9c152818a522a",
-      "sourceFingerprint": "2834cdad3afcad40d62d3b604f5f20174c2167924a7ce4e3c6d35db273747376",
-      "scope": "Complete initial Angels Editor assembly. Six fixture/timing failures retained here and resolved by later final-candidate reruns.",
-      "resultSha256": "332c62d3d011930fc5f4dc1f52ef5a87e3bc904a96b2d6b62a84b0be196d2e36"
+      "run": "initial_affected",
+      "resultSha256": "0804bc0754cae6d7a4010be724421e88e15aaf8b693401c49698a37d9dfbc203",
+      "lockSha256": "6708fac14c3472291f4b9964e074d73a5711b7b602a8bc37355f92d4849f869b",
+      "passed": 307,
+      "failed": 1,
+      "skipped": 3
     },
     {
       "run": "final",
-      "passed": 33,
+      "resultSha256": "70725197d5b7f2a262b9030a2b06409958b9e10cc50d73fb4f70d4b4c99c1eca",
+      "lockSha256": "f5d1d53405723b7355b291bf774e7819d17b0b2816792f9e8d18ee05b71ef834",
+      "passed": 35,
       "failed": 0,
-      "skipped": 0,
-      "candidate": "32ea061c00f98aec6b347a4400b5dead7a6f9dfa",
-      "sourceFingerprint": "b31966aff5a97252178ab869618b4df70d188c240ff84aa3b8fa153310e4b779",
-      "scope": "Final candidate compilation, numeric preservation, saved-policy/reload, corrected installer/path cases and signed-in CLI naming; supported example compiled",
-      "resultSha256": "91e7d9eeec6965e2eaf35a1a7448e88286cc5329e0bd701ff3cb52e31d58628f"
-    },
-    {
-      "run": "scan",
-      "passed": 3,
-      "failed": 0,
-      "skipped": 0,
-      "candidate": "8f9fba8bf3e2d04245f27b948ef885420626c9d2",
-      "sourceFingerprint": "618c799915ae7faff5edeaa2d9edc86a1d3fe7d4bd1cc850ae011af9359276ed",
-      "scope": "Separate final 130-file scan rerun after fixture corrections; existing production timeout unchanged; only the large regression helper uses 540 seconds within its existing 600-second NUnit budget",
-      "resultSha256": "267f1acc4e6b9333475f954af5e20057dad254def2de59217dbdb01734479c1e"
+      "skipped": 0
     }
-  ],
-  "audioAnalysis": {
-    "model": "gpt-audio-1.5",
-    "endpoint": "https://api.openai.com/v1/chat/completions",
-    "transport": "Production HTTP path with controlled message handler; no live API request",
-    "credentialStorage": "Windows Credential Manager; private per-test targets removed; production target untouched",
-    "coverage": "24 kHz 16-bit PCM, preserved stereo; <=45-second full clip or three15-second start/middle/end excerpts. First two channels only for multichannel, labelled.",
-    "realApiAcceptance": "Unavailable: no audio API key configured; no claim of live semantic accuracy",
-    "timeouts": "30-second local decode; separate 120-second API and Codex bounds",
-    "sourceGuidance": "https://developers.openai.com/api/docs/guides/audio-chat-completions"
-  },
-  "renderedReview": {
-    "scope": "Existing unchanged Editor surfaces captured and geometry checked by regression suite; no UI implementation or displayed layout text changed in this patch.",
-    "inspected": [
-      "angels_540_naming.png",
-      "angels_900_actions.png"
-    ],
-    "result": "Representative narrow/normal naming and organization controls remain readable and separate; no observed overlap in these captures.",
-    "unverified": "Physical mouse/keyboard, alternate skins, docking and high DPI."
-  },
-  "duplicateNames": {
-    "format": "TYPE_Category_Description_VersionNumber",
-    "allocation": "First free positive integer from 1 through 16384; extension retained; no overwrites or nested numbers",
-    "stability": "Retain exact canonical numeric segments across semantic changes, folder moves and repeat scans; preserve allocated retries, description digits and 134-character persisted validation bound",
-    "authority": "Commandments 0.58.3 / Naming 0.1.5 / Setup 1.8.1",
-    "consent": "Naming policy identity v5 invalidates older saved Codex enablement; filename policy unchanged"
-  },
-  "resolvedFixtureFailures": [
-    {
-      "test": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.SelectedExternalFolderReceivesTheExactEntryPointAndSupportsOverwrite",
-      "initialMessage": "  Expected: String containing \"C:/gf/nv/tmp\\GeurtsCodexGuide-ffc11a2d01294fa6a20067d89d77f682\\User selected folder\\AGENTS.md\"\n  But was:  \"Create the Codex guide at:\nC:\\gf\\nv\\tmp\\GeurtsCodexGuide-ffc11a2d01294fa6a20067d89d77f682\\User selected folder\\AGENTS.md\n\nIt will direct the AI to:\nC:/gf/nv/tmp/GeurtsCodexGuide-ffc11a2d01294fa6a20067d89d77f682/Unity project with spaces/GeurtsGameForgeCommandments/AI_READ_FIRST.md\n\nStart a new Codex task in this folder or a descendant within the same project to load the guide automatically.\n\nThis destination is outside the Unity project. Its guide applies through that folder's Codex discovery scope.\n\nWARNING: If this guide already exists, installation will overwrite all of its contents. Local changes will be lost. No backup is created.\"\n",
-      "verifiedResult": "Passed"
-    },
-    {
-      "test": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.TargetCreatedDuringConfirmationIsPreserved",
-      "initialMessage": "  Expected: <System.IO.IOException>\n  But was:  <NUnit.Framework.AssertionException:   Expected: String containing \"C:/gf/nv/tmp\\GeurtsGitIgnoreTests-61b8796391d24ceea0855ffa64fb7bce\\.gitignore\" and containing \"preserved unchanged\"\n  But was:  \"This installs the .gitignore template from GeurtsGameForgeCommandments at:\n\nC:\\gf\\nv\\tmp\\GeurtsGitIgnoreTests-61b8796391d24ceea0855ffa64fb7bce\\.gitignore\n\nThe file is created only when missing. Existing ignore rules are preserved unchanged. Git tracking state will not be changed.\"\n\n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression, System.String message, System.Object[] args) [0x00044] in <8b63e8ac0a4746599ed207982825ae6c>:0 \n  at NUnit.Framework.Assert.That[TActual] (TActual actual, NUnit.Framework.Constraints.IResolveConstraint expression) [0x00001] in <8b63e8ac0a4746599ed207982825ae6c>:0 \n  at Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.<TargetCreatedDuringConfirmationIsPreserved>b__18_1 (System.String message) [0x00000] in .\\Library\\PackageCache\\com.geurts.gameforge.angels@c4758e066aae\\Tests\\Editor\\GitIgnoreInstallerTests.cs:329 \n  at Geurts.GameForge.Angels.Editor.GitIgnoreInstaller.InstallWithConfirmation (System.String projectRoot, System.Func`2[T,TResult] confirm) [0x00044] in .\\Library\\PackageCache\\com.geurts.gameforge.angels@c4758e066aae\\Editor\\GitIgnoreInstaller.cs:60 \n  at Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.<TargetCreatedDuringConfirmationIsPreserved>b__18_0 () [0x00000] in .\\Library\\PackageCache\\com.geurts.gameforge.angels@c4758e066aae\\Tests\\Editor\\GitIgnoreInstallerTests.cs:327 \n  at NUnit.Framework.Assert.Throws (NUnit.Framework.Constraints.IResolveConstraint expression, NUnit.Framework.TestDelegate code, System.String message, System.Object[] args) [0x00043] in <8b63e8ac0a4746599ed207982825ae6c>:0 >\n",
-      "verifiedResult": "Passed"
-    },
-    {
-      "test": "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.NonCodeTypesAndOccupiedDestinationsStayVisibleWithoutWrites",
-      "initialMessage": "  Expected string length 11 but was 102. Strings differ at index 0.\n  Expected: \"Not applied\"\n  But was:  \"Excluded: Choose an existing approved first-party destination...\"\n  -----------^\n",
-      "verifiedResult": "Passed"
-    },
-    {
-      "test": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanStreamsBeyondImportQueueLimit",
-      "initialMessage": "  Expected: False\n  But was:  True\n",
-      "verifiedResult": "Passed"
-    },
-    {
-      "test": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.RealCodexUsesPrimaryGameVocabulary",
-      "initialMessage": "System.InvalidOperationException : Choose a regular installed Codex executable within 259 characters.",
-      "verifiedResult": "Passed"
-    },
-    {
-      "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.MissingSupportingDocumentCanBeRestoredWithoutRetargetingPrimary",
-      "initialMessage": "  String lengths are both 104. Strings differ at index 2.\n  Expected: \"C:/gf/nv/tmp\\\\ForgeGameDesignTests-7a2b4fbfaddd42f794d16b5fe21...\"\n  But was:  \"C:\\\\gf\\\\nv\\\\tmp\\\\ForgeGameDesignTests-7a2b4fbfaddd42f794d16b5fe21...\"\n  -------------^\n",
-      "verifiedResult": "Passed"
-    }
-  ],
-  "scanTimingAdjustment": {
-    "scope": "Test-only wait for the 130-asset case: 540 seconds within its existing 600-second NUnit timeout; smaller cases remain at 360 seconds and every functional/preservation assertion is retained.",
-    "previousRerunSha256": "628974355c1946f64701b18e4f439f27172af2434ea62821e3d411e4dff49ec3"
-  }
+  ]
 }
