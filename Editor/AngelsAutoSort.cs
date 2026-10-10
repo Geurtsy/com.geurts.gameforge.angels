@@ -15,7 +15,7 @@ namespace Geurts.GameForge.Angels.Editor
 {
     /// <summary>Saved Editor-only import policy. Existing assets are baselined on explicit enablement, never reorganized automatically.</summary>
     [Serializable]
-    public sealed class AngelsAutoSortSettings
+    public sealed class AngelsAutoSortSettings : IValidatedBrickSettings
     {
         [Tooltip("Automatically organize new imports only after the folder and path-reference consent are reviewed.")] public bool Enabled;
         [Tooltip("Existing first-party source folder below Assets. Assets itself and protected folders are not allowed.")] public string SourceFolder = "Assets/_Project";
@@ -23,6 +23,12 @@ namespace Geurts.GameForge.Angels.Editor
         [Tooltip("Automatically name future imports after a separate category/name-reference review.")] public bool RenameEnabled;
         [Tooltip("Reviewed naming category and semantic choices for the shared source scope.")] public AngelsRenameRules RenameRules = new AngelsRenameRules();
         [Tooltip("Ignored folder and asset GUIDs; exclusions follow Unity moves.")] public string[] IgnoredGuids = Array.Empty<string>();
+        /// <summary>Checks saved policy shape and bounded exclusions without scanning assets, contacting Codex or changing consent.</summary>
+        /// <returns>An unsupported policy reason, or null for a structurally supported saved policy.</returns>
+        public string ValidateSettings() => IgnoredGuids == null || IgnoredGuids.Length > 4096 || IgnoredGuids.Any(guid => !Regex.IsMatch(guid ?? "", "^[a-fA-F0-9]{32}$")) ? "IgnoredGuids must contain at most 4096 valid Unity GUIDs." :
+            RenameRules == null ? "RenameRules must be a supported naming policy object." :
+            (Enabled || RenameEnabled) && (string.IsNullOrWhiteSpace(SourceFolder) || !SourceFolder.StartsWith("Assets/", StringComparison.Ordinal) || SourceFolder.Contains("\\") || SourceFolder.Split('/').Any(part => part.Length == 0 || part == "." || part == "..")) ? "Enabled import policies require an ordinary folder below Assets." :
+            (RenameRules.CodexContext ?? "").Length > 2000 ? "CodexContext exceeds the supported 2000-character bound." : null;
     }
 
     /// <summary>Read-only snapshot of the saved policy and import owner's actual state; obtaining it never scans or moves assets.</summary>
@@ -57,7 +63,7 @@ namespace Geurts.GameForge.Angels.Editor
         private static double _nextAttempt;
         private static int _generation;
         private static int _progressTotal, _progressCompleted;
-        internal static AngelsAssetProgress ImportProgress => new AngelsAssetProgress { Running = _pending.Count > 0 && _pause == null, Total = _progressTotal, Completed = _progressCompleted, Detail = _detail };
+        internal static AngelsAssetProgress ImportProgress => new AngelsAssetProgress { Running = _pending.Count > 0 && _pause == null, Paused = _pending.Count > 0 && _pause != null, Pending = _pending.Count, Total = _progressTotal, Completed = _progressCompleted, Detail = _detail };
         private static readonly Dictionary<string, AngelsCodexName> _codexNames = new Dictionary<string, AngelsCodexName>(StringComparer.Ordinal);
         private static readonly Dictionary<string, string> _codexSkips = new Dictionary<string, string>(StringComparer.Ordinal);
         private static Task<AngelsCodexReply> _codexTask;
@@ -411,7 +417,7 @@ namespace Geurts.GameForge.Angels.Editor
                                     else if (_codexNames.TryGetValue(guid, out var suggestion))
                                     {
                                         suggestion.RequireCurrent(_settings.RenameRules);
-                                        if (string.IsNullOrEmpty(suggestion.Name)) throw new InvalidOperationException("Codex skipped: " + suggestion.Reason);
+                                        if (string.IsNullOrEmpty(suggestion.Name)) throw new InvalidOperationException("Codex skipped: " + suggestion.DisplayReason);
                                         name = suggestion.Name + Path.GetExtension(path);
                                         string classified = AngelsAssetClassification.Folder(path, suggestion.Name);
                                         if (_settings.Enabled && !Organized(path, classified)) folder = classified;
@@ -475,7 +481,7 @@ namespace Geurts.GameForge.Angels.Editor
                 if (_pending.Contains(result.Guid))
                 {
                     _codexNames[result.Guid] = result;
-                    Record((string.IsNullOrEmpty(result.Name) ? "Codex skipped " : "Codex suggested " + result.Name + " for ") + result.Source + ": " + result.Reason);
+                    Record((string.IsNullOrEmpty(result.Name) ? "Codex skipped " : "Codex suggested " + result.Name + " for ") + result.Source + ": " + result.DisplayReason);
                 }
                 _cache.CodexInFlight = ""; _codexTask = null; _codexInput = null; _codexCancellation.Dispose(); _codexCancellation = null; Persist();
             }

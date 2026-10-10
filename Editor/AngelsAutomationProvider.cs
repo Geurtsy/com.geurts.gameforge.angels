@@ -14,6 +14,8 @@ namespace Geurts.GameForge.Angels.Editor
     {
         public override string OwnerPackageId => AngelsOperations.PackageId;
         /// <summary>Inspects root routing only; game-design files and local Git processes require separate explicit requests.</summary>
+        /// <param name="targets">Caller-supplied IEnumerable&lt;Object&gt; input selecting the targets for this operation.</param>
+        /// <returns>The IEnumerable&lt;ForgeAuthoringObjectResult&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public override IEnumerable<ForgeAuthoringObjectResult> Inspect(IEnumerable<Object> targets)
         {
             if (targets != null) yield break;

@@ -22,10 +22,14 @@ namespace Geurts.GameForge.Angels.Editor
             public string Root { get; internal set; }
             public string Detail { get; internal set; }
             /// <summary>Returns the already captured Git inspection detail without starting another process.</summary>
+            /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
             public override string ToString() => Detail;
         }
         private sealed class Result { internal int ExitCode; internal string Output, Error; }
         /// <summary>Inspects the explicitly selected project root and enclosing repository without writes.</summary>
+        /// <param name="projectRoot">Caller-supplied string input selecting the project root for this operation.</param>
+        /// <param name="cancellation">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public static async Task<Inspection> InspectAsync(string projectRoot, CancellationToken cancellation = default)
         {
             string root = ValidateRoot(projectRoot);
@@ -59,6 +63,10 @@ namespace Geurts.GameForge.Angels.Editor
             return new Inspection { Root = root, ExecutableAvailable = true, CanInitialize = true, Detail = "Git is available. No enclosing repository or conflicting metadata found. Local initialization may create only " + Path.Combine(root, ".git") + "." };
         }
         /// <summary>Confirms the exact root and branch through the owning UI, then initializes local metadata and verifies ownership.</summary>
+        /// <param name="projectRoot">Caller-supplied string input selecting the project root for this operation.</param>
+        /// <param name="initialBranch">Caller-supplied string input selecting the initial branch for this operation.</param>
+        /// <param name="cancellation">Caller-owned cancellation token; already completed changes retain their documented ownership.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public static async Task<string> InitializeAsync(string projectRoot, string initialBranch = "main", CancellationToken cancellation = default)
         { return (await InitializeWithOutcomeAsync(projectRoot, initialBranch, cancellation)).Detail; }
         private sealed class InitializationOutcome { public string Detail; public bool Cancelled; }
@@ -77,6 +85,8 @@ namespace Geurts.GameForge.Angels.Editor
             return new InitializationOutcome { Detail = await AngelsOperations.RunAsync(() => InitializeReviewedAsync(before.Root, initialBranch, cancellation)) };
         }
         /// <summary>Returns the same reviewed Git action with an explicit cancelled/completed outcome and verified metadata target.</summary>
+        /// <param name="request">Explicit selected inputs and arguments for this operation; no implicit project-wide scope is added.</param>
+        /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public static async Task<ForgeOperationResult> InitializeOperationAsync(ForgeOperationRequest request)
         {
             string root = AngelsOperations.ProjectRoot;

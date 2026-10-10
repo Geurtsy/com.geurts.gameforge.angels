@@ -1,0 +1,178 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.angels",
+  "packageVersion": "0.9.3",
+  "unityVersion": "6000.6.3f1",
+  "sourceFingerprint": "de1472c5c254437f5ed4bb70c134bded6de461b9cc3284a0899b550d6826b177",
+  "testedCandidateCommit": "073efecbfd41a7d19592949a957f9055a8d0d1db",
+  "recordedUtc": "2026-10-10T16:11:13.838972+00:00",
+  "publicationReady": true,
+  "passed": 279,
+  "failed": 0,
+  "skipped": 3,
+  "examplesCompiled": true,
+  "exampleSource": "Tools~/Examples/AutomationExample.cs",
+  "resultFileSha256": "70725197d5b7f2a262b9030a2b06409958b9e10cc50d73fb4f70d4b4c99c1eca",
+  "scope": "Complete initial Angels Editor suite followed by final-candidate compilation, corrected 130-asset boundary and focused numeric/GUID/consent checks. The only intervening C# change corrects the test from old _129 to _128 and verifies _0/_129 boundaries; implementation and examples are unchanged. Zero-based unpadded numbering, preservation, imports, scans, exclusions, stubbed semantic responses, subprocess and layout regressions are covered across these recorded runs.",
+  "dependencies": {
+    "godVersion": "0.38.1",
+    "godCommit": "a130df7c50e418dcf72b2d5b430f6d5be6e6136e",
+    "commandmentsVersion": "0.59.0",
+    "commandmentsFixtureCommit": "c799901d3bd5c62a92f4fa06dd3abfeb43da2789",
+    "inputSystem": "1.20.0",
+    "ugui": "2.6.0",
+    "testFramework": "1.8.0",
+    "odinInspector": "4.0.2.4"
+  },
+  "installedPackages": {
+    "com.geurts.gameforge.angels": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#073efecbfd41a7d19592949a957f9055a8d0d1db",
+      "commit": "073efecbfd41a7d19592949a957f9055a8d0d1db"
+    },
+    "com.geurts.gameforge.audio": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#b12f858bfe0f646525d2a134cc80c989f206c82e",
+      "commit": "b12f858bfe0f646525d2a134cc80c989f206c82e"
+    },
+    "com.geurts.gameforge.bigbang": {
+      "version": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#6e189e792900ac6938a7ae823c274a253f8f5772",
+      "commit": "6e189e792900ac6938a7ae823c274a253f8f5772"
+    },
+    "com.geurts.gameforge.diagnostics": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#bcf0aaa1f18be9539380f44322fd54432904f608",
+      "commit": "bcf0aaa1f18be9539380f44322fd54432904f608"
+    },
+    "com.geurts.gameforge.documentation": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#36c0bd1362e2618c366d07999c3fcb03082c7ddb",
+      "commit": "36c0bd1362e2618c366d07999c3fcb03082c7ddb"
+    },
+    "com.geurts.gameforge.god": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a130df7c50e418dcf72b2d5b430f6d5be6e6136e",
+      "commit": "a130df7c50e418dcf72b2d5b430f6d5be6e6136e"
+    },
+    "com.geurts.gameforge.objectpooling": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#73fdbfd7c37d58c9ae7ca7f5ff7619e998f77079",
+      "commit": "73fdbfd7c37d58c9ae7ca7f5ff7619e998f77079"
+    },
+    "com.geurts.gameforge.saveload": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#c5b070453c8a397470ca6a8923b4afc528b54f0a",
+      "commit": "c5b070453c8a397470ca6a8923b4afc528b54f0a"
+    },
+    "com.geurts.gameforge.sceneloading": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#f725b506badbc6b5cbe627a707171444466870b6",
+      "commit": "f725b506badbc6b5cbe627a707171444466870b6"
+    },
+    "com.geurts.gameforge.settings": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#d4500dd2aeecc1ec480187934344f9300cba8e80",
+      "commit": "d4500dd2aeecc1ec480187934344f9300cba8e80"
+    },
+    "com.geurts.gameforge.steam": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#851dfa3b8983e764aac1170ab60a7dc1fde471c4",
+      "commit": "851dfa3b8983e764aac1170ab60a7dc1fde471c4"
+    },
+    "com.geurts.gameforge.userinterface": {
+      "version": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#2cd07180c2b383f509c66891d563d0e761a6746a",
+      "commit": "2cd07180c2b383f509c66891d563d0e761a6746a"
+    }
+  },
+  "conditionalChecks": [
+    {
+      "test": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.RealCodexUsesPrimaryGameVocabulary",
+      "reason": "Real account request is opt-in; set GGF_CODEX_REAL to a signed-in CLI executable for release evidence."
+    },
+    {
+      "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
+      "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+    },
+    {
+      "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(True)",
+      "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+    }
+  ],
+  "liveConsumerSentinels": {
+    "files": 8,
+    "unchanged": true
+  },
+  "windowsPaths": {
+    "projectRoot": "C:/gf/gap/t",
+    "longestGeneratedPath": "C:\\gf\\gap\\t\\Library\\PackageCache\\com.geurts.gameforge.audio@b12f858bfe0f\\Integrations~\\FMOD\\Tools~\\AudioAuthoring\\Templates\\BlankProject\\Metadata\\ParameterPresetFolder\\{400080bc-614a-4ebf-b89c-e38570edfe50}.xml",
+    "length": 210,
+    "preflightReserve": 240
+  },
+  "unverified": [
+    "Physical mouse/keyboard, docking, alternate skin and high-DPI acceptance.",
+    "Runtime player/device/network/performance acceptance; this task changes documentation and Editor behavior.",
+    "Paid external audio analysis and live signed-in Codex semantic accuracy; conditional checks are recorded explicitly."
+  ],
+  "renderedCaptures": {
+    "angels_540_actions.png": "cce73cf4c52cdc90de1a594e272da412c09a9d90ef21a8c871e60c7d31b336d2",
+    "angels_540_audio_connection.png": "c20175644cc39331112d6ee924c171356eb3edbc138609b34591f335ead05331",
+    "angels_540_audio_setup.png": "79966201b86b27d54468254dc3aca112b57d783a899a94883d2588b9d0f9b299",
+    "angels_540_codex_connection.png": "b05bf2cf428cb6635af08e43b92b7433a2d16c35bfa91ec24e6961cfecaff60b",
+    "angels_540_codex_context.png": "b05bf2cf428cb6635af08e43b92b7433a2d16c35bfa91ec24e6961cfecaff60b",
+    "angels_540_ignore_boxes.png": "ff10ce636c43fcf9d4c4b7dd5b2bf048cce4df945e21e41c5094c8a064e41019",
+    "angels_540_naming.png": "65e5fa209375ecfb088d6fa8117c172594f7606743e370529b9ff80dbfb9b5e5",
+    "angels_540_rename_progress.png": "570895834acee449526ab5e0f513f0c3ab686f5310f24cc4d47d17f14ebae948",
+    "angels_540_reorganise_progress.png": "5b62281a47056d8441de694b1aafa428ef2de1155ed4e6d08cca05babf90c369",
+    "angels_540_top.png": "55249da3bf68cf0d94c6f18459908b437e39d3c2d07259b962f613e6f9cab234",
+    "angels_900_actions.png": "5c7d7e88931e410d42d93ef5afbde4bfe33e6dffdbcdfb6e82f89efe6bd789cd",
+    "angels_900_audio_connection.png": "a37ace58584395dda5bb4759f3f2f936f1b6761796611aa9d841a86cc31ff1ee",
+    "angels_900_audio_setup.png": "d9d88b6242780a0ee7856c9c23f21f95804515850fed83a030e6294efd723683",
+    "angels_900_codex_connection.png": "5f279800c3b25e54e4a8eac068f50fb43a9d5fcf1bba848285984872ce2ef35f",
+    "angels_900_codex_context.png": "5f279800c3b25e54e4a8eac068f50fb43a9d5fcf1bba848285984872ce2ef35f",
+    "angels_900_ignore_boxes.png": "b5de552ea6863fd599914024de9b3346e208a6542a049dc54f1dc3992f7a10ef",
+    "angels_900_naming.png": "1be1b320fb3764f19c8d9637451f900adce8da37c208521ea87ee1323c3402d8",
+    "angels_900_rename_progress.png": "9ca41178cfd7eba2428cbee4ecb7b873c0950c7f064579c01f95cc68b6c2f416",
+    "angels_900_reorganise_progress.png": "133c22f385878d4c4281b6fd78b57de8d00f30c15ae687acb57299187def62af",
+    "angels_900_top.png": "d8d1a886536e946897d1cf32665d45b4c14b3a9612470f23ddb0d7f304d7ae32"
+  },
+  "renderedReview": {
+    "inspected": [
+      "angels_540_actions.png",
+      "angels_540_naming.png",
+      "angels_900_naming.png"
+    ],
+    "result": "Updated numeric guidance wraps clearly at narrow width; inspected status, action and organization controls remain separated without visible overlap."
+  },
+  "numericPolicy": {
+    "firstFree": "0, 1, 2 ... 125",
+    "padding": "Canonical suffixes are unpadded; legacy padding normalizes only during a reviewed rename.",
+    "preservation": "Existing numeric value, asset GUID, exact metadata and prefab child identities are verified by the Editor regressions.",
+    "consent": "Both filename and Codex naming identities change to v6; previous enablement pauses until fresh explicit review."
+  },
+  "fixtureHistory": {
+    "initial": "Duplicate automation example prevented compilation; removed only the duplicate fixture copy.",
+    "startup": "First compiled run had 165 setup failures during initial Unity imports; a warm import and the retained complete Angels rerun verify the candidate without bypassing production busy guards.",
+    "broadGod": "Combined broad run stopped after more than twenty minutes without advancing; retained log, no pass claimed. A fixture-only test observer records subsequent progress.",
+    "numericBoundary": "Initial complete suite had one stale _129 assertion for 130 assets. Final test verifies the base plus _0 through _128, absence of _129, complete processing and metadata-safe behavior."
+  },
+  "versionTransition": {
+    "fromVersion": "0.9.2",
+    "toVersion": "0.9.3",
+    "owner": "com.geurts.gameforge.angels",
+    "baselinePassed": 32,
+    "baselineFailed": 0,
+    "baselineResultSha256": "661cd379a183722d2bcb03bf90e05226637e0aaa5dbca38f45499f1e31ffaa17",
+    "baselineLockSha256": "a24607a67f143684027ebcaedaddd20189c4b7a67bf4b137431eba7b4bea2a9c",
+    "upgradedLockSha256": "f5d1d53405723b7355b291bf774e7819d17b0b2816792f9e8d18ee05b71ef834",
+    "description": "Real Git-resolved published Angels baseline followed by the immutable candidate reference; God final candidate and all twelve catalogue packages compiled. Baseline default/consent and final migration, GUID-preservation and capability checks run only in a disposable project."
+  },
+  "validationRuns": [
+    {
+      "run": "initial_affected",
+      "resultSha256": "0804bc0754cae6d7a4010be724421e88e15aaf8b693401c49698a37d9dfbc203",
+      "lockSha256": "6708fac14c3472291f4b9964e074d73a5711b7b602a8bc37355f92d4849f869b",
+      "passed": 307,
+      "failed": 1,
+      "skipped": 3
+    },
+    {
+      "run": "final",
+      "resultSha256": "70725197d5b7f2a262b9030a2b06409958b9e10cc50d73fb4f70d4b4c99c1eca",
+      "lockSha256": "f5d1d53405723b7355b291bf774e7819d17b0b2816792f9e8d18ee05b71ef834",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "classification": "historical; superseded by the current release candidate"
+}

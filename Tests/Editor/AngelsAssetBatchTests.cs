@@ -19,6 +19,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
         private void IgnoreOutsideTestScope() => AngelsAutoSort.SaveIgnores(AssetDatabase.FindAssets("", new[] { "Assets/_Project" }).Where(guid => { string p = AssetDatabase.GUIDToAssetPath(guid); return !AssetDatabase.IsValidFolder(p) && (!p.StartsWith(_source + "/", StringComparison.Ordinal) || p == _scene); }).ToArray());
         /// <summary>Additional script formats stay protected even when discovered within primary folders.</summary>
+        /// <param name="extension">Caller-supplied string input selecting the extension for this operation.</param>
         [TestCase(".lua"), TestCase(".py"), TestCase(".ps1")]
         public void CurrentScanPreservesAdditionalScriptFormats(string extension)
         {
@@ -56,6 +57,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(AngelsAssetBatch.Running, Is.False); Assert.That(AngelsAssetBatch.InspectRenaming().Failed + AngelsAssetBatch.InspectReorganising().Failed, Is.Zero);
         }
         /// <summary>Occupied original and numbered files survive a current scan; a second scan retains each allocated GUID identity.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator CurrentDuplicateNumbersRetainOriginalAndRepeatScanNames()
         {
             UsePrimaryScope();
@@ -73,6 +75,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(final)); Assert.That(AngelsAssetBatch.InspectRenaming().Percentage, Is.EqualTo(100));
         }
         /// <summary>Explicit scan renames existing files in place without turning on either import option and retains exact metadata bytes.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator CurrentScanRenamesInPlaceAndMeasuresCompletion()
         {
             UsePrimaryScope();
@@ -94,6 +97,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(AngelsAutoSort.Ignored(sibling), Is.True);
         }
         /// <summary>Reorganisation never sends naming requests or changes filenames.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator CurrentReorganisationRetainsNamesAndHasIndependentProgress()
         {
             UsePrimaryScope();
@@ -104,6 +108,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(AngelsAssetBatch.InspectReorganising().Percentage, Is.EqualTo(100));
         }
         /// <summary>Cancellation cannot apply a late reply or silently finish the outstanding queue.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator CurrentRenameCancellationDropsLateReply()
         {
             UsePrimaryScope();
@@ -113,6 +118,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(path)); Assert.That(AngelsAssetBatch.InspectRenaming().Completed, Is.Zero); Assert.That(AngelsAssetBatch.InspectRenaming().Detail, Does.Contain("Cancelled"));
         }
         /// <summary>A current scan streams more than 128 assets through one request at a time instead of failing the automatic queue bound.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest, Timeout(600000)] public IEnumerator CurrentScanStreamsBeyondImportQueueLimit()
         {
             UsePrimaryScope();

@@ -11,6 +11,7 @@ using UnityEngine.TestTools;
 
 namespace Geurts.GameForge.Angels.Tests
 {
+    /// <summary>Exercises Build Forge Git Attributes behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class BuildForgeGitAttributesTests
     {
         private const string Rules = "Assets/Plugins/FMOD/**/*.bundle text eol=lf\nAssets/Plugins/FMOD/**/Info.plist text eol=lf\n";
@@ -38,6 +39,7 @@ namespace Geurts.GameForge.Angels.Tests
             if (Directory.Exists(_root)) Directory.Delete(_root, true);
         }
 
+        /// <summary>Asserts reviewed Target Drift And Template Drift Are Rejected using isolated fixture state.</summary>
         [Test] public void ReviewedTargetDriftAndTemplateDriftAreRejected()
         {
             string payload = BuildForgeGitAttributes.ApprovedPayload(_root);
@@ -67,6 +69,8 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Checks byte preservation for existing attributes, BOMs, comments and newline styles.</summary>
+        /// <param name="contents">Caller-supplied string input selecting the contents for this operation.</param>
+        /// <param name="bom">Caller-supplied bool input selecting the bom for this operation.</param>
         [TestCase("", false)]
         [TestCase("* text=auto eol=crlf\r\n# Keep this comment\r\n", false)]
         [TestCase("*.png filter=lfs diff=lfs merge=lfs -text\n", true)]
@@ -109,6 +113,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Checks that invalid source metadata or payload never changes the target.</summary>
+        /// <param name="failure">Caller-supplied string input selecting the failure for this operation.</param>
         [TestCase("missing")]
         [TestCase("payload")]
         [TestCase("marker")]
@@ -135,6 +140,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Checks that binary and UTF-16 input remain untouched.</summary>
+        /// <param name="utf16">Caller-supplied bool input selecting the utf16 for this operation.</param>
         [TestCase(false)]
         [TestCase(true)]
         public void UnsupportedTargetEncodingIsPreserved(bool utf16)

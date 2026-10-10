@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.4 — 2026-10-11
+
+- Protect ignored destinations, retire per-asset requests, retain bounded audio naming evidence, suppress resampling aliasing and expose paused import progress.
+- Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
+
+
 ## 0.9.2
 
 Preserve an authored optional numeric version/variety across Codex semantic renaming and combined organization moves. Keep exact padding, description digits, allocated retries, collision protections, GUID metadata and prefab-root correspondence. Existing consent must be reviewed again for the changed naming policy; no startup scan or automatic package installation is added.

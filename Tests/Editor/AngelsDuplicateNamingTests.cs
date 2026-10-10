@@ -112,6 +112,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Opted-in imports retain a canonical number while Codex changes semantic segments and organization moves the asset.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator AutomaticNamingAndSortingPreserveExistingVersion()
         {
             AngelsCodexInput captured = null;
@@ -126,6 +127,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Explicit current-assets inference retains the FX version in filename and prefab root with exact GUID metadata.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator CurrentPrefabNamingPreservesExistingVersionAndReferences()
         {
             UsePrimaryScope(); string incoming = _source + "/FX_Project_RawEffect_7.prefab";
@@ -209,6 +211,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>The user's FX example receives _0 and matching prefab root while original bytes, child IDs and GUID metadata remain protected.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator DuplicateEffectPrefabKeepsMatchingRootAndReferences()
         {
             UsePrimaryScope(); string stem = "FX_Spirits_OrbWavesAndSparks";

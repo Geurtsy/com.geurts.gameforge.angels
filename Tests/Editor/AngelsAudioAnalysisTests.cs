@@ -36,6 +36,7 @@ namespace Geurts.GameForge.Angels.Tests
             finally { AngelsAudioCredentials.TargetForTests = null; }
         }
     }
+    /// <summary>Exercises Angels Audio Analysis behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class AngelsAudioAnalysisTests
     {
         private sealed class ControlledHttp : HttpMessageHandler
@@ -70,6 +71,7 @@ namespace Geurts.GameForge.Angels.Tests
             }
         }
         /// <summary>Never accepts blank, oversized or unreadable credentials into secure storage.</summary>
+        /// <param name="key">Caller-supplied string input selecting the key for this operation.</param>
         [TestCase("")][TestCase("not-an-api-key")][TestCase("sk-key with spaces")][TestCase("sk-key\n")]
         public void InvalidCredentialIsRejected(string key)
         { using (var scope = new AudioCredentialFixture()) { Assert.Throws<ArgumentException>(() => AngelsAudioCredentials.Save(key)); Assert.That(AngelsAudioCredentials.Identity(), Is.EqualTo(scope.Identity)); } }
@@ -104,6 +106,7 @@ namespace Geurts.GameForge.Angels.Tests
             finally { Object.DestroyImmediate(clip); }
         }
         /// <summary>Complete bounded observation replies are accepted; truncation, duplicate/unknown fields and malformed output are rejected.</summary>
+        /// <param name="kind">Caller-supplied string input selecting the kind for this operation.</param>
         [TestCase("valid")][TestCase("truncated")][TestCase("duplicate")][TestCase("unknown")][TestCase("malformed")][TestCase("oversized")]
         public void ObservationContractRejectsIncompleteEvidence(string kind)
         {
@@ -117,6 +120,7 @@ namespace Geurts.GameForge.Angels.Tests
             else Assert.Throws<IOException>(() => AngelsAudioAnalysis.Parse(json));
         }
         /// <summary>Sound requests contain WAV content and the current audio model, but no game documents or secret key.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator ActualSoundRequestHasNoProjectContextOrCredential()
         {
             using (var scope = new AudioCredentialFixture())
@@ -130,6 +134,7 @@ namespace Geurts.GameForge.Angels.Tests
             }
         }
         /// <summary>The production HTTP path uses a fixed HTTPS endpoint and header-only authentication; bounded replies and sanitized failures dispose owned transport.</summary>
+        /// <param name="status">Caller-supplied int input selecting the status for this operation.</param>
         [TestCase(200)][TestCase(401)][TestCase(429)][TestCase(500)][TestCase(302)][TestCase(65536)]
         public void ProductionHttpContractAndFailureSanitization(int status)
         {
@@ -157,6 +162,7 @@ namespace Geurts.GameForge.Angels.Tests
             AssetDatabase.ImportAsset(path); Track(path); return path;
         }
         /// <summary>Actual imported audio is analysed first; Codex then receives observations and the complete registered GDD and renames with identity retention.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator ActualAudioFeedsPrimaryGddNamingAndPreservesImport()
         {
             using (var scope = new AudioCredentialFixture())
@@ -177,6 +183,7 @@ namespace Geurts.GameForge.Angels.Tests
             }
         }
         /// <summary>Streaming audio is decoded locally without mutating importer settings or source/meta bytes.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator StreamingAudioDecodesWithoutImporterChanges()
         {
             string path = AudioRecording(); var importer = (AudioImporter)AssetImporter.GetAtPath(path);
@@ -188,6 +195,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(((AudioImporter)AssetImporter.GetAtPath(path)).defaultSampleSettings.loadType, Is.EqualTo(AudioClipLoadType.Streaming));
         }
         /// <summary>Audio failures stop visibly before Codex; selected actual-sound analysis never silently falls back to metadata.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator AudioFailureDoesNotRenameOrFallBack()
         {
             using (var scope = new AudioCredentialFixture())
@@ -201,6 +209,7 @@ namespace Geurts.GameForge.Angels.Tests
             }
         }
         /// <summary>A replaced key invalidates in-flight paid observations, even if a controlled transport ignores cancellation and returns late.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator ReplacedAudioCredentialDropsLateObservation()
         {
             using (var scope = new AudioCredentialFixture())
@@ -217,6 +226,7 @@ namespace Geurts.GameForge.Angels.Tests
             }
         }
         /// <summary>Owned cancellation during the audio stage prevents a late reply from starting Codex or mutating an asset.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator CancelledAudioRequestNeverStartsCodex()
         {
             using (var scope = new AudioCredentialFixture())
@@ -235,6 +245,7 @@ namespace Geurts.GameForge.Angels.Tests
             }
         }
         /// <summary>Actual boxed audio authoring retains its tree, hides the transient key, and connection testing neither enables naming nor serializes a secret.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator NoCodeAudioSetupUsesSecureKeyAndSeparateCheck()
         {
             using (var scope = new AudioCredentialFixture())

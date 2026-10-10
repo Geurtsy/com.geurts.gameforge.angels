@@ -10,6 +10,7 @@ using NUnit.Framework;
 
 namespace Geurts.GameForge.Angels.Tests
 {
+    /// <summary>Exercises Build Forge Game Design behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class BuildForgeGameDesignTests
     {
         private const string TemplatePath = "GeurtsGameForgeCommandments/Tools/AIAgentInstructionTemplates/GameDesign/GameDesignManifest.md";
@@ -100,6 +101,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Approval never authorizes overwriting an edit that arrived while the dialog was open.</summary>
+        /// <param name="changed">Caller-supplied string input selecting the changed for this operation.</param>
         [TestCase("source")]
         [TestCase("destination")]
         [TestCase("manifest")]
@@ -124,6 +126,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Read-only changes during the warning abort before any document is replaced or added.</summary>
+        /// <param name="manifest">Caller-supplied bool input selecting the manifest for this operation.</param>
         [TestCase(false)]
         [TestCase(true)]
         public void ReadOnlyChangeDuringWarningPreventsBatchWrites(bool manifest)
@@ -145,6 +148,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Invalid selected content and ambiguous filenames fail before offering destructive confirmation.</summary>
+        /// <param name="collision">Caller-supplied bool input selecting the collision for this operation.</param>
         [TestCase(false)]
         [TestCase(true)]
         public void InvalidBatchNeverAsksForOverwrite(bool collision)
@@ -219,6 +223,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Preserves previous primary-only registrations, encodings, user notes and the existing managed table.</summary>
+        /// <param name="format">Caller-supplied string input selecting the format for this operation.</param>
         [TestCase("utf8")]
         [TestCase("utf8bom")]
         [TestCase("utf16le")]
@@ -260,6 +265,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>A missing or hidden previous primary remains listed but does not prevent an explicit choice of a valid replacement.</summary>
+        /// <param name="hidden">Caller-supplied bool input selecting the hidden for this operation.</param>
         [TestCase(false)]
         [TestCase(true)]
         public void ExplicitPrimarySelectionRepairsUnavailablePrimary(bool hidden)
@@ -280,6 +286,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Malformed, nested, future and duplicated import sections fail closed without touching any existing bytes.</summary>
+        /// <param name="corruption">Caller-supplied string input selecting the corruption for this operation.</param>
         [TestCase("duplicate")]
         [TestCase("future")]
         [TestCase("notes")]
@@ -356,6 +363,8 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Preserves manifest encoding, raw surrounding content and newline conventions when switching primary.</summary>
+        /// <param name="format">Caller-supplied string input selecting the format for this operation.</param>
+        /// <param name="newline">Caller-supplied string input selecting the newline for this operation.</param>
         [TestCase("utf8", "\n")]
         [TestCase("utf8bom", "\r\n")]
         [TestCase("utf16le", "\r\n")]
@@ -414,6 +423,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Rejects unsupported files, missing sources, unusable text and missing scaffold dependencies before creating Docs.</summary>
+        /// <param name="reason">Actionable explanation returned to the caller when the requested capability cannot proceed.</param>
         [TestCase("extension")]
         [TestCase("missing")]
         [TestCase("manifest")]
@@ -477,6 +487,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Refuses structurally invalid, unknown, ambiguous or embedded primary sections without altering existing content.</summary>
+        /// <param name="reason">Actionable explanation returned to the caller when the requested capability cannot proceed.</param>
         [TestCase("future")]
         [TestCase("duplicate")]
         [TestCase("unclosed")]
@@ -524,6 +535,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Unsupported manifest encodings fail safely even though the source document itself is valid.</summary>
+        /// <param name="reason">Actionable explanation returned to the caller when the requested capability cannot proceed.</param>
         [TestCase("invalid")]
         [TestCase("utf32")]
         public void UnreadableManifestIsNeverRewritten(string reason)
@@ -536,6 +548,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Files occupying required directories or the manifest path are preserved.</summary>
+        /// <param name="relative">Caller-supplied string input selecting the relative for this operation.</param>
         [TestCase("Docs")]
         [TestCase("Docs/GameDesign")]
         [TestCase("Docs/GameDesign/The Game.md")]
@@ -566,6 +579,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Rejects linked source files and design folders before following them.</summary>
+        /// <param name="directory">Caller-supplied bool input selecting the directory for this operation.</param>
         [TestCase(false)]
         [TestCase(true)]
         public void ReparsePointsCannotRedirectImport(bool directory)

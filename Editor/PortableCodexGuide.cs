@@ -20,8 +20,8 @@ namespace Geurts.GameForge.Angels.Editor
     {
         private const string Begin = "<!-- GEURTS-CODEX-ROOT:BEGIN version=\"1.0.0\" -->";
         private const string End = "<!-- GEURTS-CODEX-ROOT:END -->";
-        private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false, true);
-        private static readonly string[] Sources = { "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md", "GeurtsTechniques/GeurtsAgentTechnique.md" };
+        private static readonly UTF8Encoding _utf8 = new UTF8Encoding(false, true);
+        private static readonly string[] _sources = { "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md", "GeurtsTechniques/GeurtsAgentTechnique.md" };
         internal static CodexRootGuideStatus Inspect(string root)
         {
             var status = new CodexRootGuideStatus { RoutingState = "unknown", Target = Path.Combine(root, "AGENTS.md"), Detail = "" };
@@ -40,7 +40,7 @@ namespace Geurts.GameForge.Angels.Editor
         internal static byte[] Render(string root, byte[] existing)
         {
             string block = Load(root);
-            string text = existing == null ? "" : Utf8.GetString(existing);
+            string text = existing == null ? "" : _utf8.GetString(existing);
             string newline = text.Contains("\r\n") || !text.Contains("\n") ? "\r\n" : "\n";
             block = (Begin + "\n" + block.TrimEnd('\n') + "\n" + End).Replace("\n", newline);
             int starts = Regex.Matches(text, "GEURTS-CODEX-ROOT:BEGIN").Count;
@@ -49,11 +49,11 @@ namespace Geurts.GameForge.Angels.Editor
             {
                 // Only an exact known legacy payload is migrated. Other user bytes remain outside our authority.
                 byte[] legacy = CodexGuideInstaller.Load(root);
-                if (existing != null && text.TrimStart('\uFEFF').Replace("\r\n", "\n").TrimEnd('\n') == Utf8.GetString(legacy).Replace("\r\n", "\n").TrimEnd('\n'))
+                if (existing != null && text.TrimStart('\uFEFF').Replace("\r\n", "\n").TrimEnd('\n') == _utf8.GetString(legacy).Replace("\r\n", "\n").TrimEnd('\n'))
                     text = text.StartsWith("\uFEFF", StringComparison.Ordinal) ? "\uFEFF" : "";
                 else if (text.Contains("GeurtsGameForgeCommandments/AI_READ_FIRST.md") || text.Contains("GeurtsGameForgeCommandments\\AI_READ_FIRST.md"))
                     throw new InvalidDataException("An unmanaged Commandments route already exists. Reconcile that route manually before installing the portable block; all existing instructions were preserved.");
-                return Utf8.GetBytes(text + (text.Length == 0 || text == "\uFEFF" ? "" : text.EndsWith(newline, StringComparison.Ordinal) ? newline : newline + newline) + block + newline);
+                return _utf8.GetBytes(text + (text.Length == 0 || text == "\uFEFF" ? "" : text.EndsWith(newline, StringComparison.Ordinal) ? newline : newline + newline) + block + newline);
             }
             if (starts != 1 || ends != 1) throw new InvalidDataException("Duplicate or incomplete portable guide markers; existing guide preserved.");
             var match = Regex.Match(text, @"(?m)^" + Regex.Escape(Begin) + @"\r?\n[\s\S]*?^" + Regex.Escape(End) + @"(?=\r?$)");
@@ -61,7 +61,7 @@ namespace Geurts.GameForge.Angels.Editor
             string outside = text.Substring(0, match.Index) + text.Substring(match.Index + match.Length);
             if (outside.Contains("GeurtsGameForgeCommandments/AI_READ_FIRST.md") || outside.Contains("GeurtsGameForgeCommandments\\AI_READ_FIRST.md"))
                 throw new InvalidDataException("A conflicting unmanaged route exists outside the managed block; all instructions were preserved for manual reconciliation.");
-            return Utf8.GetBytes(text.Substring(0, match.Index) + block + text.Substring(match.Index + match.Length));
+            return _utf8.GetBytes(text.Substring(0, match.Index) + block + text.Substring(match.Index + match.Length));
         }
         internal static bool Install(string root, Func<string, bool> confirm)
         {
@@ -97,10 +97,10 @@ namespace Geurts.GameForge.Angels.Editor
             if (new FileInfo(path).Length > 4 * 1024 * 1024) throw new IOException("Existing guide exceeds 4 MiB; preserved.");
             return File.ReadAllBytes(path);
         }
-        private static byte[][] Snapshot(string root) => Sources.Select(source => CommandmentsIntegration.ReadLocalBytes(root, source)).ToArray();
+        private static byte[][] Snapshot(string root) => _sources.Select(source => CommandmentsIntegration.ReadLocalBytes(root, source)).ToArray();
         private static string Load(string root)
         {
-            var sources = Snapshot(root).Select(bytes => Utf8.GetString(bytes).TrimStart('\uFEFF').Replace("\r\n", "\n")).ToArray();
+            var sources = Snapshot(root).Select(bytes => _utf8.GetString(bytes).TrimStart('\uFEFF').Replace("\r\n", "\n")).ToArray();
             if (string.IsNullOrWhiteSpace(sources[0])) throw new InvalidDataException("The local documentation entry is empty.");
             string technique = sources[2];
             var registry = Regex.Matches(sources[1], @"(?m)^\|\s*`GeurtsTechniques/GeurtsAgentTechnique.md`\s*\|\s*1\.3\.0\s*\|");

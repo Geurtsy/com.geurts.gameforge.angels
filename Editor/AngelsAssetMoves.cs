@@ -36,8 +36,8 @@ namespace Geurts.GameForge.Angels.Editor
     {
         internal static Func<string, string, float, bool> CancelProgress;
         private static bool Progress(string source, string destination, float completed) => CancelProgress?.Invoke(source, destination, completed) ?? EditorUtility.DisplayCancelableProgressBar("Angels asset moves", source + " → " + destination, completed);
-        private static readonly string[] GuidancePaths = { "GeurtsTechniques/GeurtsFolderStructureDefinition.json", "GeurtsTechniques/GeurtsFolderStructureTechnique.md", "GeurtsTechniqueManifest.md", "GeurtsTechniques/GeurtsForgeSetupContract.json", "GeurtsTechniques/GeurtsForgeSetupTechnique.md" };
-        private static byte[][] Guidance() => GuidancePaths.Select(CommandmentsIntegration.ReadLocalBytes).ToArray();
+        private static readonly string[] _guidancePaths = { "GeurtsTechniques/GeurtsFolderStructureDefinition.json", "GeurtsTechniques/GeurtsFolderStructureTechnique.md", "GeurtsTechniqueManifest.md", "GeurtsTechniques/GeurtsForgeSetupContract.json", "GeurtsTechniques/GeurtsForgeSetupTechnique.md" };
+        private static byte[][] Guidance() => _guidancePaths.Select(CommandmentsIntegration.ReadLocalBytes).ToArray();
         private static bool SameGuidance(byte[][] expected) { var current = Guidance(); return Enumerable.Range(0, expected.Length).All(index => current[index].SequenceEqual(expected[index])); }
         private static readonly string[] _protected = { "Assets/Plugins", "Assets/_ThirdParty", "Assets/_Generated", "Assets/_Addressables", "Assets/TextMesh Pro", "Assets/Gizmos" };
         private static readonly string[] _protectedSegments = { "Resources", "StreamingAssets", "Editor", "Plugins", "_ThirdParty", "_Generated", "_Addressables", "TextMesh Pro" };
@@ -52,6 +52,8 @@ namespace Geurts.GameForge.Angels.Editor
             using (var hash = SHA256.Create()) return BitConverter.ToString(hash.ComputeHash(Guidance().SelectMany(bytes => bytes).Concat(CommandmentsIntegration.ReadLocalBytes("GeurtsTechniques/GeurtsNamingTechnique.md")).ToArray())).Replace("-", "");
         }
         /// <summary>Previews only explicitly selected regular first-party assets. Unsupported assets remain visible as excluded rows.</summary>
+        /// <param name="selectedPaths">Caller-supplied IEnumerable&lt;string&gt; input selecting the selected paths for this operation.</param>
+        /// <returns>The List&lt;AngelsAssetMove&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static List<AngelsAssetMove> Preview(IEnumerable<string> selectedPaths) => PreviewCore(selectedPaths, null, null);
         internal static List<AngelsAssetMove> PreviewImported(IReadOnlyDictionary<string, string> destinations, AngelsRenameRules rules, IReadOnlyDictionary<string, AngelsCodexName> codex = null) => PreviewCore(destinations.Keys, destinations, rules, codex);
         private static List<AngelsAssetMove> PreviewCore(IEnumerable<string> selectedPaths, IReadOnlyDictionary<string, string> destinations, AngelsRenameRules rules, IReadOnlyDictionary<string, AngelsCodexName> codex = null)
@@ -82,6 +84,8 @@ namespace Geurts.GameForge.Angels.Editor
             return result;
         }
         /// <summary>Reviews the exact selected moves, rechecks guidance and every row, then uses Unity's asset API.</summary>
+        /// <param name="preview">Caller-supplied IReadOnlyList&lt;AngelsAssetMove&gt; input selecting the preview for this operation.</param>
+        /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string Apply(IReadOnlyList<AngelsAssetMove> preview) => ApplyCore(preview, true, null);
         // Only the import owner may reuse its saved, folder-scoped consent instead of per-batch review.
         internal static string ApplyImported(IReadOnlyList<AngelsAssetMove> preview, Action requireConsent) => ApplyCore(preview, false, requireConsent ?? throw new ArgumentNullException(nameof(requireConsent)));
@@ -181,6 +185,7 @@ namespace Geurts.GameForge.Angels.Editor
         internal static void ValidateNamingSource(string path) => ValidateSource(AngelsOperations.ProjectRoot, path);
         private static void ValidateDestination(string root, AngelsAssetMove row, string[] folders)
         {
+            if (AngelsAutoSort.Ignored(row.Destination, AngelsAutoSort.ReadIgnores())) throw new InvalidOperationException("The destination is excluded by a saved ignored folder or asset. Choose an eligible destination or explicitly review the exclusion policy.");
             string target = ForgeProjectPaths.SafePath(root, row.Destination);
             if (target.Length + 5 > 259) throw new IOException("Destination asset/meta path exceeds the 259-character limit: " + target);
             string folder = Path.GetDirectoryName(row.Destination)?.Replace('\\', '/');

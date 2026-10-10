@@ -17,6 +17,7 @@ namespace Geurts.GameForge.Angels.Tests
     public sealed partial class AngelsAutoSortTests
     {
         /// <summary>Vendor-origin folder descendants remain unrenamed after moving into the scope and reimporting.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator IncomingVendorFolderAndReimportsStayPreserved()
         {
             string outside = "Assets/Plugins/AngelsVendor_" + _suffix; CreateFolder(outside); Track(outside);
@@ -33,6 +34,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Codex controls all semantic segments, not the legacy category/purpose hints, and routes artwork appropriately.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator CodexClassifiesImageWithoutLegacyPurpose()
         {
             CreateFolder("Assets/_Project/Art/Concept"); var rules = CodexRules(); rules.Category = ""; rules.Images = ANGELS_IMAGE_PURPOSE.SKIP;
@@ -46,6 +48,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>An incoming moved folder supplies audio descendants even with Skip hints, preserves identity and uses metadata without pretending to listen.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator IncomingFolderAudioIsNamedAndSortedOnce()
         {
             string outside = "Assets/IncomingAudio_" + _suffix; CreateFolder(outside); Track(outside);
@@ -69,6 +72,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Known baseline identities become eligible only when later moved outside and back into the approved scope.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator KnownGuidIncomingMoveIsReclassified()
         {
             string source = Icon(), guid = AssetDatabase.AssetPathToGUID(source); int calls = 0;
@@ -80,6 +84,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Prefab rename/root matching preserves authored child file IDs and scene object references through the combined move.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator CodexPrefabRootRetainsChildReferences()
         {
             string source = _source + "/door assembly.prefab"; var authored = new GameObject("door assembly"); new GameObject("DoorHandle").transform.SetParent(authored.transform);
@@ -102,6 +107,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Independently authored scenes and JSON enter naming; their serialized contents are not executed or rewritten.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator CodexSceneAndStructuredDataRetainBytes()
         {
             string data = _source + "/weapon stats.json"; File.WriteAllText(data, "{\"Weapon\":\"Laser\",\"Damage\":25}"); AssetDatabase.ImportAsset(data); Track(data);

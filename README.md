@@ -2,7 +2,7 @@
 
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
-This release requires **God 0.35.0**. Optional peer integrations retain their existing boundaries.
+This release requires **God 0.38.2**. Optional peer integrations retain their existing boundaries.
 
 **Package:** com.geurts.gameforge.angels · **Version:** 0.9.0 · **Unity:** 6000.6.3f1
 
@@ -10,7 +10,7 @@ Optional Editor-only project tools. God 0.35.0 and compatible local Commandments
 
 ## Automatic asset organization and Codex naming
 
-Organization is **off by default**. This workflow requires **Commandments 0.57.0 or newer** (Forge Setup technique 1.7.0), God 0.35.0, licensed Odin Inspector and a signed-in Windows Codex CLI with structured output support. Update packages and documentation manually.
+Organization is **off by default**. This workflow requires **Commandments 0.57.0 or newer** (Forge Setup technique 1.7.0), God 0.38.2, licensed Odin Inspector and a signed-in Windows Codex CLI with structured output support. Update packages and documentation manually.
 
 Setup appears first in **Asset organization**:
 
@@ -42,7 +42,7 @@ Codex still estimates Type, Category and Description. Angels locally resolves oc
 
 ## Actual audio analysis (optional)
 
-Requires **Angels 0.9.3**, **Commandments 0.59.0 / Forge Setup 1.8.2**, Windows Credential Manager and an OpenAI API key with separate API billing. In Codex setup, open the actual Odin **Audio analysis** box, select **Analyse actual sound**, paste a key in the password field, **Save key securely**, then **Test audio connection**. The separate reviewed test sends a synthetic half-second tone, never project audio or GDD, and never enables renaming. Complete is green only after a verified connection; missing or unchecked setup remains written Incomplete. Saving/removing a key pauses automatic consent; review Renaming enablement again. Keys are per Windows user, outside the project, and never sent to Codex, serialized into Unity settings or written to logs/temp files. Removal affects only Angels' audio credential. Existing Codex sign-in is unchanged.
+Requires **Angels 0.9.4**, **Commandments 0.59.0 / Forge Setup 1.8.2**, Windows Credential Manager and an OpenAI API key with separate API billing. In Codex setup, open the actual Odin **Audio analysis** box, select **Analyse actual sound**, paste a key in the password field, **Save key securely**, then **Test audio connection**. The separate reviewed test sends a synthetic half-second tone, never project audio or GDD, and never enables renaming. Complete is green only after a verified connection; missing or unchecked setup remains written Incomplete. Saving/removing a key pauses automatic consent; review Renaming enablement again. Keys are per Windows user, outside the project, and never sent to Codex, serialized into Unity settings or written to logs/temp files. Removal affects only Angels' audio credential. Existing Codex sign-in is unchanged.
 
 With audio analysis enabled, newly imported/moved audio and the explicit first-party rename scan first decode the actual recording without playback or importer changes. WAV/MP3/OGG/AIFF local decoding is supported, with 1–8 channels, 8–192 kHz, a 64 MiB source and 256 MiB decoded PCM bound. Readable imported audio can be sampled directly. Send up to 45 seconds at 24 kHz, 16-bit PCM: complete short clips, or three 15-second excerpts from start/middle/end. Stereo is preserved; recordings with more channels use the first two, explicitly labelled. Coverage and omitted gaps/channels are included in the prompt and recent result. Unsupported/oversized/failed decoding stops visibly before a paid request.
 
@@ -91,9 +91,9 @@ Portable onboarding: use the explicit **Install portable project-root AGENTS.md*
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.9.3",
+  "packageVersion": "0.9.4",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.35.0",
+    "com.geurts.gameforge.god": "0.38.2",
     "com.unity.modules.audio": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.unity.modules.unitywebrequestaudio": "1.0.0"
@@ -103,6 +103,6 @@ Portable onboarding: use the explicit **Install portable project-root AGENTS.md*
 <!-- GEURTS-RELEASE-CONTEXT:END -->
 
 
-### 0.9.3
+### 0.9.4
 
 Optional numbered names use `_0`, `_1`, `_2` onward, without leading zeros. Reviewed semantic/folder changes preserve the numeric value; a reviewed legacy `_007` becomes `_7`. Collision allocation starts at zero and retains its 16384-candidate bound. Update local Commandments to 0.59.0 and review naming enablement again; old automatic consent pauses. Existing assets are not migrated on package installation or startup. Explicit current-assets scans remain separately reviewed and preserve GUIDs, metadata and prefab references.

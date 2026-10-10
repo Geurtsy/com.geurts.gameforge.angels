@@ -72,6 +72,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>A real import supplies bounded pixels/context and renames only after validated asynchronous completion, preserving exact GUID/meta bytes.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator CodexUsesVisualEvidenceAndPreservesIdentity()
         {
             AngelsCodexInput captured = null;
@@ -86,6 +87,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Equal semantic suggestions receive distinct documented names before a combined move, with retained GUIDs.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator CodexCollisionsAllocateVersionNumbers()
         {
             AngelsCodexNaming.TransportForTests = (input, token) => Task.FromResult(GoodReply());
@@ -100,6 +102,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Uncertain visual identity retains the original name, and no filename-derived fallback is invented.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator UncertainCodexReplyEstimatesName()
         {
             AngelsCodexNaming.TransportForTests = (input, token) => Task.FromResult(new AngelsCodexReply { Json = "{\"Decision\":\"skip\",\"Type\":\"\",\"Category\":\"\",\"Description\":\"\",\"Reason\":\"The specific asset identity is unclear.\"}" });
@@ -108,6 +111,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Malformed, extra, duplicate, malicious or placeholder responses never become asset paths.</summary>
+        /// <param name="json">Caller-supplied string input selecting the json for this operation.</param>
         [TestCase("{\"Decision\":\"rename\",\"Type\":\"TEX\",\"Category\":\"UserInterface\",\"Description\":\"../Escape\",\"Reason\":\"Evidence\"}")]
         [TestCase("{\"Decision\":\"rename\",\"Type\":\"TEX\",\"Category\":\"UserInterface\",\"Description\":\"FinalV2\",\"Reason\":\"Evidence\"}")]
         [TestCase("{\"Decision\":\"rename\",\"Type\":\"TEX\",\"Category\":\"UserInterface\",\"Description\":\"GreenTriangle\",\"Reason\":\"Evidence\",\"Path\":\"outside\"}")]
@@ -123,6 +127,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>A failure pauses without repeating paid requests or mutating the source.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator FailedCodexRequestPausesWithoutRetry()
         {
             int calls = 0;
@@ -133,6 +138,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Changing the importer while inference runs invalidates its source snapshot and leaves the original name.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator ChangedAssetDiscardsCodexReply()
         {
             var reply = new TaskCompletionSource<AngelsCodexReply>();
@@ -157,6 +163,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>An explicit user move cancels pending inference and never applies a late naming reply to the moved asset.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator MovingAssetCancelsItsCodexRequest()
         {
             var reply = new TaskCompletionSource<AngelsCodexReply>(); CancellationToken captured = default; int calls = 0;
@@ -170,6 +177,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Changing saved naming context while inference runs cannot approve the old result.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator ChangedContextPausesActiveCodexWork()
         {
             var reply = new TaskCompletionSource<AngelsCodexReply>(); AngelsCodexNaming.TransportForTests = (input, token) => reply.Task;
@@ -196,6 +204,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Connection inspection starts no inference; execution shares the reviewed public async connection path without enabling naming.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator ConnectionOperationChecksWithoutEnablingNaming()
         {
             int calls = 0; AngelsCodexNaming.TransportForTests = (input, token) => { Interlocked.Increment(ref calls); return Task.FromResult(new AngelsCodexReply { Json = "{\"Decision\":\"skip\",\"Type\":\"\",\"Category\":\"\",\"Description\":\"\",\"Reason\":\"Angels connection ready.\"}" }); };
@@ -207,6 +216,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Opting out cancels active inference and discards late replies.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator DisableDuringCodexRequestDiscardsLateReply()
         {
             var reply = new TaskCompletionSource<AngelsCodexReply>();
@@ -217,6 +227,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Reload never resends an interrupted request through the account.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator ReloadDuringCodexRequestPausesWithoutResend()
         {
             int calls = 0; var reply = new TaskCompletionSource<AngelsCodexReply>();
@@ -231,6 +242,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Baseline assets remain preserved while incoming structured names and animation receive Codex classification.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator CodexQueriesIncomingStructuredNamesAndAnimation()
         {
             int calls = 0; AngelsCodexNaming.TransportForTests = (input, token) => { Interlocked.Increment(ref calls); return Task.FromResult(input.Evidence.Source.EndsWith(".anim") ? GoodReply("PanelOpen", "ANIM", "MainMenu") : GoodReply()); };
@@ -252,6 +264,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Editor controls save the same Codex rules, expose a sharing warning, and keep opt-out reachable at normal and narrow widths.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator NoCodeCodexControlsShareSupportedPolicy()
         {
             EnsureNamingContext();
@@ -306,6 +319,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Opt-in signed-in inference matches a synthetic preview with primary game vocabulary, with no identity seeded in the asset filename or additional notes.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator RealCodexUsesPrimaryGameVocabulary()
         {
             string executable = Environment.GetEnvironmentVariable("GGF_CODEX_REAL");
@@ -322,9 +336,11 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Actual Windows child-process cancellation/timeout drains large output, stops only the owned child and removes request files without account usage.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator CodexProcessCancellationStopsOwnedChild() => CheckOwnedProcess(false);
 
         /// <summary>The production 120-second timeout ends a nonresponsive executable without a naming result, account request or automatic retry.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator CodexProcessTimeoutStopsOwnedChild() => CheckOwnedProcess(true);
 
         private IEnumerator CheckOwnedProcess(bool timeout)

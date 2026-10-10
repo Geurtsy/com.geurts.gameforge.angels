@@ -84,6 +84,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Changed game facts invalidate an in-flight result before an asset or its GUID can move.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator ChangedPrimaryDiscardsInFlightSuggestion()
         {
             var reply = new TaskCompletionSource<AngelsCodexReply>(); AngelsCodexNaming.TransportForTests = (input, token) => reply.Task;
@@ -96,6 +97,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Manifest drift after enablement pauses before sending any next request.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator ChangedDesignManifestPausesBeforeRequest()
         {
             int calls = 0; AngelsCodexNaming.TransportForTests = (input, token) => { calls++; return Task.FromResult(GoodReply()); };
@@ -147,6 +149,7 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Malformed audience boundaries cannot widen the document scope shared with Codex.</summary>
+        /// <param name="text">Caller-supplied string input selecting the text for this operation.</param>
         [TestCase("<!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->\nUnclosed")]
         [TestCase("<!-- GEURTS-SECTION:END -->")]
         [TestCase("<!-- GEURTS-AUDIENCE: UNRECOGNIZED -->")]

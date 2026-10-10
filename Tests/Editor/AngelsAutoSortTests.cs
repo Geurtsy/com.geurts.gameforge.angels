@@ -95,6 +95,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(AngelsAutoSort.Enable(_source, true, true, true), Is.False); Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.False);
         }
         /// <summary>Root, vendor and special folders cannot acquire automatic import consent.</summary>
+        /// <param name="scope">Caller-supplied string input selecting the scope for this operation.</param>
         [TestCase("Assets")]
         [TestCase("Assets/Plugins")]
         [TestCase("Assets/_ThirdParty")]
@@ -111,6 +112,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(File.Exists(path), Is.True); Assert.That(AngelsAutoSort.Inspect().Pending, Is.Zero);
         }
         /// <summary>The real postprocessor and deferred Editor scheduler move a new material with exact metadata retained.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator NewImportAutomaticallyMovesAndRetainsGuidAndMeta()
         {
             Enable(); AngelsConfirmation.OpenedForTests = _ => Assert.Fail("Automatic imports must reuse saved consent without another modal review.");
@@ -162,6 +164,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(File.Exists(nested), Is.True); Assert.That(File.Exists(direct), Is.False);
         }
         /// <summary>Known protected descendants remain untouched even inside an explicitly first-party source scope.</summary>
+        /// <param name="folder">Caller-supplied string input selecting the folder for this operation.</param>
         [TestCase("_ThirdParty")]
         [TestCase("_Generated")]
         [TestCase("_Addressables")]
@@ -195,6 +198,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(AssetDatabase.MoveAsset(old, target), Is.Empty); AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(old), Is.True); Assert.That(File.Exists(target), Is.False);
         }
         /// <summary>Missing import history pauses safely rather than treating all existing assets as new.</summary>
+        /// <param name="malformed">Caller-supplied bool input selecting the malformed for this operation.</param>
         [TestCase(false)]
         [TestCase(true)]
         public void MissingOrMalformedHistoryPausesWithoutSortingReimports(bool malformed)
@@ -268,6 +272,7 @@ namespace Geurts.GameForge.Angels.Tests
             input.Enabled = false; Assert.That(ForgeOperations.Execute(request).Status, Is.EqualTo(FORGE_OPERATION_STATUS.SUCCEEDED)); Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.False);
         }
         /// <summary>Editor controls expose local Help, acknowledgements and enable/disable actions without editing source or configuration files.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator NoCodeControlsConfigureSameImportPolicy()
         {
             var window = ScriptableObject.CreateInstance<AngelsWindow>();
@@ -319,6 +324,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(AngelsAutoRename.Enable(_source, true, Rules(), true, true), Is.False); Assert.That(AngelsAutoRename.Inspect().Enabled, Is.False);
         }
         /// <summary>Real import callbacks rename a new material in place with exact GUID/meta retained, without per-import UI.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator RenameOnlyDeferredImportRetainsIdentity()
         {
             EnableNaming(); Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.False);
@@ -368,6 +374,7 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(AngelsAutoRename.Inspect().RecentResults.Any(result => result.Contains("occupied")), Is.True, NamingStatus());
         }
         /// <summary>Disabling one option leaves the other configured and active, drops queued work and never catches up existing imports.</summary>
+        /// <param name="disableNaming">Caller-supplied bool input selecting the disable naming for this operation.</param>
         [TestCase(true)] [TestCase(false)] public void IndependentOptionsShareScopeWithoutReprocessing(bool disableNaming)
         {
             Enable(); EnableNaming(); string old = RawMaterial();
@@ -389,6 +396,7 @@ namespace Geurts.GameForge.Angels.Tests
             }
         }
         /// <summary>Loss of naming history pauses rather than renaming old assets when they reimport.</summary>
+        /// <param name="malformed">Caller-supplied bool input selecting the malformed for this operation.</param>
         [TestCase(false)] [TestCase(true)] public void MissingNamingHistoryPauses(bool malformed)
         {
             string old = RawMaterial(); EnableNaming(); if (malformed) File.WriteAllText(_cachePath, "{}"); else File.Delete(_cachePath);
@@ -398,6 +406,7 @@ namespace Geurts.GameForge.Angels.Tests
             }
         }
         /// <summary>Changing naming guidance or persisted rules invalidates consent before the pending source can be renamed.</summary>
+        /// <param name="settings">Caller-supplied bool input selecting the settings for this operation.</param>
         [TestCase(false)] [TestCase(true)] public void NamingGuidanceOrSettingsDriftPauses(bool settings)
         {
             EnableNaming(); string path = RawMaterial(); string target = settings ? _settingsPath : Path.Combine(Path.GetDirectoryName(Application.dataPath), "GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsNamingTechnique.md");
@@ -411,18 +420,21 @@ namespace Geurts.GameForge.Angels.Tests
             finally { File.WriteAllBytes(target, original); }
         }
         /// <summary>Protected descendants retain their original names even when their parent is explicitly first party.</summary>
+        /// <param name="folder">Caller-supplied string input selecting the folder for this operation.</param>
         [TestCase("_ThirdParty")] [TestCase("_Generated")] [TestCase("Resources")]
         public void ProtectedContentIsNeverRenamed(string folder)
         {
             CreateFolder(_source + "/" + folder); EnableNaming(); string raw = RawMaterial(_source + "/" + folder); AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(raw), Is.True);
         }
         /// <summary>Ambiguous or placeholder identities are excluded rather than inventing an identity or treating a legacy prefix as a description.</summary>
+        /// <param name="name">Caller-supplied string input selecting the name for this operation.</param>
         [TestCase("New")] [TestCase("FinalV2")] [TestCase("stone (1)")] [TestCase("123stone")] [TestCase("STONE_Environment_Brick")] [TestCase("mat_environment_brickWall")]
         public void AmbiguousDescriptionsAreSkipped(string name)
         {
             EnableNaming(); string path = Material(name: name); AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(path), Is.True, NamingStatus());
         }
         /// <summary>Explicit image purpose and sprite import settings select the reviewed semantic prefix while preserving importer metadata.</summary>
+        /// <param name="sprite">Caller-supplied bool input selecting the sprite for this operation.</param>
         [TestCase(false)] [TestCase(true)] public void ImagesRequirePurposeAndUseSpriteSettings(bool sprite)
         {
             string path = _source + "/wall icon " + _suffix + ".png"; var pixels = new Texture2D(2, 2); File.WriteAllBytes(path, pixels.EncodeToPNG()); Object.DestroyImmediate(pixels); AssetDatabase.ImportAsset(path); Track(path);
@@ -447,6 +459,7 @@ namespace Geurts.GameForge.Angels.Tests
             input.Enabled = false; Assert.That(ForgeOperations.Execute(request).Status, Is.EqualTo(FORGE_OPERATION_STATUS.SUCCEEDED)); Assert.That(AngelsAutoRename.Inspect().Enabled, Is.False);
         }
         /// <summary>No-code naming controls persist category/consent and expose reachable normal/narrow controls using the same owner service.</summary>
+        /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator NoCodeNamingControlsUseSharedPolicy()
         {
             var window = ScriptableObject.CreateInstance<AngelsWindow>();
@@ -479,6 +492,7 @@ namespace Geurts.GameForge.Angels.Tests
         private static string NamingStatus() { var state = AngelsAutoRename.Inspect(); return state.Detail + "\n" + string.Join("\n", state.RecentResults); }
 
         /// <summary>Persisted option drift is rejected across reload, and disabling another option cannot approve unreviewed naming rules.</summary>
+        /// <param name="disable">Caller-supplied bool input selecting the disable for this operation.</param>
         [TestCase(false)] [TestCase(true)] public void OptionDriftCannotBeApprovedByReloadOrDisable(bool disable)
         {
             EnableNaming(); var saved = BrickHost.Current.Settings.Load<AngelsAutoSortSettings>(AngelsOperations.PackageId);
@@ -508,6 +522,8 @@ namespace Geurts.GameForge.Angels.Tests
             finally { File.WriteAllBytes(target, bytes); }
         }
         /// <summary>Audio kind requires an explicit semantic choice and each choice maps to its registered Commandments prefix.</summary>
+        /// <param name="purpose">Caller-supplied ANGELS_AUDIO_PURPOSE input selecting the purpose for this operation.</param>
+        /// <param name="prefix">Caller-supplied string input selecting the prefix for this operation.</param>
         [TestCase(ANGELS_AUDIO_PURPOSE.SOUND_EFFECT, "SND")]
         [TestCase(ANGELS_AUDIO_PURPOSE.MUSIC, "MUS")]
         [TestCase(ANGELS_AUDIO_PURPOSE.VOICE, "VO")]
@@ -530,6 +546,9 @@ namespace Geurts.GameForge.Angels.Tests
             AngelsAutoSort.ProcessPending(); Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(_source + "/" + prefix + "_Environment_ForestDawn" + _suffix + ".wav"), NamingStatus());
         }
         /// <summary>Standalone animation/controller types use their registered prefixes rather than an invented generic animation type.</summary>
+        /// <param name="kind">Caller-supplied string input selecting the kind for this operation.</param>
+        /// <param name="prefix">Caller-supplied string input selecting the prefix for this operation.</param>
+        /// <param name="extension">Caller-supplied string input selecting the extension for this operation.</param>
         [TestCase("clip", "ANIM", ".anim")]
         [TestCase("controller", "ACTRL", ".controller")]
         [TestCase("override", "AOVR", ".overrideController")]

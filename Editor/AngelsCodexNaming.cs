@@ -26,6 +26,7 @@ namespace Geurts.GameForge.Angels.Editor
         public string Guid, Source, SourceHash, MetaHash, RulesHash, Name, Reason, ProjectContextHash;
         public string VisualSource, VisualHash, VisualMetaHash;
         public string AudioCoverage;
+        internal string DisplayReason => Reason + (string.IsNullOrEmpty(AudioCoverage) ? "" : " Audio analysed: " + AudioCoverage);
         internal AngelsCodexName Copy() => (AngelsCodexName)MemberwiseClone();
         internal void RequireCurrent(AngelsRenameRules rules)
         {
@@ -272,7 +273,6 @@ namespace Geurts.GameForge.Angels.Editor
                 AngelsAssetNames.ValidateCodexName(result.Source, rules, result.Name);
             }
             else { result.Name = Estimate(result.Source, rules); result.Reason = "Estimated from file kind and available filename: " + response.Reason; if (result.Reason.Length > 240) result.Reason = result.Reason.Substring(0, 240); }
-            if (!string.IsNullOrEmpty(input.Evidence.AudioCoverage)) result.Reason += " Audio analysed: " + input.Evidence.AudioCoverage;
             result.RequireCurrent(rules); return result;
         }
         // Legacy uncertain responses still produce a bounded, visibly estimated descriptive name.
