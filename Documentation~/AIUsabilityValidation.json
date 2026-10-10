@@ -1,17 +1,17 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.9.2",
+  "packageVersion": "0.9.3",
   "unityVersion": "6000.6.3f1",
-  "sourceFingerprint": "618c799915ae7faff5edeaa2d9edc86a1d3fe7d4bd1cc850ae011af9359276ed",
+  "sourceFingerprint": "pending",
   "testedCandidateCommit": "8f9fba8bf3e2d04245f27b948ef885420626c9d2",
   "recordedUtc": "2026-10-10T11:13:02.095753+00:00",
-  "passed": 351,
+  "passed": 0,
   "failed": 0,
   "skipped": 2,
-  "examplesCompiled": true,
+  "examplesCompiled": false,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "Complete Angels Editor test assembly at immutable Git candidate c4758e066aae20d32741ab8d5cc9c152818a522a, followed by final-candidate compilation, focused numeric/reload/consent checks and all failed fixture-case reruns in a disposable Unity 6000.6.3f1 Windows project. Initial failures came from mixed-separator TEMP paths, missing template folders, an obsolete Codex executable path and a contended 130-file scan timeout; fixture corrections and exact final-candidate reruns resolve every failure. The only later implementation change aligns the persisted-name bound from 128 to the existing 134-character validator; final checks cover this gate, policy migration and numeric behavior. Released 0.9.1 fresh installation compiled and passed baseline checks before UPM updates. Explicit numeric versions/varieties (including zero and existing padding) survive semantic renaming and folder moves. Automatic combined import moves and explicit FX prefab scans preserve GUID metadata and child file IDs; prefab root and filename retain the same _7. Occupied numbered destinations allocate a reported free number without overwrite or nesting; retries remain stable. Descriptive digits never become suffixes. Invalid and overlong names remain blocked; 131-character valid proposals survive reload under the same consent. Previous naming-policy consent pauses without applying assets. Existing duplicate, 130-file scan, audio, cancellation, drift, exclusion, structured-response, subprocess, GDD/context, installer and normal/narrow layout checks are covered across the recorded runs. No live consumer files were edited.",
+  "scope": "Candidate implementation; exact Git-resolved Unity and Editor capability parity validation pending.",
   "resultFileSha256": "91e7d9eeec6965e2eaf35a1a7448e88286cc5329e0bd701ff3cb52e31d58628f",
   "conditionalChecks": [
     {
@@ -74,7 +74,7 @@
     "Live consumer installation; adoption remains manual",
     "Dedicated MP3/OGG/AIFF and multichannel acceptance beyond the tested WAV/stereo/streaming fixtures"
   ],
-  "publicationReady": true,
+  "publicationReady": false,
   "upstreamComplianceValidation": {
     "file": "Documentation~/Validation/Compliance/AIUsabilityValidation-0.7.1.json",
     "sha256": "4aeec15a6e62de84f198a8b8586156d29cfcff5f240ddc5aa123f5d14e4b4bcc",

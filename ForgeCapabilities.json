@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.9.2",
+  "packageVersion": "0.9.3",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -30,14 +30,14 @@
       "kind": "local_documentation",
       "minimumVersion": "0.47.0",
       "required": true,
-      "detail": "Compatible project-local Commandments for core tools. Codex naming and current rename scans require 0.58.3 / Setup 1.8.1 for optional duplicate numbers. Consumer updates remain manual."
+      "detail": "Compatible project-local Commandments for core tools. Codex naming and current rename scans require 0.59.0 / Setup 1.8.2 for optional duplicate numbers. Consumer updates remain manual."
     },
     {
       "id": "codex_cli",
       "kind": "external_tool",
       "minimumVersion": "",
       "required": false,
-      "detail": "Optional signed-in Windows Codex CLI supporting structured output and images; semantic naming requires Commandments 0.58.3 / Forge Setup 1.8.1. Reviewed evidence/context uses account usage."
+      "detail": "Optional signed-in Windows Codex CLI supporting structured output and images; semantic naming requires Commandments 0.59.0 / Forge Setup 1.8.2. Reviewed evidence/context uses account usage."
     },
     {
       "id": "com.unity.modules.audio",
@@ -65,7 +65,7 @@
       "kind": "external_service",
       "minimumVersion": "",
       "required": false,
-      "detail": "Optional actual-sound analysis uses gpt-audio-1.5, a separate Windows-secured API key and API billing. Requires Commandments 0.58.3 / Setup 1.8.1."
+      "detail": "Optional actual-sound analysis uses gpt-audio-1.5, a separate Windows-secured API key and API billing. Requires Commandments 0.59.0 / Setup 1.8.2."
     }
   ],
   "features": [
@@ -100,16 +100,8 @@
       "provider": "editor",
       "operations": [
         "inspect_sources",
-        "create_folders",
         "install_root_guide",
-        "install_selected_guide",
-        "install_git_ignore",
-        "install_fmod_attributes",
-        "move_assets",
-        "import_game_design",
-        "inspect_git",
-        "initialize_git",
-        "make_primary_game_design"
+        "install_selected_guide"
       ],
       "validation": [
         "editor_source_and_contracts"
@@ -219,7 +211,7 @@
     },
     {
       "id": "numbered_duplicate_names",
-      "description": "Codex semantic names use the documented optional _VersionNumber when occupied. First free _1, _2 and onward, accounting for pending destinations, asset/meta/folder occupancy and repeat scans; no overwrites or nested suffixes. Requires Commandments 0.58.3 / Setup 1.8.1. Preserve an existing canonical numeric version/variety through semantic renaming and organization moves; keep allocated retries stable. Numbers embedded in Description are not suffixes.",
+      "description": "Optional numeric suffixes begin at zero without leading zeros. Reviewed semantic/folder changes retain numeric values; legacy padding normalizes during the authorized rename. Occupancy checks protect assets, metadata, folders and pending plans; retries are stable and never nest suffixes.",
       "implemented": true,
       "maturity": "pre_release",
       "provider": "editor",

@@ -59,13 +59,13 @@ namespace Geurts.GameForge.Angels.Tests
         [UnityTest] public IEnumerator CurrentDuplicateNumbersRetainOriginalAndRepeatScanNames()
         {
             UsePrimaryScope();
-            string original = Material(name: "MAT_Project_OrbWavesAndSparks"), numbered = Material(name: "MAT_Project_OrbWavesAndSparks_1");
+            string original = Material(name: "MAT_Project_OrbWavesAndSparks"), numbered = Material(name: "MAT_Project_OrbWavesAndSparks_0");
             string incoming = Material(name: "raw effect"); string guid = AssetDatabase.AssetPathToGUID(incoming);
             byte[] originalBytes = File.ReadAllBytes(original), numberedBytes = File.ReadAllBytes(numbered), meta = File.ReadAllBytes(incoming + ".meta");
             IgnoreOutsideTestScope(); AngelsAutoSort.SaveIgnores(AngelsAutoSort.ReadIgnores().Concat(new[] { AssetDatabase.AssetPathToGUID(original), AssetDatabase.AssetPathToGUID(numbered) }).ToArray());
             AngelsCodexNaming.TransportForTests = (_, __) => Task.FromResult(GoodReply("OrbWavesAndSparks", "MAT", "Project"));
             Assert.That(AngelsAssetBatch.RenameCurrent(CodexRules(), true), Is.True); yield return FinishAssetBatch();
-            string final = _source + "/MAT_Project_OrbWavesAndSparks_2.mat";
+            string final = _source + "/MAT_Project_OrbWavesAndSparks_1.mat";
             Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(final)); Assert.That(File.ReadAllBytes(final + ".meta"), Is.EqualTo(meta));
             Assert.That(File.ReadAllBytes(original), Is.EqualTo(originalBytes)); Assert.That(File.ReadAllBytes(numbered), Is.EqualTo(numberedBytes));
             AssetDatabase.DeleteAsset(original);

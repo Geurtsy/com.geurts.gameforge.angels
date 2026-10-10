@@ -28,8 +28,8 @@ namespace Geurts.GameForge.Angels.Editor
         [Tooltip("Non-secret identity of the reviewed Windows-stored audio API credential. Never an API key.")] public string AudioCredentialIdentity = "";
         internal AngelsRenameRules Copy() => new AngelsRenameRules { Category = Category, Images = Images, Audio = Audio,
             Source = Source, CodexExecutable = CodexExecutable, CodexContext = CodexContext, AnalyseAudio = AnalyseAudio, AudioCredentialIdentity = AudioCredentialIdentity };
-        internal string Identity => Category + "|" + (int)Images + "|" + (int)Audio + (Source == ANGELS_NAMING_SOURCE.FILENAME ? "" :
-            "|estimated_segments_v5_preserved_versions|" + (int)Source + "|" + (CodexExecutable ?? "").Length + ":" + CodexExecutable + "|" + (CodexContext ?? "").Length + ":" + CodexContext +
+        internal string Identity => Category + "|unpadded_versions_v6|" + (int)Images + "|" + (int)Audio + (Source == ANGELS_NAMING_SOURCE.FILENAME ? "" :
+            "|estimated_segments_v6_zero_based_versions|" + (int)Source + "|" + (CodexExecutable ?? "").Length + ":" + CodexExecutable + "|" + (CodexContext ?? "").Length + ":" + CodexContext +
             (AnalyseAudio ? "|audio:" + AngelsAudioAnalysis.Model + "|" + AngelsAudioAnalysis.SamplingPolicy + "|" + AudioCredentialIdentity : ""));
         internal void Validate()
         {
@@ -100,20 +100,24 @@ namespace Geurts.GameForge.Angels.Editor
 
     internal static class AngelsAssetNames
     {
-        private static readonly Regex _structured = new Regex(@"^[A-Z][A-Z0-9]*_[A-Z][A-Za-z0-9]*_[A-Z][A-Za-z0-9]*(?:_[0-9]+)?$");
+        private static readonly Regex _structured = new Regex(@"^[A-Z][A-Z0-9]*_[A-Z][A-Za-z0-9]*_[A-Z][A-Za-z0-9]*(?:_(?:0|[1-9][0-9]*))?$");
+        // Legacy padding is recognized only as source evidence during a reviewed rename.
+        private static readonly Regex _sourceStructured = new Regex(@"^[A-Z][A-Z0-9]*_[A-Z][A-Za-z0-9]*_[A-Z][A-Za-z0-9]*(?:_[0-9]+)?$");
         internal static string GuidanceFingerprint() => AngelsAssetMoves.FingerprintWithNaming();
         internal static void RequireGuidance(bool codex = false, bool audio = false)
         {
             string text = CommandmentsIntegration.ReadLocalDocument("GeurtsTechniques/GeurtsForgeSetupTechnique.md");
             var match = Regex.Match(text, @"(?m)^\*\*Version:\*\* (?<value>\d+\.\d+\.\d+)\r?$");
-            if (!match.Success || !Version.TryParse(match.Groups["value"].Value, out var version) || version < new Version(1, 2, 0))
-                throw new InvalidOperationException("Update local Commandments to 0.49.0 or newer: automatic renaming requires Forge Setup technique 1.2.0.");
-            if (codex && version < new Version(1, 8, 1))
-                throw new InvalidOperationException("Update local Commandments to 0.58.3 or newer: Codex duplicate numbering requires Forge Setup technique 1.8.1.");
+            if (!match.Success || !Version.TryParse(match.Groups["value"].Value, out var version) || version < new Version(1, 8, 2))
+                throw new InvalidOperationException("Update local Commandments to 0.59.0 or newer: unpadded zero-based naming requires Forge Setup technique 1.8.2.");
+            if (codex && version < new Version(1, 8, 2))
+                throw new InvalidOperationException("Update local Commandments to 0.59.0 or newer: Codex duplicate numbering requires Forge Setup technique 1.8.2.");
             if (audio && version < new Version(1, 8, 0))
                 throw new InvalidOperationException("Update local Commandments to 0.58.0 or newer: actual-audio analysis requires Forge Setup technique 1.8.0.");
             string naming = CommandmentsIntegration.ReadLocalDocument("GeurtsTechniques/GeurtsNamingTechnique.md");
-            if (!naming.Contains("TYPE_Category_Description")) throw new InvalidOperationException("Compatible local Naming guidance is required.");
+            var namingVersion = Regex.Match(naming, @"(?m)^\*\*Version:\*\* (?<value>\d+\.\d+\.\d+)\r?$");
+            if (!naming.Contains("TYPE_Category_Description") || !namingVersion.Success || !Version.TryParse(namingVersion.Groups["value"].Value, out var namedVersion) || namedVersion < new Version(0, 1, 6))
+                throw new InvalidOperationException("Update local Naming guidance to 0.1.6 or newer for unpadded zero-based numbers.");
         }
         internal static string Suggest(string path, AngelsRenameRules rules)
         {
@@ -138,11 +142,12 @@ namespace Geurts.GameForge.Angels.Editor
         {
             if (rules.Source == ANGELS_NAMING_SOURCE.CODEX) { AngelsAssetClassification.Types(path); return null; }
             string prefix = Prefix(path, rules), original = Path.GetFileNameWithoutExtension(path);
-            if (_structured.IsMatch(original))
+            if (_sourceStructured.IsMatch(original))
             {
                 if (original.Split('_')[0] != prefix) throw new InvalidOperationException("The existing structured name conflicts with the reviewed asset kind; rename it through a separate authored review.");
                 if (original.Split('_').Skip(1).Any(AngelsRenameRules.Placeholder)) throw new InvalidOperationException("The existing name contains a placeholder; choose a concrete authored identity.");
-                return original; // Preserve existing category vocabulary and deliberate variant spelling.
+                string[] parts = original.Split('_');
+                return parts.Length == 4 ? string.Join("_", parts, 0, 3) + "_" + UnpaddedNumber(parts[3]) : original; // Preserve semantic spelling; normalize only a reviewed numeric suffix.
             }
             if (Regex.IsMatch(original, @"^[A-Z][A-Z0-9]*_") || Regex.IsMatch(original, @"^(?:MAT|TEX|SPR|IMG|SND|MUS|VO|AMB|ANIM|ACTRL|AOVR)_", RegexOptions.IgnoreCase) ||
                 original.Any(character => character > 127) || original.Contains("(") || original.Contains(")"))
@@ -153,9 +158,15 @@ namespace Geurts.GameForge.Angels.Editor
         {
             string original = Path.GetFileNameWithoutExtension(path);
             string[] parts = original.Split('_');
-            return parts.Length == 4 && _structured.IsMatch(original) && original.Length <= 134 &&
+            return parts.Length == 4 && _sourceStructured.IsMatch(original) && original.Length <= 134 &&
                 AngelsAssetClassification.Types(path).Contains(parts[0]) && parts[1].Length <= 40 &&
-                !AngelsRenameRules.Placeholder(parts[1]) && ValidDescription(parts[2]) ? parts[3] : null;
+                !AngelsRenameRules.Placeholder(parts[1]) && ValidDescription(parts[2]) ? UnpaddedNumber(parts[3]) : null;
+        }
+        // Use decimal text, not integer parsing, so large authored numbers cannot overflow.
+        internal static string UnpaddedNumber(string number)
+        {
+            string result = number.TrimStart('0');
+            return result.Length == 0 ? "0" : result;
         }
         internal static bool ValidDescription(string description) => description != null && Regex.IsMatch(description, @"^[A-Z][A-Za-z0-9]{0,79}$") &&
             !AngelsRenameRules.Placeholder(description) && !Regex.IsMatch(description, @"^(?:Asset|Image|Texture|Material|Unknown|Untitled)[0-9]*$", RegexOptions.IgnoreCase);

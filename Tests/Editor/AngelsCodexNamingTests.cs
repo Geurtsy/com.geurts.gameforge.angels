@@ -95,7 +95,7 @@ namespace Geurts.GameForge.Angels.Tests
             byte[] firstMeta = File.ReadAllBytes(one + ".meta"), secondMeta = File.ReadAllBytes(two + ".meta"); yield return FinishCodex();
             Assert.That(File.Exists(one) || File.Exists(two), Is.False, NamingStatus());
             string first = AssetDatabase.GUIDToAssetPath(firstGuid), second = AssetDatabase.GUIDToAssetPath(secondGuid);
-            Assert.That(new[] { Path.GetFileName(first), Path.GetFileName(second) }, Is.EquivalentTo(new[] { "TEX_UserInterface_GreenTriangle.png", "TEX_UserInterface_GreenTriangle_1.png" }), NamingStatus());
+            Assert.That(new[] { Path.GetFileName(first), Path.GetFileName(second) }, Is.EquivalentTo(new[] { "TEX_UserInterface_GreenTriangle.png", "TEX_UserInterface_GreenTriangle_0.png" }), NamingStatus());
             Assert.That(File.ReadAllBytes(first + ".meta"), Is.EqualTo(firstMeta)); Assert.That(File.ReadAllBytes(second + ".meta"), Is.EqualTo(secondMeta));
         }
 

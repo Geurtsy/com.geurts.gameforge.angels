@@ -59,7 +59,7 @@ namespace Geurts.GameForge.Angels.Editor
             var paths = new Toggle("I reviewed string/name/path lookups and contracts") { value = _sortPathsReviewed, name = "angels_auto_sort_path_review" };
             paths.RegisterValueChangedCallback(evt => { _sortPathsReviewed = evt.newValue; ScheduleRefresh(); }); section.Add(paths);
             foreach (var control in new VisualElement[] { folder, children, ownership, paths }) control.style.marginBottom = 8;
-            var warning = new HelpBox("Warning: save or close dirty/untitled scenes before imports are sorted. Vendor/generated/special folders and Addressables are excluded. Missing destinations stop the batch. Reorganisation reports collisions; naming uses optional numeric version suffixes (_1, _2 and onward). A failed or paused batch needs a new explicit review; earlier moves remain.", HelpBoxMessageType.Warning);
+            var warning = new HelpBox("Warning: save or close dirty/untitled scenes before imports are sorted. Vendor/generated/special folders and Addressables are excluded. Missing destinations stop the batch. Reorganisation reports collisions; naming uses optional numeric version suffixes (_0, _1, _2 and onward). A failed or paused batch needs a new explicit review; earlier moves remain.", HelpBoxMessageType.Warning);
             warning.style.borderLeftColor = ForgeEditorTheme.Warning; section.Add(warning);
             DrawIgnoreList(_content);
             DrawAutoRename(_content, renameState);
@@ -102,7 +102,7 @@ namespace Geurts.GameForge.Angels.Editor
                 "\nSaved naming category: " + state.Rules.Category + "; images: " + state.Rules.Images + "; audio: " + state.Rules.Audio + "; naming source: " + state.Rules.Source) : ""),
                 state.Paused ? HelpBoxMessageType.Warning : HelpBoxMessageType.Info) { name = "angels_auto_rename_status" };
             statusBox.style.borderLeftColor = state.Paused ? ForgeEditorTheme.Warning : ForgeEditorTheme.Border; section.Add(statusBox);
-            var information = new HelpBox("Information: Codex chooses Type, Category and Description for every eligible first-party non-code asset, including images and audio. Existing structured names are reviewed too when assets enter the folder. Prefab filenames and roots match. Scripts, vendor content and fixed contracts are preserved. Every eligible file gets a best estimate. Uncertain estimates are labelled; occupied names receive the documented optional _VersionNumber (_1, _2 and onward).", HelpBoxMessageType.Info);
+            var information = new HelpBox("Information: Codex chooses Type, Category and Description for every eligible first-party non-code asset, including images and audio. Existing structured names are reviewed too when assets enter the folder. Prefab filenames and roots match. Scripts, vendor content and fixed contracts are preserved. Every eligible file gets a best estimate. Uncertain estimates are labelled; occupied names receive the documented optional _VersionNumber (_0, _1, _2 and onward).", HelpBoxMessageType.Info);
             information.style.borderLeftColor = ForgeEditorTheme.Text; section.Add(information);
             var source = new EnumField("Choose asset names using", _renameSource) { name = "angels_rename_source" };
             source.RegisterValueChangedCallback(evt => { _renameSource = (ANGELS_NAMING_SOURCE)evt.newValue; _sortPathsReviewed = false; Refresh(); });

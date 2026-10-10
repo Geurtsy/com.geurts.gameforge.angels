@@ -85,8 +85,8 @@ namespace Geurts.GameForge.Angels.Editor
                 identity.Append(path).Append(':').Append(AngelsCodexNaming.BytesHash(bytes)).Append('\n');
             }
             string version = VersionOf(source["AI_READ_FIRST.md"]);
-            if (!Version.TryParse(version, out var parsed) || parsed < new Version(0, 58, 3) || VersionOf(source["GeurtsTechniqueManifest.md"]) != version)
-                throw new InvalidOperationException("Update local Commandments to 0.58.3 or newer for project-aware Codex naming. Entry and manifest must agree.");
+            if (!Version.TryParse(version, out var parsed) || parsed < new Version(0, 59, 0) || VersionOf(source["GeurtsTechniqueManifest.md"]) != version)
+                throw new InvalidOperationException("Update local Commandments to 0.59.0 or newer for project-aware Codex naming. Entry and manifest must agree.");
             var registries = Regex.Matches(source["GeurtsTechniqueManifest.md"], @"(?s)<!-- GEURTS-PACKAGE-FILES:BEGIN -->(?<rows>.*?)<!-- GEURTS-PACKAGE-FILES:END -->");
             if (registries.Count != 1) throw new InvalidOperationException("The Commandments package file registry is missing or ambiguous. Repair the complete local copy.");
             foreach (string path in _documents)

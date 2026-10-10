@@ -19,12 +19,12 @@ namespace Geurts.GameForge.Angels.Editor
             string stem = string.Join("_", segments, 0, 3);
             // A recorded allocation takes precedence on retries; otherwise retain the authored
             // final number across semantic changes and folder moves. Never infer it from description digits.
-            string version = segments.Length == 4 ? segments[3] : AngelsAssetNames.ExistingVersionNumber(source);
+            string version = segments.Length == 4 ? AngelsAssetNames.UnpaddedNumber(segments[3]) : AngelsAssetNames.ExistingVersionNumber(source);
             proof.Name = version == null ? stem : stem + "_" + version;
             string target = folder + "/" + proof.Name + extension;
             if (!Occupied(target)) return target;
             // Bound allocation to the largest reviewed current-assets scan; never overwrite on exhaustion.
-            for (int number = 1; number <= 16384; number++)
+            for (int number = 0; number < 16384; number++)
             {
                 string name = stem + "_" + number.ToString(CultureInfo.InvariantCulture);
                 target = folder + "/" + name + extension;

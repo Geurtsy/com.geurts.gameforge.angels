@@ -21,17 +21,17 @@ namespace Geurts.GameForge.Angels.Tests
         public void DuplicateAllocationProtectsAllDestinationKinds(string kind)
         {
             string source = Material(name: "raw"), stem = "MAT_Project_OrbWavesAndSparks", target = _source + "/" + stem + ".mat";
-            string first = _source + "/" + stem + "_1.mat"; Material(name: stem);
+            string first = _source + "/" + stem + "_0.mat"; Material(name: stem);
             string[] reserved = Array.Empty<string>();
-            if (kind == "asset") Material(name: stem + "_1");
+            if (kind == "asset") Material(name: stem + "_0");
             if (kind == "meta") File.WriteAllText(first + ".meta", "protected orphan metadata");
             if (kind == "folder") CreateFolder(first);
             if (kind == "reserved") reserved = new[] { first.ToUpperInvariant() };
             try
             {
                 var proof = new AngelsCodexName { Name = stem, Reason = "Observed effect", Guid = AssetDatabase.AssetPathToGUID(source) };
-                Assert.That(AngelsNamingDestination.Allocate(source, _source, proof, reserved), Is.EqualTo(_source + "/" + stem + "_2.mat"));
-                Assert.That(proof.Name, Is.EqualTo(stem + "_2")); Assert.That(File.Exists(source), Is.True); Assert.That(File.Exists(target), Is.True);
+                Assert.That(AngelsNamingDestination.Allocate(source, _source, proof, reserved), Is.EqualTo(_source + "/" + stem + "_1.mat"));
+                Assert.That(proof.Name, Is.EqualTo(stem + "_1")); Assert.That(File.Exists(source), Is.True); Assert.That(File.Exists(target), Is.True);
                 if (kind == "meta") Assert.That(File.ReadAllText(first + ".meta"), Is.EqualTo("protected orphan metadata"));
             }
             finally { if (kind == "meta") File.Delete(first + ".meta"); }
@@ -40,7 +40,7 @@ namespace Geurts.GameForge.Angels.Tests
         /// <summary>Allocation never strips meaningful digits or nests an earlier allocated version after destination drift.</summary>
         [Test] public void DuplicateAllocationPreservesDescriptionDigitsAndAvoidsNestedNumbers()
         {
-            string source = Material(name: "raw"); Material(name: "MAT_Project_Sparks2D"); Material(name: "MAT_Project_Sparks2D_1");
+            string source = Material(name: "raw"); Material(name: "MAT_Project_Sparks2D"); Material(name: "MAT_Project_Sparks2D_0"); Material(name: "MAT_Project_Sparks2D_1");
             var proof = new AngelsCodexName { Name = "MAT_Project_Sparks2D_1", Reason = "Observed effect" };
             Assert.That(AngelsNamingDestination.Allocate(source, _source, proof), Is.EqualTo(_source + "/MAT_Project_Sparks2D_2.mat"));
         }
@@ -51,7 +51,7 @@ namespace Geurts.GameForge.Angels.Tests
             string source = Material(name: "raw"), stem = "MAT_Project_" + new string('A', 80); Material(name: stem);
             var proof = new AngelsCodexName { Name = stem, Reason = "Observed effect" };
             AngelsNamingDestination.Allocate(source, _source, proof);
-            Assert.That(proof.Name, Is.EqualTo(stem + "_1")); Assert.DoesNotThrow(() => AngelsAssetNames.ValidateCodexName(source, CodexRules(), proof.Name));
+            Assert.That(proof.Name, Is.EqualTo(stem + "_0")); Assert.DoesNotThrow(() => AngelsAssetNames.ValidateCodexName(source, CodexRules(), proof.Name));
         }
 
         /// <summary>Numbered source names survive repeat inference even if the original unsuffixed member was deleted.</summary>
@@ -64,11 +64,12 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Authored versions survive semantic recategorization and destination-folder changes.</summary>
-        /// <param name="number">The exact decimal segment to preserve, including existing padding.</param>
-        [TestCase("7"), TestCase("007"), TestCase("0")]
+        /// <param name="number">The exact decimal segment to preserve without padding.</param>
+        [TestCase("7"), TestCase("007"), TestCase("0"), TestCase("00"), TestCase("125"), TestCase("000125")]
         public void ExistingVersionSurvivesSemanticAndFolderChanges(string number)
         {
             string source = Material(name: "MAT_Project_OrbWavesAndSparks_" + number);
+            number = number.TrimStart('0'); if (number.Length == 0) number = "0";
             string folder = _source + "/Destination"; CreateFolder(folder);
             var proof = new AngelsCodexName { Name = "MAT_Spirits_Sparks2D", Reason = "Observed effect" };
             Assert.That(AngelsNamingDestination.Allocate(source, folder, proof), Is.EqualTo(folder + "/MAT_Spirits_Sparks2D_" + number + ".mat"));
@@ -94,8 +95,8 @@ namespace Geurts.GameForge.Angels.Tests
             string occupied = Material(name: "MAT_Spirits_Sparks2D_7"); byte[] bytes = File.ReadAllBytes(occupied);
             var proof = new AngelsCodexName { Name = "MAT_Spirits_Sparks2D", Reason = "Observed effect" };
             string allocated = AngelsNamingDestination.Allocate(source, _source, proof);
-            Assert.That(allocated, Is.EqualTo(_source + "/MAT_Spirits_Sparks2D_1.mat"));
-            Assert.That(proof.Reason, Does.Contain("Duplicate name resolved with version 1"));
+            Assert.That(allocated, Is.EqualTo(_source + "/MAT_Spirits_Sparks2D_0.mat"));
+            Assert.That(proof.Reason, Does.Contain("Duplicate name resolved with version 0"));
             Assert.That(AngelsNamingDestination.Allocate(source, _source, proof), Is.EqualTo(allocated));
             Assert.That(File.ReadAllBytes(occupied), Is.EqualTo(bytes));
         }
@@ -169,8 +170,8 @@ namespace Geurts.GameForge.Angels.Tests
         {
             EnableCodex(); string path = Material(name: "MAT_Project_RawEffect_7");
             string cache = File.ReadAllText(_cachePath);
-            Assert.That(cache, Does.Contain("estimated_segments_v5_preserved_versions"));
-            File.WriteAllText(_cachePath, cache.Replace("estimated_segments_v5_preserved_versions", "estimated_segments_v4_numbered_duplicates"));
+            Assert.That(cache, Does.Contain("estimated_segments_v6_zero_based_versions"));
+            File.WriteAllText(_cachePath, cache.Replace("estimated_segments_v6_zero_based_versions", "estimated_segments_v5_preserved_versions"));
             using (AngelsAutoSort.Attach(Geurts.GameForge.God.BrickHost.Current.Settings))
             {
                 Assert.That(AngelsAutoRename.Inspect().Paused, Is.True);
@@ -188,7 +189,26 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.Throws<InvalidOperationException>(() => AngelsAssetNames.ValidateCodexName(source, CodexRules(), "MAT_Project_OrbWavesAndSparks_1_2"));
         }
 
-        /// <summary>The user's FX example receives _1 and matching prefab root while original bytes, child IDs and GUID metadata remain protected.</summary>
+        /// <summary>Number allocation grows from zero through 125, preserving every occupied file.</summary>
+        [Test] public void ZeroBasedAllocationReaches125WithoutPadding()
+        {
+            string source = Material(name: "raw"), stem = "MAT_Project_Sparks";
+            var reserved = Enumerable.Range(0, 125).Select(number => _source + "/" + stem + "_" + number + ".mat").Concat(new[] { _source + "/" + stem + ".mat" });
+            var proof = new AngelsCodexName { Name = stem, Reason = "Observed effect" };
+            Assert.That(AngelsNamingDestination.Allocate(source, _source, proof, reserved), Is.EqualTo(_source + "/" + stem + "_125.mat"));
+            Assert.That(File.Exists(source), Is.True);
+        }
+        /// <summary>Reviewed filename formatting normalizes legacy padding; proposed padded target names are rejected.</summary>
+        [Test] public void LeadingZerosNormalizeOnlyDuringReviewedNaming()
+        {
+            string source = Material(name: "MAT_Project_Sparks_007");
+            Assert.That(AngelsAutoRename.PreviewName(source, new AngelsRenameRules { Category="Project" }), Is.EqualTo("MAT_Project_Sparks_7"));
+            Assert.That(File.Exists(source), Is.True, "A preview cannot rename the asset.");
+            Assert.Throws<InvalidOperationException>(() => AngelsAssetNames.ValidateCodexName(source, CodexRules(), "MAT_Project_Sparks_007"));
+            Assert.Throws<InvalidOperationException>(() => AngelsAssetNames.ValidateCodexName(source, CodexRules(), "MAT_Project_Sparks_00"));
+        }
+
+        /// <summary>The user's FX example receives _0 and matching prefab root while original bytes, child IDs and GUID metadata remain protected.</summary>
         [UnityTest] public IEnumerator DuplicateEffectPrefabKeepsMatchingRootAndReferences()
         {
             UsePrimaryScope(); string stem = "FX_Spirits_OrbWavesAndSparks";
@@ -204,8 +224,8 @@ namespace Geurts.GameForge.Angels.Tests
             IgnoreOutsideTestScope(); AngelsAutoSort.SaveIgnores(AngelsAutoSort.ReadIgnores().Concat(new[] { AssetDatabase.AssetPathToGUID(original) }).ToArray());
             AngelsCodexNaming.TransportForTests = (_, __) => Task.FromResult(GoodReply("OrbWavesAndSparks", "FX", "Spirits"));
             Assert.That(AngelsAssetBatch.RenameCurrent(CodexRules(), true), Is.True); yield return FinishAssetBatch();
-            string final = _source + "/" + stem + "_1.prefab"; Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(final));
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(final); Assert.That(prefab.name, Is.EqualTo(stem + "_1"));
+            string final = _source + "/" + stem + "_0.prefab"; Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(final));
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(final); Assert.That(prefab.name, Is.EqualTo(stem + "_0"));
             Assert.That(AssetDatabase.TryGetGUIDAndLocalFileIdentifier(prefab.transform.GetChild(0), out string afterGuid, out long afterId), Is.True);
             Assert.That(afterGuid, Is.EqualTo(childGuid)); Assert.That(afterId, Is.EqualTo(childId));
             Assert.That(File.ReadAllBytes(final + ".meta"), Is.EqualTo(meta)); Assert.That(File.ReadAllBytes(original), Is.EqualTo(originalBytes)); Assert.That(File.ReadAllBytes(original + ".meta"), Is.EqualTo(originalMeta));
