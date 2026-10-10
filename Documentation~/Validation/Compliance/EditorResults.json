@@ -1,0 +1,1478 @@
+{
+  "kind": "Editor",
+  "unityVersion": "6000.6.3f1",
+  "testedCandidateCommit": "565b2fab318fbb23d367cafa40e3f8b7decd26c0",
+  "runStartUtc": "2026-10-10 03:33:15Z",
+  "runEndUtc": "2026-10-10 03:33:29Z",
+  "passed": 288,
+  "failed": 0,
+  "skipped": 5,
+  "wholeRunResultFileSha256": "3c6ee32b2aec999dfa7c2a938c024b87c9c422c022f41dc089fef4f408b89e72",
+  "cases": [
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.CancelDoesNotCreateOrChangeTheSelectedGuide(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.CancelDoesNotCreateOrChangeTheSelectedGuide(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.ChecklistRejectsUnselectedOrInvalidGuide",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.DirectoryAtTheSelectedFileIsPreserved",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.GuideChangedDuringConfirmationIsPreserved",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.InvalidDocumentationFailsBeforeConfirmationOrMutation(\"entry\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.InvalidDocumentationFailsBeforeConfirmationOrMutation(\"technique\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.InvalidDocumentationFailsBeforeConfirmationOrMutation(\"manifest\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.InvalidDocumentationFailsBeforeConfirmationOrMutation(\"placeholder\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.InvalidDocumentationFailsBeforeConfirmationOrMutation(\"duplicate\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.OwnershipOnlyTechniqueRevisionRetainsTheExactGuidePayloadAndRequiresManifestParity(\"1.1.0\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.OwnershipOnlyTechniqueRevisionRetainsTheExactGuidePayloadAndRequiresManifestParity(\"1.1.1\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.OwnershipOnlyTechniqueRevisionRetainsTheExactGuidePayloadAndRequiresManifestParity(\"1.2.0\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.OwnershipOnlyTechniqueRevisionRetainsTheExactGuidePayloadAndRequiresManifestParity(\"1.3.0\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.ProtectedDestinationsAreRejected(\"GeurtsGameForgeCommandments\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.ProtectedDestinationsAreRejected(\"GeurtsGameForgeDocumentation\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.ProtectedDestinationsAreRejected(\"Docs/GameDesign\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"cancel\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"close\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"Return\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"KeypadEnter\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"Escape\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"install\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.SelectedExternalFolderReceivesTheExactEntryPointAndSupportsOverwrite",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.SelectedProjectRootCanReplaceTheDeprecatedGuide",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.FmodApplicabilityTests.AbsentOrIncorrectIntegrationIsNotApplicable",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.FmodApplicabilityTests.ConventionalVendorFolderRemainsSupported",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.FmodApplicabilityTests.ExplicitSelectionRemainsSupported",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.FmodApplicabilityTests.PublishedIntegrationAllowsRelocatedVendorWorkflow",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ApprovedTextWithDifferentNewlinesIsCompleteWithoutRewriting(\"LF\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ApprovedTextWithDifferentNewlinesIsCompleteWithoutRewriting(\"CRLF\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ApprovedTextWithDifferentNewlinesIsCompleteWithoutRewriting(\"CR\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ApprovedTextWithDifferentNewlinesIsCompleteWithoutRewriting(\"mixed\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.CancelDoesNotRequireDocumentationOrCreateAMissingTarget",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ConfirmedInstallUsesTheActualDocumentationPayload(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ConfirmedInstallUsesTheActualDocumentationPayload(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.DifferingExistingFileIsPreservedWithoutConfirmation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.DirectoryAtTargetIsPreserved",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ExistingHardLinkedTargetAndOtherFileAreBothPreserved",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"payload\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"duplicate-marker\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"fence\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"manifest-version\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"technique-version\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"unsupported-version\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"legacy-version-with-current-payload\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"self-declared-hash\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"invalid-utf8\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.LegacyTemplateStillInstallsOrMatchesAnExistingOriginal(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.LegacyTemplateStillInstallsOrMatchesAnExistingOriginal(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.MissingDocumentationDoesNotCreateOrOverwriteTarget(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.MissingDocumentationDoesNotCreateOrOverwriteTarget(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.MissingFileRemainsIncompleteUntilVerified",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"rule\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"comment\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"order\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"whitespace\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"missing-terminal-newline\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"extra-terminal-newline\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"bom\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"invalid-utf8\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"utf16\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.TargetCreatedDuringConfirmationIsPreserved",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.UpdatingDocumentationDoesNotReplaceAnExistingLegacyIgnoreFile",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.CancelAndConcurrentTargetEditCauseNoReplacement",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.CompleteProjectRelocationKeepsRoutingReady",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.ConcurrentGuidanceEditCausesNoGuideReplacement",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.ExactLegacyGeneratedGuideMigratesWithoutAbsolutePath",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.InvalidUtf8AndDirectoryTargetArePreserved",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"<!-- GEURTS-CODEX-ROOT:BEGIN version=\\\"9.0.0\\\" -->\\nChanged\\n<!-- GEURTS-CODEX-ROOT:END -->\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"<!-- GEURTS-CODEX-ROOT:BEGIN version=\\\"1.0.0\\\" -->\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"Read C:/Old/GeurtsGameForgeCommandments/AI_READ_FIRST.md\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MissingDocumentationAndMissingGuideRemainSeparateStates",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.SuffixInstructionsOutsideManagedBlockRemainByteIdentical",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.UserBytesAndBomSurviveInstallAndIdempotentRepeat(\"\\r\\n\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.UserBytesAndBomSurviveInstallAndIdempotentRepeat(\"\\n\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.CancelDefaultLeavesAllSourcesAndPartialCancellationReportsCompletedMoves",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.GuidanceChangedDuringReviewBlocksEveryMove",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.NonCodeTypesAndOccupiedDestinationsStayVisibleWithoutWrites",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.PreviewIsReadOnlyAndApplyRetainsGuidAndMeta",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.SourceDriftIsBlockedWithoutMoving",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.AmbiguousDescriptionsAreSkipped(\"New\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.AmbiguousDescriptionsAreSkipped(\"FinalV2\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.AmbiguousDescriptionsAreSkipped(\"stone (1)\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.AmbiguousDescriptionsAreSkipped(\"123stone\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.AmbiguousDescriptionsAreSkipped(\"STONE_Environment_Brick\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.AmbiguousDescriptionsAreSkipped(\"mat_environment_brickWall\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.AnimationKindsUseRegisteredPrefixes(\"clip\",\"ANIM\",\".anim\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.AnimationKindsUseRegisteredPrefixes(\"controller\",\"ACTRL\",\".controller\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.AnimationKindsUseRegisteredPrefixes(\"override\",\"AOVR\",\".overrideController\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.AudioPurposeControlsRegisteredPrefix(SOUND_EFFECT,\"SND\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.AudioPurposeControlsRegisteredPrefix(MUSIC,\"MUS\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.AudioPurposeControlsRegisteredPrefix(VOICE,\"VO\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.AudioPurposeControlsRegisteredPrefix(AMBIENCE,\"AMB\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.BomMarkedUtf16PrimaryIsReadWithoutRewriting",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.BothOptionsCanBeDisabledWithoutGuidance",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ChangedAssetDiscardsCodexReply",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ChangedContextPausesActiveCodexWork",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ChangedDesignManifestPausesBeforeRequest",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ChangedMaterialTextureDiscardsCodexReply",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ChangedPrimaryDiscardsInFlightSuggestion",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ChangedPrimaryDuringEnablementRejectsConsent",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ChangedTechnicalContextDiscardsPreparedSuggestion",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexArgumentsRetainReadOnlyBoundaries",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexClassifiesImageWithoutLegacyPurpose",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexCollisionsSkipEveryCandidate",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexEnablementRequiresContextAndReviewsSharing",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexPrefabRootRetainsChildReferences",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexProcessCancellationStopsOwnedChild",
+      "result": "Skipped",
+      "reason": "Opt-in process fixture requires GGF_CODEX_PROCESS_EXE and GGF_CODEX_PROCESS_READY; compile Tools~/Validation/CodexProcessFixture.cs outside the project."
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexProcessTimeoutStopsOwnedChild",
+      "result": "Skipped",
+      "reason": "Opt-in process fixture requires GGF_CODEX_PROCESS_EXE and GGF_CODEX_PROCESS_READY; compile Tools~/Validation/CodexProcessFixture.cs outside the project."
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexQueriesIncomingStructuredNamesAndAnimation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexSceneAndStructuredDataRetainBytes",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexUsesVisualEvidenceAndPreservesIdentity",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CombinedSortAndRenamePreservesPrefabReference",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CompletedCodexEvidenceSurvivesReloadWithoutResend",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ConnectionOperationChecksWithoutEnablingNaming",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ContextAudienceFilteringKeepsGameUseAndLiteralExamples",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.DirtyScenePausesBeforeMoving",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.DisableDropsQueueAndReenableDoesNotCatchUp",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.DisableDuringCodexRequestDiscardsLateReply",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.EnableRequiresBothAcknowledgementsAndCancelDefaultsToOff",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ExistingAndCompliantNamesRemainUnchanged",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ExistingAssetAndReimportStayInPlace",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.FailedCodexRequestPausesWithoutRetry",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.GuidanceDriftPausesNewImports",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ImagesRequirePurposeAndUseSpriteSettings(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ImagesRequirePurposeAndUseSpriteSettings(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.IncomingFolderAudioIsNamedAndSortedOnce",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.IncomingVendorFolderAndReimportsStayPreserved",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.IndependentOptionsShareScopeWithoutReprocessing(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.IndependentOptionsShareScopeWithoutReprocessing(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.InvalidCodexRepliesAreRejected(\"{\\\"Decision\\\":\\\"rename\\\",\\\"Type\\\":\\\"TEX\\\",\\\"Category\\\":\\\"UserInterface\\\",\\\"Description\\\":\\\"../Escape\\\",\\\"Reason\\\":\\\"Evidence\\\"}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.InvalidCodexRepliesAreRejected(\"{\\\"Decision\\\":\\\"rename\\\",\\\"Type\\\":\\\"TEX\\\",\\\"Category\\\":\\\"UserInterface\\\",\\\"Description\\\":\\\"FinalV2\\\",\\\"Reason\\\":\\\"Evidence\\\"}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.InvalidCodexRepliesAreRejected(\"{\\\"Decision\\\":\\\"rename\\\",\\\"Type\\\":\\\"TEX\\\",\\\"Category\\\":\\\"UserInterface\\\",\\\"Description\\\":\\\"GreenTriangle\\\",\\\"Reason\\\":\\\"Evidence\\\",\\\"Path\\\":\\\"outside\\\"}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.InvalidCodexRepliesAreRejected(\"{\\\"Decision\\\":\\\"rename\\\",\\\"Type\\\":\\\"TEX\\\",\\\"Category\\\":\\\"UserInterface\\\",\\\"Description\\\":\\\"GreenTriangle\\\",\\\"Description\\\":\\\"Escape\\\"}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.InvalidCodexRepliesAreRejected(\"{\\\"Decision\\\":\\\"skip\\\",\\\"Type\\\":\\\"\\\",\\\"Category\\\":\\\"\\\",\\\"Description\\\":\\\"StillRename\\\",\\\"Reason\\\":\\\"Uncertain\\\"}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.InvalidCodexRepliesAreRejected(\"{\\\"Decision\\\":\\\"rename\\\",\\\"Type\\\":\\\"TEX\\\",\\\"Category\\\":\\\"UserInterface\\\",\\\"Description\\\":\\\"Asset123\\\",\\\"Reason\\\":\\\"Evidence\\\"}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.InvalidCodexRepliesAreRejected(\"{\\\"Decision\\\":\\\"rename\\\",\\\"Type\\\":\\\"TEX\\\",\\\"Category\\\":\\\"UserInterface\\\",\\\"Description\\\":\\\"GreenTriangle\\\",\\\"Reason\\\":\\\"\\\"}\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.InvalidCodexRepliesAreRejected(\"not json\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.KnownGuidIncomingMoveIsReclassified",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MalformedContextAudienceFailsClosed(\"<!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->\\nUnclosed\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MalformedContextAudienceFailsClosed(\"<!-- GEURTS-SECTION:END -->\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MalformedContextAudienceFailsClosed(\"<!-- GEURTS-AUDIENCE: UNRECOGNIZED -->\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MalformedContextAudienceFailsClosed(\"<!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->\\n<!-- GEURTS-SECTION:BEGIN AI-READ -->\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MalformedContextAudienceFailsClosed(\"```markdown\\nUnclosed\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MissingNamingHistoryPauses(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MissingNamingHistoryPauses(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MissingOrMalformedHistoryPausesWithoutSortingReimports(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MissingOrMalformedHistoryPausesWithoutSortingReimports(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MissingPrimaryBlocksProjectAwareEnablement",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MovingAssetCancelsItsCodexRequest",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NamingCollisionPreservesExistingDestination",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NamingDefaultOffAndReviewRequired",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NamingGuidanceOrSettingsDriftPauses(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NamingGuidanceOrSettingsDriftPauses(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NamingRulesAndPendingQueueSurviveReload",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NamingScopeAndUserMovesArePreserved",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NewImportAutomaticallyMovesAndRetainsGuidAndMeta",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NoCodeCodexControlsShareSupportedPolicy",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NoCodeControlsConfigureSameImportPolicy",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NoCodeNamingControlsUseSharedPolicy",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NormalizationCollisionsNeverChooseAWinner",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.OccupiedDestinationIsNeverOverwritten",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.OffByDefaultDoesNotMoveOrQueueImports",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.OlderSortCachePausesForFreshConsent",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.OptionDriftCannotBeApprovedByReloadOrDisable(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.OptionDriftCannotBeApprovedByReloadOrDisable(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.OversizedPrimaryBlocksEnablement",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.OwnerDisableCannotTurnLaterReimportsIntoNewAssets",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.PendingImportsSurviveReloadAndDoNotLoop",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.PrefabReferenceStillResolvesAfterAutomaticMoves",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ProjectContextReadsPrimaryAndCommandmentsWithoutScanning",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ProtectedContentIsNeverRenamed(\"_ThirdParty\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ProtectedContentIsNeverRenamed(\"_Generated\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ProtectedContentIsNeverRenamed(\"Resources\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ProtectedDescendantsAreSkipped(\"_ThirdParty\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ProtectedDescendantsAreSkipped(\"_Generated\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ProtectedDescendantsAreSkipped(\"_Addressables\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ProtectedDescendantsAreSkipped(\"Plugins\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ProtectedDescendantsAreSkipped(\"Resources\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ProtectedDescendantsAreSkipped(\"StreamingAssets\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ProtectedDescendantsAreSkipped(\"Editor\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.RealCodexUsesPrimaryGameVocabulary",
+      "result": "Skipped",
+      "reason": "Real account request is opt-in; set GGF_CODEX_REAL to a signed-in CLI executable for release evidence."
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ReloadDuringCodexRequestPausesWithoutResend",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.RenameOnlyDeferredImportRetainsIdentity",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ReplacedSourceIdentityPausesBeforeMoving",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.SameNameNewImportsAreAllSkipped",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.SavedPolicyAndKnownIdentitiesSurviveLifecycleRestart",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.SpriteImporterUsesSpritesDestination",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.SubfolderOptionControlsImportScope",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.SupportedNamingOperationAndSnapshotsUseOwnerRules",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.SupportedOperationConfiguresAndDisablesPolicy",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.UncertainCodexReplyRetainsName",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.UnsafeScopeIsRejected(\"Assets\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.UnsafeScopeIsRejected(\"Assets/Plugins\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.UnsafeScopeIsRejected(\"Assets/_ThirdParty\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.UnsafeScopeIsRejected(\"Assets/_Generated\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.UnsafeScopeIsRejected(\"Assets/_Addressables\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.UnsafeScopeIsRejected(\"Assets/_Project/Scripts\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.UnsafeScopeIsRejected(\"Assets/../Packages\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.UserMoveIntoSourceIsQueued",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsGitTests.EnclosingRepositoryPreventsNestedInitialization",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsGitTests.InspectionIsReadOnlyAndInitializationHasNoIndexOrRemote",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsGitTests.InvalidMetadataIsPreservedAndCannotBeInitialized",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousImportedRoutingIsPreserved(\"duplicate\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousImportedRoutingIsPreserved(\"future\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousImportedRoutingIsPreserved(\"notes\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousImportedRoutingIsPreserved(\"nested\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousImportedRoutingIsPreserved(\"traversal\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"future\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"duplicate\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"unclosed\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"modified\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"unmanaged\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"insideIndex\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"fenced\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"traversal\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"technicalPath\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"inlineIndexEnd\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"futureIndex\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"unclosedFence\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AtomicPromotionRejectsConcurrentManifestEdits",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchPreflightRejectsAmbiguityWithoutPartialImports",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchRegistrationPreservesLegacyManifestAndIsIdempotent(\"utf8\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchRegistrationPreservesLegacyManifestAndIsIdempotent(\"utf8bom\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchRegistrationPreservesLegacyManifestAndIsIdempotent(\"utf16le\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchRegistrationPreservesLegacyManifestAndIsIdempotent(\"utf16be\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BlockingPathsArePreserved(\"Docs\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BlockingPathsArePreserved(\"Docs/GameDesign\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BlockingPathsArePreserved(\"Docs/GameDesign/The Game.md\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BlockingPathsArePreserved(\"Docs/GameDesign/GameDesignManifest.md\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.CancellingOverwriteLeavesEntireBatchUnchanged",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ChangesDuringWarningAbortBeforeAnyBatchWrite(\"source\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ChangesDuringWarningAbortBeforeAnyBatchWrite(\"destination\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ChangesDuringWarningAbortBeforeAnyBatchWrite(\"manifest\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ChangesDuringWarningAbortBeforeAnyBatchWrite(\"new-destination\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ConfirmedOverwriteReplacesExactBytesAndSkipsIdenticalFiles",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.DifferentExistingDocumentIsNeverOverwritten",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ExistingManifestDoesNotRequireTemplate",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ExistingNestedDocumentIsReusedInPlace",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ExplicitPrimarySelectionRepairsUnavailablePrimary(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ExplicitPrimarySelectionRepairsUnavailablePrimary(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.HiddenFilesAndNestedDirectoriesAreRejected",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ImportCopiesBytesAndRegistersPrimaryWithoutChangingDocumentation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidBatchNeverAsksForOverwrite(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidBatchNeverAsksForOverwrite(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"extension\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"missing\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"manifest\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"empty\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"whitespace\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"binary\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"invalidUtf8\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"invalidUtf16\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"utf32\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"missingTemplate\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"documentationSource\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"backtick\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"dotFile\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.LegacyDocumentationPrimarySectionRemainsReadableWithoutMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.MissingSupportingDocumentCanBeRestoredWithoutRetargetingPrimary",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.MultipleImportsKeepPrimaryAndRemainDiscoverable",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.PartialOverwriteReportsFilesAlreadyChanged",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReadOnlyChangeDuringWarningPreventsBatchWrites(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReadOnlyChangeDuringWarningPreventsBatchWrites(True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReimportAndExistingCopyAreIdempotent",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
+      "result": "Skipped",
+      "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(True)",
+      "result": "Skipped",
+      "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.StatusTracksMissingAndRestoredDocumentWithoutMutation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.SwitchingPreservesEncodingNewlinesAndAllUnownedBytes(\"utf8\",\"\\n\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.SwitchingPreservesEncodingNewlinesAndAllUnownedBytes(\"utf8bom\",\"\\r\\n\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.SwitchingPreservesEncodingNewlinesAndAllUnownedBytes(\"utf16le\",\"\\r\\n\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.SwitchingPreservesEncodingNewlinesAndAllUnownedBytes(\"utf16be\",\"\\n\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.SwitchingPreservesEncodingNewlinesAndAllUnownedBytes(\"utf8\",\"\\r\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.UnreadableManifestIsNeverRewritten(\"invalid\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.UnreadableManifestIsNeverRewritten(\"utf32\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.AppendingPreservesTheExactOriginalBytePrefix(\"\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.AppendingPreservesTheExactOriginalBytePrefix(\"* text=auto eol=crlf\\r\\n# Keep this comment\\r\\n\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.AppendingPreservesTheExactOriginalBytePrefix(\"*.png filter=lfs diff=lfs merge=lfs -text\\n\",True)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.AppendingPreservesTheExactOriginalBytePrefix(\"# User rule without final newline\",False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.BlockingDirectoryAndReadOnlyFileArePreserved",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.CommentsAfterApprovedRulesAreCompleteAndPreserved",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.CreatesOnlyTheApprovedRulesAndRerunsWithoutWriting",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.InvalidDocumentationCannotModifyOrCreateTheTarget(\"missing\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.InvalidDocumentationCannotModifyOrCreateTheTarget(\"payload\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.InvalidDocumentationCannotModifyOrCreateTheTarget(\"marker\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.InvalidDocumentationCannotModifyOrCreateTheTarget(\"manifest\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.InvalidDocumentationCannotModifyOrCreateTheTarget(\"duplicate\")",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.LaterBroadOverrideRequiresAFinalPair",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.RemovingAttributesWithdrawsOwnerReadinessAndReinstallRepairsIt",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.ReviewedTargetDriftAndTemplateDriftAreRejected",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.UnsupportedTargetEncodingIsPreserved(False)",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.UnsupportedTargetEncodingIsPreserved(True)",
+      "result": "Passed",
+      "reason": null
+    }
+  ]
+}

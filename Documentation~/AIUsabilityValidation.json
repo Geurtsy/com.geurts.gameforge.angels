@@ -2,9 +2,83 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
   "packageVersion": "0.7.1",
+  "sourceFingerprint": "3ee0682cfe0d871d9d45fa0b4282e5e1aef80a980ab5b06d2f4aa8c2145f34be",
+  "testedCandidateCommit": "565b2fab318fbb23d367cafa40e3f8b7decd26c0",
   "unityVersion": "6000.6.3f1",
-  "publicationReady": false,
+  "recordedUtc": "2026-10-10T03:43:07.524180+00:00",
+  "publicationReady": true,
+  "passed": 288,
+  "failed": 0,
+  "skipped": 5,
+  "examplesCompiled": true,
+  "exampleSource": "Tools~/Examples/AutomationExample.cs",
+  "commandmentsBaseline": {
+    "commit": "58d9fc76391f647f0ba481e426a2099138ab61d3",
+    "version": "0.56.1",
+    "changeFromAudit": "Explicit all-applicable-rules clarification; the eight requirement findings are unchanged."
+  },
   "scope": "Explain the fresh per-run confirmed God Update and verified four-target success before separate folder creation. Detect the real optional FMOD integration identity without a compile dependency. Complete affected public API descriptions.",
+  "validationDependencies": {
+    "inputSystem": "1.20.0",
+    "ugui": "2.6.0",
+    "testFramework": "1.8.0",
+    "odinInspector": "4.0.2.4",
+    "licensedAssetSourceFingerprints": {
+      "Sirenix": {
+        "files": 99,
+        "treeSha256": "8e644e4845688597ad3f2eb19f6707afad960fa7196b4059d0afd64f84ec4a40",
+        "source": "Copied exactly from existing private isolated fixture C:/gf/ai/t/Assets/Plugins/Sirenix"
+      },
+      "QFSW": {
+        "files": 587,
+        "treeSha256": "80b5eb444a2ab188f25e7fa5f72ecc6a4b864f9613a284140d432795244d18b2",
+        "source": "Copied exactly from existing private isolated fixture C:/gf/ai/t/Assets/Plugins/QFSW"
+      }
+    }
+  },
+  "runs": [
+    {
+      "kind": "Editor",
+      "passed": 288,
+      "failed": 0,
+      "skipped": 5,
+      "resultFile": "Documentation~/Validation/Compliance/EditorResults.json",
+      "wholeRunResultFileSha256": "3c6ee32b2aec999dfa7c2a938c024b87c9c422c022f41dc089fef4f408b89e72"
+    }
+  ],
+  "conditionalChecks": [
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexProcessCancellationStopsOwnedChild",
+      "result": "Skipped",
+      "reason": "Opt-in process fixture requires GGF_CODEX_PROCESS_EXE and GGF_CODEX_PROCESS_READY; compile Tools~/Validation/CodexProcessFixture.cs outside the project."
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexProcessTimeoutStopsOwnedChild",
+      "result": "Skipped",
+      "reason": "Opt-in process fixture requires GGF_CODEX_PROCESS_EXE and GGF_CODEX_PROCESS_READY; compile Tools~/Validation/CodexProcessFixture.cs outside the project."
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.RealCodexUsesPrimaryGameVocabulary",
+      "result": "Skipped",
+      "reason": "Real account request is opt-in; set GGF_CODEX_REAL to a signed-in CLI executable for release evidence."
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
+      "result": "Skipped",
+      "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(True)",
+      "result": "Skipped",
+      "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+    }
+  ],
+  "unverified": [
+    "Physical keyboard/mouse and modal-input acceptance, alternate Editor skin and high-DPI acceptance were not performed. Native graphics-backed layout captures were inspected; no desktop control was used.",
+    "FMOD applicability is verified through injected package/vendor observations. Native FMOD playback and vendor runtime persistence were not changed or certified.",
+    "Optional UI Foundations and URP combinations, bootstrap-specific fixtures and real paid Codex requests were outside this correction. Conditional skips are retained with their actual reasons.",
+    "Live consumer adoption remains manual. BigBang dependency compliance remains exempt. This record closes eight demonstrated audit gaps and does not certify every Forge capability."
+  ],
   "previousReleaseValidation": {
     "schemaVersion": "1.0.0",
     "packageId": "com.geurts.gameforge.angels",
@@ -75,7 +149,26 @@
       "Semantic accuracy beyond one synthetic primary-GDD visual smoke; actual audio listening/transcription is unavailable"
     ]
   },
-  "unverified": [
-    "Current candidate validation is pending. Consumer installation remains manual."
+  "visualEvidence": [
+    {
+      "file": "Documentation~/Validation/Compliance/folders_embedded_1000_guidance.png",
+      "sha256": "92011825a3314bed3ea0e27d79f6eb040e1c083e553fa80a13f8263631ac095e",
+      "review": "Native Unity dark-skin normal/narrow standalone or God-embedded capture inspected for wrapped guidance and reachable next action."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance/folders_embedded_560_guidance.png",
+      "sha256": "4db7b48323194dbfdb76114a376586bdc0c45e8a8c802c829749fc539776784d",
+      "review": "Native Unity dark-skin normal/narrow standalone or God-embedded capture inspected for wrapped guidance and reachable next action."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance/folders_standalone_1000_guidance.png",
+      "sha256": "8ab4b869e24a86d14797ecce05b7cf0ceb83e92ef4efaa448a5705163c7a0047",
+      "review": "Native Unity dark-skin normal/narrow standalone or God-embedded capture inspected for wrapped guidance and reachable next action."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance/folders_standalone_560_guidance.png",
+      "sha256": "eb7cda66502d5a1c971636db34d23c1a735e253122d70303ff4b14835ddabaea",
+      "review": "Native Unity dark-skin normal/narrow standalone or God-embedded capture inspected for wrapped guidance and reachable next action."
+    }
   ]
 }
