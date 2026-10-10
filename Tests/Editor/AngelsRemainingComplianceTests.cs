@@ -117,6 +117,7 @@ public sealed class AngelsRemainingComplianceTests
         Assert.That(AngelsAssetBatch.Running, Is.False);
     }
     /// <summary>Checks whether the source-only ignore guard admits a move into an explicitly ignored destination folder.</summary>
+    /// <returns>Editor frames until the isolated reorganisation completes.</returns>
     [UnityTest] public IEnumerator ReorganisationRejectsAnIgnoredDestination()
     {
         PrimaryScope(); string path = Material("raw destination probe"), guid = AssetDatabase.AssetPathToGUID(path);
@@ -128,6 +129,7 @@ public sealed class AngelsRemainingComplianceTests
         TestContext.WriteLine("Ignored destination retained its original source: " + destination);
     }
     /// <summary>Checks cancellation of one asset entering an ignored folder without reusing its completed result for the next asset.</summary>
+    /// <returns>Editor frames until both owned requests have been observed and the batch completes.</returns>
     [UnityTest] public IEnumerator MovingActiveAssetIntoIgnoreRetiresItsReplyAndContinues()
     {
         PrimaryScope(); string first = Material("A first"), second = Material("B second");
@@ -158,6 +160,7 @@ public sealed class AngelsRemainingComplianceTests
         TestContext.WriteLine("After the active file entered an ignored folder, the next file completed with its own request: " + state.Detail);
     }
     /// <summary>Checks whether a paused automatic import reports its remaining percentage or an earlier completed scan.</summary>
+    /// <returns>Editor frames until the initial isolated scan completes.</returns>
     [UnityTest] public IEnumerator PausedImportDisplaysItsOwnPendingProgress()
     {
         PrimaryScope(); Material("prior scan probe"); Assert.That(AngelsAssetBatch.ReorganiseCurrent(true), Is.True); yield return Finish();
