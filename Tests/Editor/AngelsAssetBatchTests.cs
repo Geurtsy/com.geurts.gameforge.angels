@@ -123,8 +123,10 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(AngelsAssetBatch.RenameCurrent(CodexRules(), true), Is.True); Assert.That(AngelsAssetBatch.InspectRenaming().Total, Is.EqualTo(130)); yield return FinishAssetBatch(540);
             Assert.That(calls, Is.EqualTo(130)); Assert.That(AngelsAssetBatch.InspectRenaming().Completed, Is.EqualTo(130)); Assert.That(AngelsAssetBatch.InspectRenaming().Percentage, Is.EqualTo(100));
             Assert.That(File.Exists(_source + "/MAT_Project_ImportedMaterial.mat"), Is.True);
+            Assert.That(File.Exists(_source + "/MAT_Project_ImportedMaterial_0.mat"), Is.True);
             Assert.That(File.Exists(_source + "/MAT_Project_ImportedMaterial_99.mat"), Is.True);
-            Assert.That(File.Exists(_source + "/MAT_Project_ImportedMaterial_129.mat"), Is.True);
+            Assert.That(File.Exists(_source + "/MAT_Project_ImportedMaterial_128.mat"), Is.True);
+            Assert.That(File.Exists(_source + "/MAT_Project_ImportedMaterial_129.mat"), Is.False);
         }
     }
 }
