@@ -16,6 +16,8 @@ using UnityEngine;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
+namespace Geurts.GameForge.Angels.Tests
+{
 /// <summary>Regression checks of the remaining Angels compliance gaps, using production methods and retained regression-fixture cleanup.</summary>
 public sealed class AngelsRemainingComplianceTests
 {
@@ -171,4 +173,5 @@ public sealed class AngelsRemainingComplianceTests
         var progress = AngelsAssetBatch.InspectReorganising(); Assert.That(progress.Percentage, Is.LessThan(100)); Assert.That(progress.Pending, Is.EqualTo(policy.Pending)); Assert.That(progress.Paused, Is.True); Assert.That(progress.Running, Is.False);
         TestContext.WriteLine("Paused import with " + policy.Pending + " pending displays " + progress.Percentage + "% and current detail: " + progress.Detail);
     }
+}
 }
