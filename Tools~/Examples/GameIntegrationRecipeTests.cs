@@ -22,6 +22,7 @@ namespace Geurts.GameForge.Examples.Tests
             string folder = "Assets/RecipeMove_" + suffix, source = folder + "/MAT_Recipe_Effect" + suffix + ".mat";
             var scenes = EditorSceneManager.GetSceneManagerSetup();
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            System.IO.Directory.CreateDirectory("Assets/_Project/Materials"); AssetDatabase.Refresh();
             AssetDatabase.CreateFolder("Assets", folder.Substring(7));
             AssetDatabase.CreateAsset(new Material(Shader.Find("Hidden/InternalErrorShader")), source);
             string destination = null;
