@@ -64,7 +64,7 @@ public sealed class AngelsRemainingComplianceTests
         string category = "C" + new string('a', 39), description = "D" + new string('a', 79);
         var proof = Invoke(typeof(AngelsCodexNaming), null, "Complete", input, Reply("TEX", category, description, "Observed image"), rules);
         string stem = (string)Field(proof, "Name");
-        string[] reserved = Enumerable.Range(0, 1000).Select(n => Source + "/" + stem + (n == 0 ? "" : "_" + n) + ".png").ToArray();
+        string[] reserved = new[] { Source + "/" + stem + ".png" }.Concat(Enumerable.Range(0, 1000).Select(n => Source + "/" + stem + "_" + n + ".png")).ToArray();
         Invoke(Owner("AngelsNamingDestination"), null, "Allocate", path, Source, proof, reserved);
         Assert.That(((string)Field(proof, "Name")).Length, Is.EqualTo(130));
         Invoke(Owner("AngelsAssetNames"), null, "ValidateCodexName", path, rules, Field(proof, "Name"));
