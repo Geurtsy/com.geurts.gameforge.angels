@@ -30,7 +30,7 @@
       "kind": "local_documentation",
       "minimumVersion": "0.47.0",
       "required": true,
-      "detail": "Complete compatible project-local Commandments copy for core tools. Automatic import organization, estimated Codex naming and current-assets scans require Commandments 0.57.0 / Forge Setup 1.7.0. Consumer updates remain manual."
+      "detail": "Compatible project-local Commandments for core tools. Codex naming and current rename scans require 0.58.3 / Setup 1.8.1 for optional duplicate numbers. Consumer updates remain manual."
     },
     {
       "id": "codex_cli",

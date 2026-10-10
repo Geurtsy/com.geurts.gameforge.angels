@@ -16,6 +16,7 @@ namespace Geurts.GameForge.Angels.Tests
     public sealed partial class AngelsAutoSortTests
     {
         /// <summary>Local numbering protects occupied assets, orphan metadata, directories and pending case-colliding paths without truncating descriptions.</summary>
+        /// <param name="kind">The occupied destination kind: asset, metadata, folder or reserved plan.</param>
         [TestCase("asset"), TestCase("meta"), TestCase("folder"), TestCase("reserved")]
         public void DuplicateAllocationProtectsAllDestinationKinds(string kind)
         {
