@@ -101,6 +101,12 @@ namespace Geurts.GameForge.Angels.Editor
             if (path == BuildForgeSetup.BootScenePath || path == BuildForgeSetup.DevelopmentScenePath) return false;
             try { AngelsAssetClassification.Types(path); return true; } catch (InvalidOperationException) { return false; }
         }
+        internal static string ReorganisationFolder(string path)
+        {
+            string filename = Path.GetFileNameWithoutExtension(path), prefix = filename.Split('_')[0];
+            string purpose = AngelsAssetClassification.Types(path).Contains(prefix) ? AngelsAssetClassification.Folder(path, filename) : AngelsAssetMoves.SuggestedFolder(path);
+            return AngelsAutoSort.Organized(path, purpose) ? Path.GetDirectoryName(path).Replace('\\', '/') : purpose;
+        }
         private static void Consent()
         {
             _cancel.Token.ThrowIfCancellationRequested();
@@ -123,7 +129,7 @@ namespace Geurts.GameForge.Angels.Editor
                     if (!_task.IsCompleted) return;
                     name = AngelsCodexNaming.Complete(_input, _task.GetAwaiter().GetResult(), _rules); _task = null; _input = null;
                 }
-                string folder = _rules == null ? AngelsAssetMoves.SuggestedFolder(path) : Path.GetDirectoryName(path).Replace('\\', '/');
+                string folder = _rules == null ? ReorganisationFolder(path) : Path.GetDirectoryName(path).Replace('\\', '/');
                 string target = folder + "/" + (name == null ? Path.GetFileName(path) : name.Name + Path.GetExtension(path));
                 if (name != null) target = AngelsNamingDestination.Allocate(path, folder, name);
                 if (path == target) { if (name != null) AngelsOperations.Run(() => { Consent(); name.RequireCurrent(_rules); AngelsAssetClassification.MatchPrefabRoot(path, name.Name); return "Verified existing name and prefab root."; }); FinishAsset(path + ": " + (_rules == null ? "already organised." : "name estimated and verified; already matches."), false); return; }

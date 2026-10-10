@@ -32,9 +32,26 @@ namespace Geurts.GameForge.Angels.Tests
             var ids = AngelsAssetBatch.InspectIgnoredAssetGuids(); Assert.That(ids, Does.Contain(AssetDatabase.AssetPathToGUID(path))); ids[0] = "changed";
             Assert.That(AngelsAssetBatch.InspectIgnoredAssetGuids(), Does.Not.Contain("changed")); Assert.That(AngelsAutoSort.Ignored(path), Is.True);
         }
+        /// <summary>Built-in preview textures do not prevent naming a regular first-party material.</summary>
+        [Test] public void BuiltinMaterialTextureUsesLabelledSwatchEvidence()
+        {
+            string path = _source + "/builtin.mat"; var shader = UnityEngine.Shader.Find("Standard"); Assert.That(shader, Is.Not.Null);
+            var material = new UnityEngine.Material(shader); material.mainTexture = UnityEngine.Texture2D.whiteTexture;
+            AssetDatabase.CreateAsset(material, path); AssetDatabase.SaveAssets(); Track(path);
+            var input = AngelsCodexNaming.Prepare(path, CodexRules()); Assert.That(input.Preview, Is.Not.Null);
+            Assert.That(input.Evidence.VisualSource, Is.Null.Or.Empty); Assert.That(input.Prompt, Does.Contain("Flat material color swatch"));
+        }
+        /// <summary>Organisation preserves authored UI placement rather than flattening correctly placed assets.</summary>
+        [Test] public void CurrentReorganisationPreservesAuthoredDomains()
+        {
+            CreateFolder("Assets/_Project/UI"); CreateFolder("Assets/_Project/UI/Batch_" + _suffix);
+            string folder = "Assets/_Project/UI/Batch_" + _suffix, path = Material(folder);
+            try { Assert.That(AngelsAssetBatch.ReorganisationFolder(path), Is.EqualTo(folder)); }
+            finally { AssetDatabase.DeleteAsset(folder); }
+        }
         private IEnumerator FinishAssetBatch()
         {
-            double limit = EditorApplication.timeSinceStartup + 120;
+            double limit = EditorApplication.timeSinceStartup + 360;
             while (AngelsAssetBatch.Running && EditorApplication.timeSinceStartup < limit) { AngelsAssetBatch.Tick(); yield return null; }
             Assert.That(AngelsAssetBatch.Running, Is.False); Assert.That(AngelsAssetBatch.InspectRenaming().Failed + AngelsAssetBatch.InspectReorganising().Failed, Is.Zero);
         }

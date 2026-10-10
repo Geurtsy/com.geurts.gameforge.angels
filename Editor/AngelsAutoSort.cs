@@ -367,7 +367,7 @@ namespace Geurts.GameForge.Angels.Editor
         private static bool InScope(string path) => path != null && path.StartsWith(_settings.SourceFolder + "/", StringComparison.Ordinal) &&
             (_settings.IncludeSubfolders || path.LastIndexOf('/') == _settings.SourceFolder.Length);
 
-        private static bool Organized(string path, string purpose) => path.StartsWith(purpose + "/", StringComparison.Ordinal) ||
+        internal static bool Organized(string path, string purpose) => path.StartsWith(purpose + "/", StringComparison.Ordinal) ||
             path.StartsWith("Assets/_Project/UI/", StringComparison.Ordinal) || path.StartsWith("Assets/_Project/VFX/", StringComparison.Ordinal) ||
             path.StartsWith("Assets/_Project/Testing/", StringComparison.Ordinal) || path.StartsWith("Assets/_Project/Art/Concept/", StringComparison.Ordinal);
 

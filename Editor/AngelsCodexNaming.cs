@@ -183,6 +183,11 @@ namespace Geurts.GameForge.Angels.Editor
                     context.PreviewMeaning = "Main texture only, not a shader render. Color and texture do not establish a gameplay identity.";
                     if (preview is Texture2D)
                     {
+                        try { AngelsAssetMoves.ValidateNamingSource(AssetDatabase.GetAssetPath(preview)); }
+                        catch (Exception error) when (error is InvalidOperationException || error is IOException || error is ArgumentException || error is UnauthorizedAccessException) { preview = null; }
+                    }
+                    if (preview is Texture2D)
+                    {
                         evidence.VisualSource = AssetDatabase.GetAssetPath(preview);
                         AngelsAssetMoves.ValidateNamingSource(evidence.VisualSource);
                         evidence.VisualHash = FileHash(ForgeProjectPaths.SafePath(root, evidence.VisualSource));
