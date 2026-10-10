@@ -492,7 +492,7 @@ namespace Geurts.GameForge.Angels.Tests
         /// <summary>Older sort history requires fresh review for the new combined policy rather than guessing unrecorded option consent.</summary>
         [Test] public void OlderSortCachePausesForFreshConsent()
         {
-            Enable(); File.WriteAllText(_cachePath, File.ReadAllText(_cachePath).Replace("\"PolicyVersion\":\"3\"", "\"PolicyVersion\":\"1\""));
+            Enable(); File.WriteAllText(_cachePath, File.ReadAllText(_cachePath).Replace("\"PolicyVersion\":\"4\"", "\"PolicyVersion\":\"1\""));
             using (AngelsAutoSort.Attach(BrickHost.Current.Settings))
             { string raw = RawMaterial(); AngelsAutoSort.ProcessPending(); Assert.That(AngelsAutoSort.Inspect().Paused, Is.True); Assert.That(File.Exists(raw), Is.True); }
         }

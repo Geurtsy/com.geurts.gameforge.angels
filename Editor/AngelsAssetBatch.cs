@@ -126,7 +126,7 @@ namespace Geurts.GameForge.Angels.Editor
                 string folder = _rules == null ? AngelsAssetMoves.SuggestedFolder(path) : Path.GetDirectoryName(path).Replace('\\', '/');
                 string target = folder + "/" + (name == null ? Path.GetFileName(path) : name.Name + Path.GetExtension(path));
                 if (name != null) target = AngelsNamingDestination.Allocate(path, folder, name);
-                if (path == target) { FinishAsset(path + ": " + (_rules == null ? "already organised." : "name estimated and verified; already matches."), false); return; }
+                if (path == target) { if (name != null) AngelsOperations.Run(() => { Consent(); name.RequireCurrent(_rules); AngelsAssetClassification.MatchPrefabRoot(path, name.Name); return "Verified existing name and prefab root."; }); FinishAsset(path + ": " + (_rules == null ? "already organised." : "name estimated and verified; already matches."), false); return; }
                 var destinations = new Dictionary<string, string> { [path] = target };
                 var proof = name == null ? null : new Dictionary<string, AngelsCodexName> { [path] = name };
                 var rows = AngelsAssetMoves.PreviewImported(destinations, _rules, proof); var row = rows[0];

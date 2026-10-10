@@ -54,6 +54,16 @@ namespace Geurts.GameForge.Angels.Editor
         [Serializable] private sealed class PackageVersion { public string packageVersion; }
         [Serializable] private sealed class SharedDocuments { public AngelsCodexDocument[] Commandments, GameDesignDocuments; }
 
+        private static AngelsCodexProjectSnapshot _parsed;
+        private static AngelsCodexProjectSnapshot Copy(AngelsCodexProjectSnapshot source) => new AngelsCodexProjectSnapshot
+        {
+            Identity = source.Identity,
+            Commandments = source.Commandments.Select(document => new AngelsCodexDocument { Path = document.Path, Text = document.Text }).ToArray(),
+            GameDesign = source.GameDesign.Select(document => new AngelsCodexDocument { Path = document.Path, Text = document.Text }).ToArray(),
+            Status = new AngelsCodexContextStatus { Ready = source.Status.Ready, CommandmentsVersion = source.Status.CommandmentsVersion, PrimaryDocument = source.Status.PrimaryDocument,
+                DocumentCount = source.Status.DocumentCount, Utf8Bytes = source.Status.Utf8Bytes, Detail = source.Status.Detail }
+        };
+
         internal static AngelsCodexProjectSnapshot Capture()
         {
             var foundation = CommandmentsIntegration.InspectLocalFoundation();
@@ -89,6 +99,10 @@ namespace Geurts.GameForge.Angels.Editor
             var primary = BuildForgeGameDesign.ReadPrimaryContext(AngelsOperations.ProjectRoot, MaximumDocumentBytes);
             identity.Append(primary.Identity); size += Encoding.UTF8.GetByteCount(primary.ManifestText) + Encoding.UTF8.GetByteCount(primary.Text);
             if (size > MaximumContextBytes) throw new InvalidOperationException("Commandments and primary game-design context exceed 512 KiB. Reduce the primary document or guidance size before reviewing enablement; no partial context is sent.");
+            string fingerprint = AngelsCodexNaming.TextHash(identity.ToString());
+            // Every capture still checks regular paths, complete raw bytes, versions and the primary pointer.
+            // Reuse only parsed audience text and encoded-size validation for the exact same byte identity.
+            if (_parsed?.Identity == fingerprint) return Copy(_parsed);
             var commandments = _documents.Select(path => new AngelsCodexDocument
             {
                 Path = "GeurtsGameForgeCommandments/" + path,
@@ -102,8 +116,8 @@ namespace Geurts.GameForge.Angels.Editor
             // Reserve 32 KiB for the bounded asset fields, additional notes and fixed request instructions.
             if (Encoding.UTF8.GetByteCount(UnityEngine.JsonUtility.ToJson(new SharedDocuments { Commandments = commandments, GameDesignDocuments = design })) > MaximumPromptBytes - 32768)
                 throw new InvalidOperationException("Encoded document context exceeds the 1 MiB prompt bound. Reduce the document size before reviewing enablement; context is never truncated.");
-            return new AngelsCodexProjectSnapshot { Commandments = commandments, Identity = AngelsCodexNaming.TextHash(identity.ToString()), Status = status,
-                GameDesign = design };
+            _parsed = new AngelsCodexProjectSnapshot { Commandments = commandments, Identity = fingerprint, Status = status, GameDesign = design };
+            return Copy(_parsed);
         }
 
         private static string VersionOf(string text)

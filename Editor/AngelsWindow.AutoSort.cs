@@ -156,6 +156,12 @@ namespace Geurts.GameForge.Angels.Editor
         {
             var state = renaming ? AngelsAssetBatch.InspectRenaming() : AngelsAssetBatch.InspectReorganising();
             var progress = new ProgressBar { lowValue = 0, highValue = 100, value = state.Percentage, title = state.Percentage.ToString("0") + "% — " + state.Completed + " / " + state.Total + " assets", name = renaming ? "angels_rename_progress" : "angels_reorganise_progress" };
+            foreach (string className in new[] { "unity-progress-bar__container", "unity-progress-bar__background", "unity-progress-bar__progress" })
+            {
+                var part = progress.Q(className: className); if (part != null) { part.style.height = 40; part.style.minHeight = 40; }
+            }
+            var fill = progress.Q(className: "unity-progress-bar__progress"); if (fill != null) fill.style.backgroundColor = state.Percentage >= 100 ? ForgeEditorTheme.Green : ForgeEditorTheme.Border;
+            var title = progress.Q(className: "unity-progress-bar__title"); if (title != null) { title.style.height = 40; title.style.fontSize = 14; title.style.unityTextAlign = TextAnchor.MiddleCenter; title.style.color = state.Percentage >= 100 ? ForgeEditorTheme.Background : ForgeEditorTheme.Text; }
             progress.style.height = 40; progress.style.minHeight = 40; progress.style.marginTop = 12; progress.style.marginBottom = 12; parent.Add(progress);
             parent.Add(Wrapped(state.Detail));
             var results = new Foldout { text = "Current-assets results (" + state.Results.Length + ")", value = false }; foreach (string result in state.Results) results.Add(Wrapped(result)); parent.Add(results);
