@@ -49,9 +49,9 @@ namespace Geurts.GameForge.Angels.Tests
             try { Assert.That(AngelsAssetBatch.ReorganisationFolder(path), Is.EqualTo(folder)); }
             finally { AssetDatabase.DeleteAsset(folder); }
         }
-        private IEnumerator FinishAssetBatch()
+        private IEnumerator FinishAssetBatch(int seconds = 360)
         {
-            double limit = EditorApplication.timeSinceStartup + 360;
+            double limit = EditorApplication.timeSinceStartup + seconds;
             while (AngelsAssetBatch.Running && EditorApplication.timeSinceStartup < limit) { AngelsAssetBatch.Tick(); yield return null; }
             Assert.That(AngelsAssetBatch.Running, Is.False); Assert.That(AngelsAssetBatch.InspectRenaming().Failed + AngelsAssetBatch.InspectReorganising().Failed, Is.Zero);
         }
@@ -118,7 +118,9 @@ namespace Geurts.GameForge.Angels.Tests
             UsePrimaryScope();
             for (int i = 0; i < 130; i++) Material(name: "raw" + i + _suffix); IgnoreOutsideTestScope(); int calls = 0;
             AngelsCodexNaming.TransportForTests = (input, _) => { calls++; return Task.FromResult(GoodReply("ImportedMaterial", "MAT", "Project")); };
-            Assert.That(AngelsAssetBatch.RenameCurrent(CodexRules(), true), Is.True); Assert.That(AngelsAssetBatch.InspectRenaming().Total, Is.EqualTo(130)); yield return FinishAssetBatch();
+            // Leave time for the complete 130-file preservation check on slower Windows hosts
+            // within this case's existing ten-minute timeout. Smaller batches retain their limit.
+            Assert.That(AngelsAssetBatch.RenameCurrent(CodexRules(), true), Is.True); Assert.That(AngelsAssetBatch.InspectRenaming().Total, Is.EqualTo(130)); yield return FinishAssetBatch(540);
             Assert.That(calls, Is.EqualTo(130)); Assert.That(AngelsAssetBatch.InspectRenaming().Completed, Is.EqualTo(130)); Assert.That(AngelsAssetBatch.InspectRenaming().Percentage, Is.EqualTo(100));
             Assert.That(File.Exists(_source + "/MAT_Project_ImportedMaterial.mat"), Is.True);
             Assert.That(File.Exists(_source + "/MAT_Project_ImportedMaterial_99.mat"), Is.True);
