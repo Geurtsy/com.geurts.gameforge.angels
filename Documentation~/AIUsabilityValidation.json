@@ -1,70 +1,174 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.7.0",
+  "packageVersion": "0.7.1",
+  "sourceFingerprint": "3ee0682cfe0d871d9d45fa0b4282e5e1aef80a980ab5b06d2f4aa8c2145f34be",
+  "testedCandidateCommit": "565b2fab318fbb23d367cafa40e3f8b7decd26c0",
   "unityVersion": "6000.6.3f1",
-  "sourceFingerprint": "41561629e6fb008e1de14d8bbf1bc7e73200658098fda28e9f11c9e91ad7ced8",
-  "testedCandidateCommit": "09affebc6ce3de183a31d33efd31e3e7f2230e10",
-  "recordedUtc": "2026-10-09T12:33:11.899484+00:00",
-  "passed": 215,
+  "recordedUtc": "2026-10-10T03:43:07.524180+00:00",
+  "publicationReady": true,
+  "passed": 288,
   "failed": 0,
-  "skipped": 2,
+  "skipped": 5,
   "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "scope": "Full Angels Editor suite and supported examples compile in an immutable Git-pinned disposable Windows Unity 6000.6.3f1 project. Core policy defaults/reviews, lifecycle/disable/history/drift, collisions, deferred import callbacks and incoming files/folder descendants. Codex chooses all three segments for compatible non-code kinds, including images/audio despite legacy Skip hints and incoming structured names. Vendor-origin folder moves and reimports remain preserved without requests. Tested scene/data byte retention and prefab root/child file-ID/scene-reference preservation. Bounded complete primary GDD and selected GameUse Commandments, fingerprint drift and safe output/schema guards. Real signed-in synthetic primary-vocabulary image smoke, controlled process cancellation/120-second timeout/draining/cleanup, and actual no-code owner controls with retained Odin target/tree across refresh. Twelve normal/narrow native rendered captures inspected, including actual boxes and written green/red readiness. Review decisions and UI value changes use scripted fixture controls; physical desktop/modal input is not certified.",
-  "resultFileSha256": "43009495ae227221b7d43a09a57c67f6fa812e5f023545a97a9c7b15459eeec5",
+  "commandmentsBaseline": {
+    "commit": "58d9fc76391f647f0ba481e426a2099138ab61d3",
+    "version": "0.56.1",
+    "changeFromAudit": "Explicit all-applicable-rules clarification; the eight requirement findings are unchanged."
+  },
+  "scope": "Explain the fresh per-run confirmed God Update and verified four-target success before separate folder creation. Detect the real optional FMOD integration identity without a compile dependency. Complete affected public API descriptions.",
+  "validationDependencies": {
+    "inputSystem": "1.20.0",
+    "ugui": "2.6.0",
+    "testFramework": "1.8.0",
+    "odinInspector": "4.0.2.4",
+    "licensedAssetSourceFingerprints": {
+      "Sirenix": {
+        "files": 99,
+        "treeSha256": "8e644e4845688597ad3f2eb19f6707afad960fa7196b4059d0afd64f84ec4a40",
+        "source": "Copied exactly from existing private isolated fixture C:/gf/ai/t/Assets/Plugins/Sirenix"
+      },
+      "QFSW": {
+        "files": 587,
+        "treeSha256": "80b5eb444a2ab188f25e7fa5f72ecc6a4b864f9613a284140d432795244d18b2",
+        "source": "Copied exactly from existing private isolated fixture C:/gf/ai/t/Assets/Plugins/QFSW"
+      }
+    }
+  },
+  "runs": [
+    {
+      "kind": "Editor",
+      "passed": 288,
+      "failed": 0,
+      "skipped": 5,
+      "resultFile": "Documentation~/Validation/Compliance/EditorResults.json",
+      "wholeRunResultFileSha256": "3c6ee32b2aec999dfa7c2a938c024b87c9c422c022f41dc089fef4f408b89e72"
+    }
+  ],
   "conditionalChecks": [
     {
-      "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexProcessCancellationStopsOwnedChild",
+      "result": "Skipped",
+      "reason": "Opt-in process fixture requires GGF_CODEX_PROCESS_EXE and GGF_CODEX_PROCESS_READY; compile Tools~/Validation/CodexProcessFixture.cs outside the project."
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexProcessTimeoutStopsOwnedChild",
+      "result": "Skipped",
+      "reason": "Opt-in process fixture requires GGF_CODEX_PROCESS_EXE and GGF_CODEX_PROCESS_READY; compile Tools~/Validation/CodexProcessFixture.cs outside the project."
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.RealCodexUsesPrimaryGameVocabulary",
+      "result": "Skipped",
+      "reason": "Real account request is opt-in; set GGF_CODEX_REAL to a signed-in CLI executable for release evidence."
+    },
+    {
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
+      "result": "Skipped",
       "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
     },
     {
-      "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(True)",
+      "name": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(True)",
+      "result": "Skipped",
       "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
     }
   ],
-  "dependencies": {
-    "godVersion": "0.35.0",
-    "godCommit": "86143ac85f94de86e3d94155eae9b7313f199725",
-    "odinInspector": "4.0.2.4",
-    "testFramework": "1.8.0",
-    "commandmentsVersion": "0.56.0",
-    "commandmentsFixtureCommit": "5021e9e32979567bd7e319c8f4bcae070a4d3b44"
-  },
-  "codex": {
-    "cliVersion": "0.162.0-alpha.2",
-    "authentication": "Existing ChatGPT sign-in; credentials were not read or copied",
-    "model": "Codex CLI default with user configuration excluded; not pinned by Angels",
-    "realVisualSmoke": "Passed: the signed-in CLI matched the synthetic green triangular emblem to VerdantBeacon from the manifest-selected primary GDD. Asset filename was random and additional notes empty.",
-    "limitations": "One real synthetic primary-GDD visual naming smoke; semantic accuracy/confidence are not calibrated or guaranteed. Controlled replies validate broad asset inclusion and preservation, not real audio identification. Audio sends filename/clip metadata and explicit design evidence; it is not listened to or transcribed. Animation is not played and scenes are not executed. Supporting GDDs are not scanned. Requests share reviewed documents/evidence through the signed-in account and use account usage."
-  },
-  "processFixture": {
-    "source": "Tools~/Validation/CodexProcessFixture.cs",
-    "compiler": "Windows .NET Framework 4 C# compiler",
-    "executableSha256": "1750b76403da78d50859b0354b255a1dbe38b5c36aad4f837c9641e2245cab18",
-    "accountRequests": 0
-  },
-  "renderedCaptures": {
-    "angels_540_actions.png": "cb587b8f1b24dd38fc4ce165121c5fba6f3241eb879c5ac2b051ec8c3da388b4",
-    "angels_540_codex_actions.png": "08d1d45ec1fd71a57be1644de8992b03c750b49045f35a9c31d195b10aa5aa5a",
-    "angels_540_codex_connection.png": "7e239c0f113777cef802d0ddbaf0e8f124cc721c6ab614f3150ed3d55c9e9432",
-    "angels_540_codex_context.png": "7e239c0f113777cef802d0ddbaf0e8f124cc721c6ab614f3150ed3d55c9e9432",
-    "angels_540_naming.png": "37061d26632ced3ece12c49be2f0c625bb82a545686b8ff67b102d05066e750b",
-    "angels_540_top.png": "434754f65798441661eeb7f1f974bb5a80d7884dae278714dcc78571f6869d29",
-    "angels_900_actions.png": "1b306734920fb1160d02bc1f6a7c0ac0ac1e94af30db0ef6633630633fc0165c",
-    "angels_900_codex_actions.png": "87730df3ba9c0030a0e529a0a89199090f6e2d602cabb0e3a7f29090318133b4",
-    "angels_900_codex_connection.png": "288d2aac3c2244d604df181ef581b1bd30c2f40705e498060a276010b445b075",
-    "angels_900_codex_context.png": "288d2aac3c2244d604df181ef581b1bd30c2f40705e498060a276010b445b075",
-    "angels_900_naming.png": "61b144cc5869fe4f20b8a0ea5acf4f8655e21792b6c299605fb99205cf479651",
-    "angels_900_top.png": "7fdff0bf0aa9753629181b2b2d2a2fd76e09122c6bbdbd31fe8424d9b5137195"
-  },
-  "fixtureWarnings": [
-    "Unchanged disposable IntegratedFixture.cs uses obsolete AssetDatabase.ImportPackage; no Angels implementation deprecation warnings were emitted."
-  ],
   "unverified": [
-    "Physical desktop input, native modal buttons, docking, alternate Editor skin and high DPI",
-    "Symbolic-link cases explicitly skipped on this host",
-    "Live consumer installation; adoption remains manual",
-    "Semantic accuracy beyond one synthetic primary-GDD visual smoke; actual audio listening/transcription is unavailable"
+    "Physical keyboard/mouse and modal-input acceptance, alternate Editor skin and high-DPI acceptance were not performed. Native graphics-backed layout captures were inspected; no desktop control was used.",
+    "FMOD applicability is verified through injected package/vendor observations. Native FMOD playback and vendor runtime persistence were not changed or certified.",
+    "Optional UI Foundations and URP combinations, bootstrap-specific fixtures and real paid Codex requests were outside this correction. Conditional skips are retained with their actual reasons.",
+    "Live consumer adoption remains manual. BigBang dependency compliance remains exempt. This record closes eight demonstrated audit gaps and does not certify every Forge capability."
+  ],
+  "previousReleaseValidation": {
+    "schemaVersion": "1.0.0",
+    "packageId": "com.geurts.gameforge.angels",
+    "packageVersion": "0.7.0",
+    "unityVersion": "6000.6.3f1",
+    "sourceFingerprint": "41561629e6fb008e1de14d8bbf1bc7e73200658098fda28e9f11c9e91ad7ced8",
+    "testedCandidateCommit": "09affebc6ce3de183a31d33efd31e3e7f2230e10",
+    "recordedUtc": "2026-10-09T12:33:11.899484+00:00",
+    "passed": 215,
+    "failed": 0,
+    "skipped": 2,
+    "examplesCompiled": true,
+    "exampleSource": "Tools~/Examples/AutomationExample.cs",
+    "scope": "Full Angels Editor suite and supported examples compile in an immutable Git-pinned disposable Windows Unity 6000.6.3f1 project. Core policy defaults/reviews, lifecycle/disable/history/drift, collisions, deferred import callbacks and incoming files/folder descendants. Codex chooses all three segments for compatible non-code kinds, including images/audio despite legacy Skip hints and incoming structured names. Vendor-origin folder moves and reimports remain preserved without requests. Tested scene/data byte retention and prefab root/child file-ID/scene-reference preservation. Bounded complete primary GDD and selected GameUse Commandments, fingerprint drift and safe output/schema guards. Real signed-in synthetic primary-vocabulary image smoke, controlled process cancellation/120-second timeout/draining/cleanup, and actual no-code owner controls with retained Odin target/tree across refresh. Twelve normal/narrow native rendered captures inspected, including actual boxes and written green/red readiness. Review decisions and UI value changes use scripted fixture controls; physical desktop/modal input is not certified.",
+    "resultFileSha256": "43009495ae227221b7d43a09a57c67f6fa812e5f023545a97a9c7b15459eeec5",
+    "conditionalChecks": [
+      {
+        "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
+        "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+      },
+      {
+        "test": "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(True)",
+        "reason": "This Windows host does not permit symbolic-link creation (error 1314)."
+      }
+    ],
+    "dependencies": {
+      "godVersion": "0.35.0",
+      "godCommit": "86143ac85f94de86e3d94155eae9b7313f199725",
+      "odinInspector": "4.0.2.4",
+      "testFramework": "1.8.0",
+      "commandmentsVersion": "0.56.0",
+      "commandmentsFixtureCommit": "5021e9e32979567bd7e319c8f4bcae070a4d3b44"
+    },
+    "codex": {
+      "cliVersion": "0.162.0-alpha.2",
+      "authentication": "Existing ChatGPT sign-in; credentials were not read or copied",
+      "model": "Codex CLI default with user configuration excluded; not pinned by Angels",
+      "realVisualSmoke": "Passed: the signed-in CLI matched the synthetic green triangular emblem to VerdantBeacon from the manifest-selected primary GDD. Asset filename was random and additional notes empty.",
+      "limitations": "One real synthetic primary-GDD visual naming smoke; semantic accuracy/confidence are not calibrated or guaranteed. Controlled replies validate broad asset inclusion and preservation, not real audio identification. Audio sends filename/clip metadata and explicit design evidence; it is not listened to or transcribed. Animation is not played and scenes are not executed. Supporting GDDs are not scanned. Requests share reviewed documents/evidence through the signed-in account and use account usage."
+    },
+    "processFixture": {
+      "source": "Tools~/Validation/CodexProcessFixture.cs",
+      "compiler": "Windows .NET Framework 4 C# compiler",
+      "executableSha256": "1750b76403da78d50859b0354b255a1dbe38b5c36aad4f837c9641e2245cab18",
+      "accountRequests": 0
+    },
+    "renderedCaptures": {
+      "angels_540_actions.png": "cb587b8f1b24dd38fc4ce165121c5fba6f3241eb879c5ac2b051ec8c3da388b4",
+      "angels_540_codex_actions.png": "08d1d45ec1fd71a57be1644de8992b03c750b49045f35a9c31d195b10aa5aa5a",
+      "angels_540_codex_connection.png": "7e239c0f113777cef802d0ddbaf0e8f124cc721c6ab614f3150ed3d55c9e9432",
+      "angels_540_codex_context.png": "7e239c0f113777cef802d0ddbaf0e8f124cc721c6ab614f3150ed3d55c9e9432",
+      "angels_540_naming.png": "37061d26632ced3ece12c49be2f0c625bb82a545686b8ff67b102d05066e750b",
+      "angels_540_top.png": "434754f65798441661eeb7f1f974bb5a80d7884dae278714dcc78571f6869d29",
+      "angels_900_actions.png": "1b306734920fb1160d02bc1f6a7c0ac0ac1e94af30db0ef6633630633fc0165c",
+      "angels_900_codex_actions.png": "87730df3ba9c0030a0e529a0a89199090f6e2d602cabb0e3a7f29090318133b4",
+      "angels_900_codex_connection.png": "288d2aac3c2244d604df181ef581b1bd30c2f40705e498060a276010b445b075",
+      "angels_900_codex_context.png": "288d2aac3c2244d604df181ef581b1bd30c2f40705e498060a276010b445b075",
+      "angels_900_naming.png": "61b144cc5869fe4f20b8a0ea5acf4f8655e21792b6c299605fb99205cf479651",
+      "angels_900_top.png": "7fdff0bf0aa9753629181b2b2d2a2fd76e09122c6bbdbd31fe8424d9b5137195"
+    },
+    "fixtureWarnings": [
+      "Unchanged disposable IntegratedFixture.cs uses obsolete AssetDatabase.ImportPackage; no Angels implementation deprecation warnings were emitted."
+    ],
+    "unverified": [
+      "Physical desktop input, native modal buttons, docking, alternate Editor skin and high DPI",
+      "Symbolic-link cases explicitly skipped on this host",
+      "Live consumer installation; adoption remains manual",
+      "Semantic accuracy beyond one synthetic primary-GDD visual smoke; actual audio listening/transcription is unavailable"
+    ]
+  },
+  "visualEvidence": [
+    {
+      "file": "Documentation~/Validation/Compliance/folders_embedded_1000_guidance.png",
+      "sha256": "92011825a3314bed3ea0e27d79f6eb040e1c083e553fa80a13f8263631ac095e",
+      "review": "Native Unity dark-skin normal/narrow standalone or God-embedded capture inspected for wrapped guidance and reachable next action."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance/folders_embedded_560_guidance.png",
+      "sha256": "4db7b48323194dbfdb76114a376586bdc0c45e8a8c802c829749fc539776784d",
+      "review": "Native Unity dark-skin normal/narrow standalone or God-embedded capture inspected for wrapped guidance and reachable next action."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance/folders_standalone_1000_guidance.png",
+      "sha256": "8ab4b869e24a86d14797ecce05b7cf0ceb83e92ef4efaa448a5705163c7a0047",
+      "review": "Native Unity dark-skin normal/narrow standalone or God-embedded capture inspected for wrapped guidance and reachable next action."
+    },
+    {
+      "file": "Documentation~/Validation/Compliance/folders_standalone_560_guidance.png",
+      "sha256": "eb7cda66502d5a1c971636db34d23c1a735e253122d70303ff4b14835ddabaea",
+      "review": "Native Unity dark-skin normal/narrow standalone or God-embedded capture inspected for wrapped guidance and reachable next action."
+    }
   ]
 }

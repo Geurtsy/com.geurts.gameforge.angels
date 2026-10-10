@@ -30,7 +30,7 @@ namespace Geurts.GameForge.Angels.Editor
     /// No scan starts on opening, enablement, reload or startup. Requests are not retried automatically.</remarks>
     public static class AngelsAssetBatch
     {
-        private static readonly AngelsAssetProgress Rename = new AngelsAssetProgress(), Sort = new AngelsAssetProgress();
+        private static readonly AngelsAssetProgress _rename = new AngelsAssetProgress(), _sort = new AngelsAssetProgress();
         private static CancellationTokenSource _cancel;
         private static Queue<string> _pending;
         private static AngelsAssetProgress _state;
@@ -39,13 +39,13 @@ namespace Geurts.GameForge.Angels.Editor
         private static string _guidance, _context;
         private static Task<AngelsCodexReply> _task;
         private static AngelsCodexInput _input;
-        private static readonly List<string> Results = new List<string>();
+        private static readonly List<string> _results = new List<string>();
         /// <summary>Whether either explicit batch owns the asset queue.</summary>
         public static bool Running => _state?.Running == true;
         /// <summary>Returns detached measured rename progress; never scans or sends requests.</summary>
-        public static AngelsAssetProgress InspectRenaming() => !Running && AngelsAutoRename.Inspect().Enabled && AngelsAutoSort.ImportProgress.Running ? AngelsAutoSort.ImportProgress : Rename.Copy();
+        public static AngelsAssetProgress InspectRenaming() => !Running && AngelsAutoRename.Inspect().Enabled && AngelsAutoSort.ImportProgress.Running ? AngelsAutoSort.ImportProgress : _rename.Copy();
         /// <summary>Returns detached measured reorganisation progress; never scans or sends requests.</summary>
-        public static AngelsAssetProgress InspectReorganising() => !Running && AngelsAutoSort.Inspect().Settings.Enabled && AngelsAutoSort.ImportProgress.Running ? AngelsAutoSort.ImportProgress : Sort.Copy();
+        public static AngelsAssetProgress InspectReorganising() => !Running && AngelsAutoSort.Inspect().Settings.Enabled && AngelsAutoSort.ImportProgress.Running ? AngelsAutoSort.ImportProgress : _sort.Copy();
         /// <summary>Notifies UI listeners when actual batch state changes.</summary>
         public static event Action Changed;
         /// <summary>Reviews and recursively scans current first-party project folders for Codex renaming in place.</summary>
@@ -88,8 +88,8 @@ namespace Geurts.GameForge.Angels.Editor
             if (!AngelsConfirmation.Confirm(rules == null ? "Review current-assets reorganisation" : "Review current-assets renaming", detail)) return false;
             if (guidance != AngelsAssetMoves.FingerprintWithNaming() || context != (rules == null ? "" : AngelsCodexProjectContext.Capture().Identity) || !ignores.SequenceEqual(AngelsAutoSort.ReadIgnores())) throw new InvalidOperationException("Context or exclusions changed during review. Review again.");
             AngelsAutoSort.PauseForCurrentBatch();
-            _state = rules == null ? Sort : Rename; _state.Total = guids.Length; _state.Completed = _state.Failed = 0; _state.Running = guids.Length > 0;
-            _state.Detail = guids.Length == 0 ? "No eligible first-party assets found." : "Starting current-assets batch."; _state.Results = Array.Empty<string>(); Results.Clear();
+            _state = rules == null ? _sort : _rename; _state.Total = guids.Length; _state.Completed = _state.Failed = 0; _state.Running = guids.Length > 0;
+            _state.Detail = guids.Length == 0 ? "No eligible first-party assets found." : "Starting current-assets batch."; _state.Results = Array.Empty<string>(); _results.Clear();
             _rules = rules?.Copy(); _ignores = ignores; _guidance = guidance; _context = context; _pending = new Queue<string>(guids); _cancel = new CancellationTokenSource();
             if (!Running) { _cancel.Dispose(); _cancel = null; }
             if (Running) { EditorApplication.update -= Tick; EditorApplication.update += Tick; AssemblyReloadEvents.beforeAssemblyReload += Cancel; EditorApplication.quitting += Cancel; }
@@ -140,11 +140,11 @@ namespace Geurts.GameForge.Angels.Editor
                 row.PathReferencesReviewed = true; AngelsAssetMoves.ApplyImported(rows, Consent);
                 FinishAsset(row.Outcome + (name == null ? "" : " — " + name.Reason), false);
             }
-            catch (Exception error) { _state.Detail = "Stopped: " + error.Message; if (_pending?.Count > 0) { _state.Failed++; Results.Add(AssetDatabase.GUIDToAssetPath(_pending.Peek()) + ": Failed — " + error.Message); } Stop(); }
+            catch (Exception error) { _state.Detail = "Stopped: " + error.Message; if (_pending?.Count > 0) { _state.Failed++; _results.Add(AssetDatabase.GUIDToAssetPath(_pending.Peek()) + ": Failed — " + error.Message); } Stop(); }
         }
         private static void FinishAsset(string detail, bool failed)
         {
-            _pending.Dequeue(); _state.Completed++; if (failed) _state.Failed++; Results.Add(detail); if (Results.Count > 64) Results.RemoveAt(0);
+            _pending.Dequeue(); _state.Completed++; if (failed) _state.Failed++; _results.Add(detail); if (_results.Count > 64) _results.RemoveAt(0);
             _state.Detail = _state.Completed + " / " + _state.Total + " assets processed. " + detail;
             if (_pending.Count == 0) { _state.Detail = "Completed " + _state.Completed + " assets; " + _state.Failed + " failures."; Stop(); } else Notify();
         }
@@ -155,6 +155,6 @@ namespace Geurts.GameForge.Angels.Editor
             _cancel?.Cancel(); _cancel?.Dispose(); _cancel = null; _task = null; _input = null; _pending?.Clear(); _state.Running = false;
             EditorApplication.update -= Tick; AssemblyReloadEvents.beforeAssemblyReload -= Cancel; EditorApplication.quitting -= Cancel; Notify();
         }
-        private static void Notify() { if (_state != null) _state.Results = Results.ToArray(); foreach (Action listener in Changed?.GetInvocationList() ?? Array.Empty<Delegate>()) try { listener(); } catch (Exception error) { if (ForgeLog.CaptureAvailable) ForgeLog.Error("Asset progress listener failed: " + error.Message, FORGE_AUDIENCE.DEVELOPER, null, "Angels"); } }
+        private static void Notify() { if (_state != null) _state.Results = _results.ToArray(); foreach (Action listener in Changed?.GetInvocationList() ?? Array.Empty<Delegate>()) try { listener(); } catch (Exception error) { if (ForgeLog.CaptureAvailable) ForgeLog.Error("Asset progress listener failed: " + error.Message, FORGE_AUDIENCE.DEVELOPER, null, "Angels"); } }
     }
 }

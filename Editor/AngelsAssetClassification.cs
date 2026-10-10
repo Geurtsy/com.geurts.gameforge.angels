@@ -10,11 +10,11 @@ namespace Geurts.GameForge.Angels.Editor
     // Format admission is separate from semantic classification. Codex chooses among compatible registered kinds.
     internal static class AngelsAssetClassification
     {
-        private static readonly string[] Code = { ".cs", ".js", ".boo", ".dll", ".pdb", ".asmdef", ".asmref", ".shader", ".compute", ".hlsl", ".cginc", ".rsp", ".py", ".sh", ".bat", ".cmd", ".ps1", ".lua", ".cpp", ".c", ".h", ".mm", ".m", ".java", ".ts", ".tsx", ".jsx", ".glsl", ".wgsl", ".metal" };
+        private static readonly string[] _code = { ".cs", ".js", ".boo", ".dll", ".pdb", ".asmdef", ".asmref", ".shader", ".compute", ".hlsl", ".cginc", ".rsp", ".py", ".sh", ".bat", ".cmd", ".ps1", ".lua", ".cpp", ".c", ".h", ".mm", ".m", ".java", ".ts", ".tsx", ".jsx", ".glsl", ".wgsl", ".metal" };
         internal static string[] Types(string path)
         {
             string ext = Path.GetExtension(path).ToLowerInvariant();
-            if (Code.Contains(ext)) throw new InvalidOperationException("Scripts, code and assembly contracts are preserved.");
+            if (_code.Contains(ext)) throw new InvalidOperationException("Scripts, code and assembly contracts are preserved.");
             Type type = AssetDatabase.GetMainAssetTypeAtPath(path);
             string kind = type?.Name ?? "Unimported";
             if (ext == ".prefab") return new[] { "ENV", "OBJ", "UI", "CTRL", "CAM", "LIT", "AUD", "FX", "VOL", "NAV", "PHY", "GRP", "VID", "DBG", "MISC" };

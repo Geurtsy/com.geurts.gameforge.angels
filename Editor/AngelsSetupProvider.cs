@@ -15,6 +15,7 @@ namespace Geurts.GameForge.Angels.Editor
         public int ContractVersion => 1;
         public bool Busy => AngelsOperations.Busy;
         /// <summary>Offers seven independent workflows; GDD and asset selections remain deliberate owner choices.</summary>
+        /// <returns>The independent owner contributions and their read-only assessment callbacks.</returns>
         public IEnumerable<ForgeSetupStep> GetSteps()
         {
             yield return Step("angels_folders", "Project folders", 100, 0, () => { bool ready = ForgeProjectLayout.Complete(AngelsOperations.ProjectRoot, ForgeProjectLayout.Read(AngelsOperations.ProjectRoot), out string detail); return Assessment(ready, detail); });
@@ -37,15 +38,39 @@ namespace Geurts.GameForge.Angels.Editor
         private ForgeSetupStep Step(string id, string label, int order, int tool, Func<ForgeSetupAssessment> inspect, string[] dependencies = null) =>
             new ForgeSetupStep(id, OwnerPackageId, label, order, true, dependencies, () => Busy ? new ForgeSetupAssessment(FORGE_SETUP_STATUS.IN_PROGRESS, AngelsOperations.LastResult) : inspect(), () => AngelsWindow.OpenTool(tool));
         private static ForgeSetupAssessment Assessment(bool ready, string detail) => new ForgeSetupAssessment(ready ? FORGE_SETUP_STATUS.READY : FORGE_SETUP_STATUS.NEEDS_ACTION, detail);
-        internal static bool FmodApplicable() => AngelsWindow.FmodSelected || UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().Any(item => item.name == "com.geurts.gameforge.fmod") ||
-            Directory.Exists(ForgeProjectPaths.SafePath(AngelsOperations.ProjectRoot, "Assets/Plugins/FMOD"));
+        internal static bool FmodApplicable() => IsFmodApplicable(AngelsWindow.FmodSelected,
+            UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().Select(item => item.name),
+            Directory.Exists(ForgeProjectPaths.SafePath(AngelsOperations.ProjectRoot, "Assets/Plugins/FMOD")));
+        internal static bool IsFmodApplicable(bool explicitlySelected, IEnumerable<string> installedPackageIds, bool conventionalVendorPresent) =>
+            explicitlySelected || conventionalVendorPresent || (installedPackageIds ?? Array.Empty<string>()).Contains("com.geurts.gameforge.audio.fmod");
+        /// <summary>Reads the approved ignore payload from this project’s compatible local Commandments without writing it.</summary>
+        /// <param name="projectRoot">The exact active Unity project root; reads never install or update its guidance.</param>
+        /// <returns>The approved ignore payload bytes from the selected local documentation.</returns>
         public byte[] LoadGitIgnore(string projectRoot) => BuildForgeIntegration.LoadGitIgnore(projectRoot);
+        /// <summary>Renders the approved offline guide for this project without choosing or changing a destination.</summary>
+        /// <param name="projectRoot">The exact active Unity project root; reads never install or update its guidance.</param>
+        /// <returns>The rendered guide bytes for this project’s documentation entry.</returns>
         public byte[] LoadCodexGuide(string projectRoot) => BuildForgeIntegration.LoadCodexGuide(projectRoot);
+        /// <summary>Checks whether the existing ignore target matches the approved payload without repairing differing content.</summary>
+        /// <param name="projectRoot">The exact active Unity project root; reads never install or update its guidance.</param>
+        /// <returns>Whether the existing target matches the approved payload.</returns>
         public bool IsGitIgnoreInstalled(string projectRoot) => BuildForgeIntegration.IsGitIgnoreInstalled(projectRoot);
+        /// <summary>Checks the explicitly selected guide target against the rendered payload without rewriting it.</summary>
+        /// <param name="projectRoot">The exact active Unity project root; reads never install or update its guidance.</param>
+        /// <param name="target">The exact AGENTS.md destination in an explicitly selected existing folder.</param>
+        /// <returns>Whether the explicitly selected existing guide matches the rendered payload.</returns>
         public bool IsCodexGuideInstalled(string projectRoot, string target) => BuildForgeIntegration.IsCodexGuideInstalled(projectRoot, target);
+        /// <summary>Offers a separately confirmed create-only ignore installation under the active-project and owner guards.</summary>
+        /// <param name="projectRoot">The exact active Unity project root; reads never install or update its guidance.</param>
+        /// <returns>Whether the owner installed or verified the approved target; false when confirmation is declined.</returns>
         public bool InstallGitIgnore(string projectRoot) { AngelsOperations.RequireProjectRoot(projectRoot); return AngelsOperations.Run(() => GitIgnoreInstaller.InstallWithConfirmation(projectRoot, GitIgnoreInstallConfirmation.Confirm)); }
+        /// <summary>Offers separate cancel-default replacement of the explicitly selected guide in an existing folder.</summary>
+        /// <param name="projectRoot">The exact active Unity project root; reads never install or update its guidance.</param>
+        /// <param name="target">The exact AGENTS.md destination in an explicitly selected existing folder.</param>
+        /// <returns>Whether the selected target was installed or verified; false when confirmation is declined.</returns>
         public bool InstallCodexGuide(string projectRoot, string target) { AngelsOperations.RequireProjectRoot(projectRoot); return AngelsOperations.Run(() => CodexGuideInstaller.Install(projectRoot, target, CodexGuideConfirmation.Confirm)); }
-        /// <summary>Creates only authorized missing folders after full local validation and preview in the owning tool.</summary>
+        /// <summary>Creates only missing full-profile folders after the caller completes a fresh confirmed God Commandments Update and waits for verified four-target success on every run, including reruns. A check, package update or saved automatic consent is insufficient; cancelled, failed or offline Update defers this separate folder action.</summary>
+        /// <returns>The actual created/existing folder result after local validation; this action never starts Update.</returns>
         public string CreateFolders() => AngelsOperations.Run(() => AngelsFolders.Create(AngelsOperations.ProjectRoot));
     }
 

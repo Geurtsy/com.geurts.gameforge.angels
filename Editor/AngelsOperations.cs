@@ -62,6 +62,7 @@ namespace Geurts.GameForge.Angels.Editor
         public string Version => "0.8.0";
         public string[] Dependencies => new[] { BrickHost.GodId };
         /// <summary>Acquires the operation guard and resumes saved import history without scanning or running installers.</summary>
+        /// <param name="context">The God-owned lifetime that releases the operation guard and import scheduler.</param>
         public void Start(BrickContext context)
         {
             context.Own(CommandmentsIntegration.RegisterOperationGuard(() => AngelsOperations.Busy ? "Wait for Angels project tools to finish." : null));

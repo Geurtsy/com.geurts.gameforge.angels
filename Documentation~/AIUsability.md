@@ -29,7 +29,7 @@ Omit `targets` for an owner-wide source inspection. An explicitly empty collecti
 
 | Operation | Explicit input | Dispatch |
 |---|---|---|
-| `create_folders` | No inputs. Active project; creates only missing approved folders. | Execute |
+| `create_folders` | No inputs. Before each run, complete a fresh confirmed God Commandments Update and wait for verified four-target success; then execute this separate create-only action. Cancellation, failure or offline Update defers setup. | Execute |
 | `install_root_guide` | No inputs. Exact active project-root AGENTS.md managed block. | Execute; explicit confirmation |
 | `install_selected_guide` | Argument `target`: exact selected AGENTS.md file path. | Execute; explicit overwrite confirmation |
 | `install_git_ignore` | No inputs. Active project-root .gitignore. | Execute; explicit confirmation |

@@ -52,6 +52,11 @@ Install the catalogue's immutable Angels Git source, enable Angels in God, then 
 
 Seven tools are available: create-only project folders; opt-in automatic new-import sorting/renaming and selected reviewed asset organization; local Git inspection/initialization; approved create-only Unity ignore rules; an explicitly selected existing-folder AGENTS.md guide; selected Markdown GDD import/primary; applicable append-only FMOD attributes. Bootstrap stays in God and the optional console stays in Diagnostics.
 
+Before **every** full-folder setup run, including reruns with compatible guidance, open Commandments in God and choose **Update Geurts Game Forge Commandments**. Accept the fresh cancel-default confirmation and wait for verified success for the complete documentation folder and all three AI routes. A metadata check, package update or saved automatic consent is insufficient. If Update is cancelled, fails or is unavailable offline, defer setup. Then return to Angels and separately choose **Create missing project folders**, using that complete installed snapshot. Folder creation never starts Update automatically. The public `AngelsProjectTools.CreateFolders` and supported `create_folders` operation use the same caller workflow; preview is read-only.
+
+FMOD attributes apply when explicitly selected, when the supported conventional vendor folder exists, or when the installed optional integration is `com.geurts.gameforge.audio.fmod`, including relocated vendor installations. The approved attributes cover the conventional vendor path; relocated vendor patterns still require manual project-specific review. Angels acquires no mandatory Audio/FMOD dependency.
+
+
 Opening Angels changes no project artifacts. Disabling Angels stops the saved import policy and leaves completed moves in place. Existing differing ignore rules, GDD bytes and unrelated manifest sections are preserved. Guide overwrites require separate cancel-default review. Git initialization creates only local metadata. Asset moves retain GUIDs through Unity and stop on drift/collision; partial completed moves remain after cancellation or failure, with no automatic rollback.
 
 ## Automatic asset sorting
