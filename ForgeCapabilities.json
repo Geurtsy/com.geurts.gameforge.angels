@@ -30,7 +30,7 @@
       "kind": "local_documentation",
       "minimumVersion": "0.47.0",
       "required": true,
-      "detail": "Complete compatible project-local Commandments copy; portable root action requires Agent technique 1.3.0. Automatic import sorting requires Forge Setup technique 1.1.0 from Commandments 0.48.0. Automatic renaming requires Forge Setup technique 1.2.0 from Commandments 0.49.0."
+      "detail": "Complete compatible project-local Commandments copy for core tools. Automatic import organization, estimated Codex naming and current-assets scans require Commandments 0.57.0 / Forge Setup 1.7.0. Consumer updates remain manual."
     },
     {
       "id": "codex_cli",
@@ -89,7 +89,7 @@
     },
     {
       "id": "automatic_import_sorting",
-      "description": "Reviewed deferred first-party imports and incoming moves share one sorting/naming policy. Codex mode chooses all three segments for every eligible non-code asset, including images and audio; legacy filename mode remains available.",
+      "description": "Separately reviewed deferred first-party reorganisation of new imports and incoming moves. Retains filenames when naming is disabled, obeys GUID-backed exclusions and reports collisions or unsafe state. No startup catch-up scan.",
       "implemented": true,
       "maturity": "pre_release",
       "provider": "editor",
@@ -106,7 +106,7 @@
     },
     {
       "id": "automatic_import_naming",
-      "description": "Reviewed deferred first-party imports and incoming moves share one sorting/naming policy. Codex mode chooses all three segments for every eligible non-code asset, including images and audio; legacy filename mode remains available.",
+      "description": "Separately reviewed deferred Codex naming for all eligible first-party non-code imports and incoming moves including images/audio. Always estimates Type, Category and Description; legacy uncertain replies receive labelled file-based estimates. Stable identity suffixes resolve occupied names without overwrites. Scripts/vendor/fixed identities remain protected.",
       "implemented": true,
       "maturity": "pre_release",
       "provider": "editor",
@@ -133,6 +133,45 @@
         "cancellation_and_interrupted_request_history",
         "no_code_controls_and_real_cli_visual_smoke",
         "Primary-context routing, audience filtering, bounded documents, document drift and real primary-vocabulary visual inference."
+      ]
+    },
+    {
+      "id": "current_asset_scans",
+      "description": "Explicit reviewed recursive current-assets scans under Assets/_Project. RenameCurrent estimates names in place; ReorganiseCurrent retains names. Streamed requests support more than 128 files without enabling automatic policies. Public APIs and owner UI are available; no generic dispatched scan operation is declared.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [],
+      "validation": [
+        "current_scan_streaming",
+        "rename_only_and_reorganise_only",
+        "guid_meta_retention",
+        "cancellation_and_late_replies"
+      ]
+    },
+    {
+      "id": "asset_exclusions",
+      "description": "Editable Odin boxed folder and individual asset exclusions. Saved GUIDs follow Unity moves. Both operations obey exclusions and changed exclusions invalidate automatic consent. Explicit saved-ignore APIs are available.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [],
+      "validation": [
+        "ignore_identity_and_path_boundaries",
+        "detached_ignore_api",
+        "actual_odin_box_rendering"
+      ]
+    },
+    {
+      "id": "asset_progress",
+      "description": "Separate large percentage bars, scan and cancellation controls for renaming and reorganising. Progress measures processed assets; it does not guess request progress or claim failed/cancelled work completed.",
+      "implemented": true,
+      "maturity": "pre_release",
+      "provider": "editor",
+      "operations": [],
+      "validation": [
+        "native_normal_and_narrow_progress",
+        "measured_current_batch_completion"
       ]
     }
   ],
