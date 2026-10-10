@@ -14,10 +14,14 @@ namespace Geurts.GameForge.Angels.Editor
     {
         [FoldoutGroup("Ignore list", Expanded = true), BoxGroup("Ignore list/Folders"), ListDrawerSettings(DefaultExpandedState = true)]
         [Tooltip("Folders excluded recursively from both naming and organisation. Exclusions follow their Unity identity.")]
+        [ValidateInput(nameof(ValidFolders), "Choose existing project folders; remove empty entries.")]
         public List<DefaultAsset> Folders = new List<DefaultAsset>();
         [FoldoutGroup("Ignore list", Expanded = true), BoxGroup("Ignore list/Individual assets"), ListDrawerSettings(DefaultExpandedState = true)]
         [Tooltip("Individual asset files excluded from both operations. Choose project assets, not scene objects.")]
+        [AssetsOnly, ValidateInput(nameof(ValidAssets), "Choose individual project asset files; remove empty entries.")]
         public List<Object> Assets = new List<Object>();
+        private bool ValidFolders() => Folders != null && Folders.All(folder => folder && AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(folder)));
+        private bool ValidAssets() => Assets != null && Assets.All(asset => asset && !string.IsNullOrEmpty(AssetDatabase.GetAssetPath(asset)) && !AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(asset)));
         internal string[] Missing = Array.Empty<string>();
         internal static AngelsAssetIgnores Load()
         {

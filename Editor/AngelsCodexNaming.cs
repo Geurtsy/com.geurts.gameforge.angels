@@ -120,6 +120,7 @@ namespace Geurts.GameForge.Angels.Editor
         public static async Task<AngelsCodexConnectionResult> CheckConnectionAsync(string executable, CancellationToken cancellation = default)
         {
             AngelsOperations.RequireAvailable();
+            if (AngelsAssetBatch.Running) throw new InvalidOperationException("Finish or cancel current-assets renaming before testing the Codex connection.");
             executable = ValidateExecutable(executable);
             if (!AngelsConfirmation.Confirm("Test Codex connection", "Send one small synthetic naming request through the existing Codex sign-in?\n\nCodex: " + executable +
                 "\nThis uses account usage. No project assets or design documents are sent. Angels does not copy credentials or change Codex settings."))

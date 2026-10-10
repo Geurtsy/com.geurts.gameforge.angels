@@ -37,7 +37,7 @@
       "kind": "external_tool",
       "minimumVersion": "",
       "required": false,
-      "detail": "Optional signed-in Windows Codex CLI supporting structured output and images; semantic naming requires Commandments 0.56.0 / Forge Setup 1.6.0. Reviewed evidence/context uses account usage."
+      "detail": "Optional signed-in Windows Codex CLI supporting structured output and images; semantic naming requires Commandments 0.57.0 / Forge Setup 1.7.0. Reviewed evidence/context uses account usage."
     }
   ],
   "features": [

@@ -166,6 +166,7 @@ namespace Geurts.GameForge.Angels.Editor
         private static string Fingerprint(AngelsAutoSortSettings settings) => settings.RenameEnabled ? AngelsAssetNames.GuidanceFingerprint() : AngelsAssetMoves.GuidanceFingerprint();
         private static bool EnablePolicy(AngelsAutoSortSettings settings, bool firstPartyConfirmed, bool referencesReviewed)
         {
+            if (AngelsAssetBatch.Running) throw new InvalidOperationException("Finish or cancel the current-assets batch before enabling automatic imports.");
             AngelsOperations.RequireAvailable();
             if (!firstPartyConfirmed || !referencesReviewed) throw new InvalidOperationException("Confirm first-party ownership and review string/name/path loaders before enabling automatic imports.");
             string sourceFolder = settings.SourceFolder; bool includeSubfolders = settings.IncludeSubfolders;
@@ -341,7 +342,7 @@ namespace Geurts.GameForge.Angels.Editor
             catch (Exception error) { Pause("Could not record new imports: " + error.Message, false); }
         }
 
-        internal static void MarkOwnedMove(string guid, string destination) => _ownedMoves[guid] = destination;
+        internal static void MarkOwnedMove(string guid, string destination) { if (_attached && _pause == null && AnyEnabled(_settings)) _ownedMoves[guid] = destination; }
         private static bool ObserveMovedFile(string path, string previous)
         {
             string guid = AssetDatabase.AssetPathToGUID(path);

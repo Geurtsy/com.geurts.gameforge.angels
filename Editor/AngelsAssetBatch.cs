@@ -57,6 +57,18 @@ namespace Geurts.GameForge.Angels.Editor
         /// <param name="referencesReviewed">Explicit string/path-reference acknowledgement.</param>
         /// <returns>True when the reviewed batch begins; false when cancelled.</returns>
         public static bool ReorganiseCurrent(bool referencesReviewed) => Start(null, referencesReviewed);
+        /// <summary>Reads saved folder/asset exclusion identities without discovering or changing assets.</summary>
+        /// <returns>A detached array of saved Unity GUIDs, including missing identities.</returns>
+        public static string[] InspectIgnoredAssetGuids() => AngelsAutoSort.ReadIgnores().ToArray();
+        /// <summary>Saves explicit project folders and individual asset exclusions for both operations; invalidates automatic consent.</summary>
+        /// <param name="assets">Project asset objects and folders; scene objects and empty entries are rejected.</param>
+        public static void SetIgnoredAssets(IEnumerable<UnityEngine.Object> assets)
+        {
+            if (assets == null) throw new ArgumentNullException(nameof(assets));
+            var selected = assets.Take(4097).ToArray();
+            if (selected.Any(asset => !asset || string.IsNullOrEmpty(AssetDatabase.GetAssetPath(asset)))) throw new ArgumentException("Choose project folders and asset files.");
+            AngelsAutoSort.SaveIgnores(selected.Select(asset => AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(asset))).ToArray());
+        }
         private static bool Start(AngelsRenameRules rules, bool reviewed)
         {
             AngelsOperations.RequireAvailable();
@@ -72,7 +84,7 @@ namespace Geurts.GameForge.Angels.Editor
             string context = rules == null ? "" : AngelsCodexProjectContext.Capture().Identity;
             string detail = (rules == null ? "Reorganise " : "Rename ") + guids.Length + " eligible first-party files recursively within Assets/_Project.\nIgnored folders/assets, scripts, vendor files and fixed contracts are excluded.\n" +
                 (rules == null ? "Filenames are retained; registered destination folders must exist." : "Folders are retained. Codex estimates Type, Category and Description for every eligible file, including images and audio. This sends bounded Commandments, primary GDD and file evidence through your signed-in account. Uncertain legacy replies receive a labelled file-based estimate. Accuracy is not guaranteed.") +
-                "\nReview string/path/name references. GUIDs are retained. Earlier changes remain after cancellation/failure. No automatic retry. Ignore entries: " + ignores.Length;
+                "\nAny enabled automatic import policy is paused and its active request cancelled. Review automatic enablement again afterwards.\nReview string/path/name references. GUIDs are retained. Earlier changes remain after cancellation/failure. No automatic retry. Ignore entries: " + ignores.Length;
             if (!AngelsConfirmation.Confirm(rules == null ? "Review current-assets reorganisation" : "Review current-assets renaming", detail)) return false;
             if (guidance != AngelsAssetMoves.FingerprintWithNaming() || context != (rules == null ? "" : AngelsCodexProjectContext.Capture().Identity) || !ignores.SequenceEqual(AngelsAutoSort.ReadIgnores())) throw new InvalidOperationException("Context or exclusions changed during review. Review again.");
             AngelsAutoSort.PauseForCurrentBatch();

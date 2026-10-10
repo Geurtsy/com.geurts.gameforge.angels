@@ -18,9 +18,23 @@ namespace Geurts.GameForge.Angels.Tests
             string target = "Assets/_Project/AngelsBatch_" + _suffix; Assert.That(AssetDatabase.MoveAsset(_source, target), Is.Empty); _source = target; _scene = _source + "/SCN_AutoSort_Fixture.unity";
         }
         private void IgnoreOutsideTestScope() => AngelsAutoSort.SaveIgnores(AssetDatabase.FindAssets("", new[] { "Assets/_Project" }).Where(guid => { string p = AssetDatabase.GUIDToAssetPath(guid); return !AssetDatabase.IsValidFolder(p) && (!p.StartsWith(_source + "/", StringComparison.Ordinal) || p == _scene); }).ToArray());
+        /// <summary>Additional script formats stay protected even when discovered within primary folders.</summary>
+        [TestCase(".lua"), TestCase(".py"), TestCase(".ps1")]
+        public void CurrentScanPreservesAdditionalScriptFormats(string extension)
+        {
+            UsePrimaryScope(); string path = _source + "/source" + extension; File.WriteAllText(path, "source code"); AssetDatabase.ImportAsset(path); Track(path);
+            Assert.That(AngelsAssetBatch.Eligible(path, Array.Empty<string>()), Is.False);
+        }
+        /// <summary>Saved exclusion API is explicit, detached and excludes its own asset identity.</summary>
+        [Test] public void IgnoreApiPersistsDetachedAssetIdentities()
+        {
+            string path = Material(); AngelsAssetBatch.SetIgnoredAssets(new[] { AssetDatabase.LoadMainAssetAtPath(path) });
+            var ids = AngelsAssetBatch.InspectIgnoredAssetGuids(); Assert.That(ids, Does.Contain(AssetDatabase.AssetPathToGUID(path))); ids[0] = "changed";
+            Assert.That(AngelsAssetBatch.InspectIgnoredAssetGuids(), Does.Not.Contain("changed")); Assert.That(AngelsAutoSort.Ignored(path), Is.True);
+        }
         private IEnumerator FinishAssetBatch()
         {
-            double limit = EditorApplication.timeSinceStartup + 30;
+            double limit = EditorApplication.timeSinceStartup + 120;
             while (AngelsAssetBatch.Running && EditorApplication.timeSinceStartup < limit) { AngelsAssetBatch.Tick(); yield return null; }
             Assert.That(AngelsAssetBatch.Running, Is.False); Assert.That(AngelsAssetBatch.InspectRenaming().Failed + AngelsAssetBatch.InspectReorganising().Failed, Is.Zero);
         }

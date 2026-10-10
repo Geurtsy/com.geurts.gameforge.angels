@@ -141,7 +141,7 @@ namespace Geurts.GameForge.Angels.Editor
         private void UpdateControls()
         {
             if (_content == null) return;
-            bool allowed = !Busy && _foundation?.Ready == true;
+            bool allowed = !Busy && !AngelsAssetBatch.Running && _foundation?.Ready == true;
             foreach (var button in _content.Query<Button>(className: "angels-mutation").ToList()) button.SetEnabled(allowed);
             var naming = _content.Q<Button>("angels_auto_rename_enable");
             if (naming != null)
@@ -149,6 +149,7 @@ namespace Geurts.GameForge.Angels.Editor
                 try { DraftRenameRules().Validate(); }
                 catch (InvalidOperationException) { naming.SetEnabled(false); }
             }
+            var scanRename = _content.Q<Button>("angels_rename_current"); if (scanRename != null) scanRename.SetEnabled(allowed && _renameSource == ANGELS_NAMING_SOURCE.CODEX);
             _designControls?.SetEnabled(allowed);
         }
         private Button ActionButton(string text, string name, Action action)

@@ -53,7 +53,7 @@ namespace Geurts.GameForge.Angels.Editor
             folder.RegisterValueChangedCallback(evt => { _sortFolder = evt.newValue ? AssetDatabase.GetAssetPath(evt.newValue) : ""; _sortFirstParty = false; _sortPathsReviewed = false; Refresh(); }); section.Add(folder);
             var children = new Toggle("Include subfolders") { value = _sortRecursive, name = "angels_auto_sort_recursive" };
             children.RegisterValueChangedCallback(evt => { _sortRecursive = evt.newValue; _sortFirstParty = false; _sortPathsReviewed = false; Refresh(); }); section.Add(children);
-            var ownership = new Toggle("This folder contains first-party content") { value = _sortFirstParty, name = "angels_auto_sort_first_party" };
+            var ownership = new Toggle("The automatic source and primary project folders contain first-party content") { value = _sortFirstParty, name = "angels_auto_sort_first_party" };
             ownership.RegisterValueChangedCallback(evt => { _sortFirstParty = evt.newValue; ScheduleRefresh(); }); section.Add(ownership);
             var paths = new Toggle("I reviewed string/name/path lookups and contracts") { value = _sortPathsReviewed, name = "angels_auto_sort_path_review" };
             paths.RegisterValueChangedCallback(evt => { _sortPathsReviewed = evt.newValue; ScheduleRefresh(); }); section.Add(paths);
@@ -164,9 +164,10 @@ namespace Geurts.GameForge.Angels.Editor
             Source = _renameSource, CodexExecutable = _renameCodex, CodexContext = _renameContext };
         private void DrawCodexNaming(VisualElement parent)
         {
+            var project = _codexProjectContext ??= AngelsCodexNaming.InspectProjectContext();
             var section = new Foldout { text = "1. Codex setup and game context", value = true, viewDataKey = "angels_codex_naming" };
             section.AddToClassList("forge-card");
-            SetupOutline(section, _codexConnected, _codexChecking); parent.Add(section);
+            SetupOutline(section, _codexConnected && project.Ready, _codexChecking); parent.Add(section);
             var warning = new HelpBox("Warning: Codex receives bounded asset evidence, images when available, audio clip metadata, Commandments and the primary game document through your existing sign-in. This uses account usage. It chooses Type, Category and Description; best estimates apply automatically after review. Audio is not listened to or transcribed; animation is not played. Uncertain identities receive a labelled best estimate in Recent results.", HelpBoxMessageType.Warning);
             warning.style.borderLeftColor = ForgeEditorTheme.Warning; section.Add(warning);
             // Retain the same target/tree across status refreshes so Odin group contexts and authored drafts survive.
@@ -203,7 +204,6 @@ namespace Geurts.GameForge.Angels.Editor
             check.AddToClassList("angels-mutation"); section.Add(check);
             section.Add(Wrapped((_codexConnected ? "Complete — " : _codexChecking ? "Checking — " : "Incomplete — ") + _codexConnection));
             // Cache this explicit view-opening check: progress refreshes must not reread the GDD each frame.
-            var project = _codexProjectContext ??= AngelsCodexNaming.InspectProjectContext();
             var projectStatus = new HelpBox((project.Ready ? "Information: last context check — " : "Warning: last context check — ") + project.Detail, project.Ready ? HelpBoxMessageType.Info : HelpBoxMessageType.Warning)
                 { name = "angels_codex_project_context" };
             SetupOutline(projectStatus, project.Ready); section.Add(projectStatus);
