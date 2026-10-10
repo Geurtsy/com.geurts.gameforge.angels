@@ -55,8 +55,12 @@ namespace Geurts.GameForge.Angels.Editor
 
     /// <summary>Editor-only lifecycle entry for deliberate owner actions and explicitly enabled automatic new imports.</summary>
     [Brick]
-    public sealed class AngelsBrick : IBrick
+    public sealed class AngelsBrick : IBrick, IBrickSettingsValidation
     {
+        /// <summary>Checks supported saved configuration while disabled or running, without starting services or repairing stored values.</summary>
+        /// <param name="json">The complete object payload from this owner's settings envelope.</param>
+        public void ValidateSettingsJson(string json) => BrickSettingsStore.ValidateJson<AngelsAutoSortSettings>(json);
+
         public string Id => AngelsOperations.PackageId;
         public string DisplayName => "Geurts Game Forge Angels";
         public string Version => "0.9.4";
