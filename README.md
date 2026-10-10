@@ -106,3 +106,5 @@ Portable onboarding: use the explicit **Install portable project-root AGENTS.md*
 ### 0.9.4
 
 Optional numbered names use `_0`, `_1`, `_2` onward, without leading zeros. Reviewed semantic/folder changes preserve the numeric value; a reviewed legacy `_007` becomes `_7`. Collision allocation starts at zero and retains its 16384-candidate bound. Update local Commandments to 0.59.0 and review naming enablement again; old automatic consent pauses. Existing assets are not migrated on package installation or startup. Explicit current-assets scans remain separately reviewed and preserve GUIDs, metadata and prefab references.
+
+Use [practical game integration](Documentation~/GameIntegration.md) for setup, use, failure handling and cleanup.
