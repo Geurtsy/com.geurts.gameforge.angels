@@ -142,6 +142,43 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(afterGuid, Is.EqualTo(childGuid)); Assert.That(afterId, Is.EqualTo(childId)); Assert.That(File.ReadAllBytes(target + ".meta"), Is.EqualTo(meta));
         }
 
+        /// <summary>A valid long numbered proposal survives reload under the same reviewed policy and retains GUID metadata.</summary>
+        [Test] public void BoundedNumberedProposalSurvivesReload()
+        {
+            var rules = CodexRules(); EnableCodex();
+            string path = Material(name: "MAT_Project_RawEffect_12345"), guid = AssetDatabase.AssetPathToGUID(path);
+            byte[] meta = File.ReadAllBytes(path + ".meta");
+            var input = AngelsCodexNaming.Prepare(path, rules);
+            var proof = AngelsCodexNaming.Complete(input, GoodReply(new string('B', 80), "MAT", new string('A', 40)), rules);
+            string target = AngelsNamingDestination.Allocate(path, _source, proof);
+            Assert.That(proof.Name.Length, Is.EqualTo(131)); proof.RequireCurrent(rules);
+            string cache = File.ReadAllText(_cachePath);
+            Assert.That(cache, Does.Contain("\"CodexNames\":[]"));
+            File.WriteAllText(_cachePath, cache.Replace("\"CodexNames\":[]", "\"CodexNames\":[" + JsonUtility.ToJson(proof) + "]"));
+            using (AngelsAutoSort.Attach(Geurts.GameForge.God.BrickHost.Current.Settings))
+            {
+                Assert.That(AngelsAutoRename.Inspect().Paused, Is.False, NamingStatus());
+                AngelsAutoSort.ProcessPending();
+                Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(target), NamingStatus());
+                Assert.That(File.ReadAllBytes(target + ".meta"), Is.EqualTo(meta));
+            }
+        }
+
+        /// <summary>Older automatic naming consent pauses after upgrading instead of applying the changed version-preservation policy.</summary>
+        [Test] public void PreviousNamingPolicyRequiresFreshConsent()
+        {
+            EnableCodex(); string path = Material(name: "MAT_Project_RawEffect_7");
+            string cache = File.ReadAllText(_cachePath);
+            Assert.That(cache, Does.Contain("estimated_segments_v5_preserved_versions"));
+            File.WriteAllText(_cachePath, cache.Replace("estimated_segments_v5_preserved_versions", "estimated_segments_v4_numbered_duplicates"));
+            using (AngelsAutoSort.Attach(Geurts.GameForge.God.BrickHost.Current.Settings))
+            {
+                Assert.That(AngelsAutoRename.Inspect().Paused, Is.True);
+                AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(path), Is.True);
+                Assert.That(NamingStatus(), Does.Contain("Review and enable again"));
+            }
+        }
+
         /// <summary>Filename formatting preserves documented numeric versions while rejecting arbitrary extra segments.</summary>
         [Test] public void FilenameModeRetainsDocumentedVersionNumber()
         {

@@ -266,7 +266,7 @@ namespace Geurts.GameForge.Angels.Editor
                 if (UsesCodex && (_cache.ProjectContextHash == null || !Regex.IsMatch(_cache.ProjectContextHash, @"^[A-F0-9]{64}$") || codex.Any(name => name?.ProjectContextHash != _cache.ProjectContextHash)))
                     throw new IOException("Saved Codex naming lacks the reviewed project-context evidence. Review enablement again.");
                 if (codex.Length > AngelsCodexNaming.PendingLimit || codex.Any(name => name == null || !ValidGuid(name.Guid) || !_pending.Contains(name.Guid) ||
-                    name.Source == null || name.Source.Length > 259 || name.Name?.Length > 128 || name.Reason?.Length > 240 ||
+                    name.Source == null || name.Source.Length > 259 || name.Name?.Length > 134 || name.Reason?.Length > 240 ||
                     name.VisualSource?.Length > 259 || !string.IsNullOrEmpty(name.VisualSource) &&
                     (!Regex.IsMatch(name.VisualHash ?? "", "^[A-F0-9]{64}$") || !Regex.IsMatch(name.VisualMetaHash ?? "", "^[A-F0-9]{64}$")) ||
                     !Regex.IsMatch(name.SourceHash ?? "", "^[A-F0-9]{64}$") || !Regex.IsMatch(name.MetaHash ?? "", "^[A-F0-9]{64}$") ||
