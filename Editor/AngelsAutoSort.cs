@@ -22,6 +22,7 @@ namespace Geurts.GameForge.Angels.Editor
         [Tooltip("Include new assets imported in ordinary children of the selected source folder.")] public bool IncludeSubfolders = true;
         [Tooltip("Automatically name future imports after a separate category/name-reference review.")] public bool RenameEnabled;
         [Tooltip("Reviewed naming category and semantic choices for the shared source scope.")] public AngelsRenameRules RenameRules = new AngelsRenameRules();
+        [Tooltip("Ignored folder and asset GUIDs; exclusions follow Unity moves.")] public string[] IgnoredGuids = Array.Empty<string>();
     }
 
     /// <summary>Read-only snapshot of the saved policy and import owner's actual state; obtaining it never scans or moves assets.</summary>
@@ -42,7 +43,7 @@ namespace Geurts.GameForge.Angels.Editor
     {
         private const int HistoryLimit = 16384;
         private const int QueueLimit = 4096;
-        private const string Policy = "3";
+        private const string Policy = "4";
         private static readonly Dictionary<string, string> _ownedMoves = new Dictionary<string, string>(StringComparer.Ordinal);
         private const string CacheRelative = "Library/GeurtsGameForge/AngelsAutoSort.json";
         private static BrickSettingsStore _store;
@@ -55,6 +56,8 @@ namespace Geurts.GameForge.Angels.Editor
         private static string _pause, _detail = "Automatic sorting is off. Existing assets use the separate reviewed move tool.";
         private static double _nextAttempt;
         private static int _generation;
+        private static int _progressTotal, _progressCompleted;
+        internal static AngelsAssetProgress ImportProgress => new AngelsAssetProgress { Running = _pending.Count > 0 && _pause == null, Total = _progressTotal, Completed = _progressCompleted, Detail = _detail };
         private static readonly Dictionary<string, AngelsCodexName> _codexNames = new Dictionary<string, AngelsCodexName>(StringComparer.Ordinal);
         private static readonly Dictionary<string, string> _codexSkips = new Dictionary<string, string>(StringComparer.Ordinal);
         private static Task<AngelsCodexReply> _codexTask;
@@ -130,6 +133,24 @@ namespace Geurts.GameForge.Angels.Editor
             return EnablePolicy(settings, firstPartyConfirmed, referencesReviewed);
         }
 
+        internal static void PauseForCurrentBatch()
+        {
+            if (_attached && AnyEnabled(_settings)) Pause("Current-assets batch requested. Automatic imports require a fresh review afterwards.", true);
+        }
+        internal static string[] ReadIgnores() => Store.Load<AngelsAutoSortSettings>(AngelsOperations.PackageId).IgnoredGuids ?? Array.Empty<string>();
+        internal static void SaveIgnores(string[] guids)
+        {
+            AngelsOperations.RequireAvailable();
+            if (AngelsAssetBatch.Running) throw new InvalidOperationException("Cancel the current asset batch before editing exclusions.");
+            if (guids == null || guids.Length > 4096 || guids.Any(guid => !ValidGuid(guid))) throw new ArgumentException("Choose at most 4096 project folders or assets.");
+            var settings = Store.Load<AngelsAutoSortSettings>(AngelsOperations.PackageId);
+            settings.IgnoredGuids = guids.Distinct().OrderBy(guid => guid, StringComparer.Ordinal).ToArray(); Store.Save(AngelsOperations.PackageId, settings); _settings = settings;
+            if (_attached && AnyEnabled(settings)) Pause("Ignore list changed. Review automatic enablement again with these exclusions.", true);
+            Notify();
+        }
+        internal static bool Ignored(string path) => Ignored(path, ReadIgnores());
+        internal static bool Ignored(string path, string[] guids) => (guids ?? Array.Empty<string>()).Select(AssetDatabase.GUIDToAssetPath).Where(p => !string.IsNullOrEmpty(p)).Any(p => path == p || AssetDatabase.IsValidFolder(p) && path.StartsWith(p + "/", StringComparison.OrdinalIgnoreCase));
+
         internal static bool EnableRenaming(string sourceFolder, bool includeSubfolders, AngelsRenameRules rules, bool firstPartyConfirmed, bool referencesReviewed)
         {
             var settings = Store.Load<AngelsAutoSortSettings>(AngelsOperations.PackageId);
@@ -138,7 +159,7 @@ namespace Geurts.GameForge.Angels.Editor
             return EnablePolicy(settings, firstPartyConfirmed, referencesReviewed);
         }
         private static bool AnyEnabled(AngelsAutoSortSettings settings) => settings.Enabled || settings.RenameEnabled;
-        private static string NamingPolicy(AngelsAutoSortSettings settings) => settings.RenameEnabled ? "1|" + settings.RenameRules?.Identity : "";
+        private static string NamingPolicy(AngelsAutoSortSettings settings) => (settings.RenameEnabled ? "2|" + settings.RenameRules?.Identity : "") + "|ignores:" + string.Join(",", (settings.IgnoredGuids ?? Array.Empty<string>()).OrderBy(guid => guid, StringComparer.Ordinal));
         private static bool MatchesCache(AngelsAutoSortSettings settings) => _cache != null && _cache.PolicyVersion == Policy &&
             _cache.SourceFolder == settings.SourceFolder && _cache.IncludeSubfolders == settings.IncludeSubfolders &&
             _cache.SortingEnabled == settings.Enabled && _cache.NamingPolicy == NamingPolicy(settings);
@@ -159,7 +180,7 @@ namespace Geurts.GameForge.Angels.Editor
                 "RENAMING: Codex chooses Type, Category and Description for eligible incoming assets and automatically applies concrete suggestions. " :
                 "RENAMING: supported new imports use TYPE_" + settings.RenameRules.Category + "_Description, deriving Description from their filename. Image purpose: " + settings.RenameRules.Images + "; audio purpose: " + settings.RenameRules.Audio + ". Compliant names remain. Prefabs and ambiguous/unsupported names stay unchanged. ";
             if (settings.RenameEnabled && settings.RenameRules.Source == ANGELS_NAMING_SOURCE.CODEX)
-                effects += "\nCODEX NAMING chooses Type, Category and Description for every eligible first-party non-code asset, including images and audio. Automatically apply only concrete suggestions; uncertain suggestions retain the name. " +
+                effects += "\nCODEX NAMING chooses Type, Category and Description for every eligible first-party non-code asset, including images and audio. Automatically apply the best estimate; uncertain identity is labelled Estimated in results. " +
                     "Codex: " + settings.RenameRules.CodexExecutable + "\nNaming context sent with each preview: " + settings.RenameRules.CodexContext +
                     "\nEach eligible asset sends bounded metadata and, when available, one image preview (at most 512 pixels per side), original filename, compatible registered types, bounded asset evidence and this context through your existing Codex sign-in. This uses account usage and sends that content to the service. " +
                     "\nPROJECT CONTEXT is sent with each eligible preview: " + projectContext.Status.Detail +
@@ -167,7 +188,7 @@ namespace Geurts.GameForge.Angels.Editor
                     "\nShared design files:\n" + string.Join("\n", projectContext.GameDesign.Select(document => document.Path)) +
                     "\nThis includes the complete primary GDD and project design manifest plus applicable GameUse Commandments. No supporting-document or whole-project scan. Document changes invalidate this consent and pending names. Images, audio and all eligible first-party non-code assets are included. Audio metadata is shared; audio is not listened to and animations are not played. At most 128 pending imports, one request at a time, 120-second timeout, no automatic retry or local naming fallback. Model suggestions can still be mistaken. ";
             if (!AngelsConfirmation.Confirm("Review automatic asset imports", "Source: " + sourceFolder + (includeSubfolders ? " and ordinary subfolders" : " only") +
-                "\n\n" + effects + "\n\nThese settings share one source scope and baseline. Prefab filename changes also save the matching authored root name through Unity. Scripts and vendor files remain preserved. Changing either option replaces that baseline and drops pending work. Future new imports and user moves entering the approved folder are eligible, including moved folder descendants. Assets already present at enablement are not scanned for catch-up; reimports and vendor/generated/special content are preserved. GUIDs are retained. Collisions are skipped, never overwritten or renamed to evade a conflict.\n\nYou reviewed string/name/path lookups and external naming contracts for this scope. Saved consent resumes after reload while Angels is enabled. Missing history or changed guidance pauses for review. Earlier changes remain after a failure; no rollback is provided. Disable either option at any time.")) return false;
+                "\n\n" + effects + "\n\nThese settings share one source scope and baseline. Prefab filename changes also save the matching authored root name through Unity. Scripts and vendor files remain preserved. Changing either option replaces that baseline and drops pending work. Future new imports and user moves entering the approved folder are eligible, including moved folder descendants. Assets already present at enablement are not scanned for catch-up; reimports and vendor/generated/special content are preserved. GUIDs are retained. Renaming resolves occupied names with an explicit stable asset-identity suffix; reorganising alone reports collisions. Existing files are never overwritten.\n\nYou reviewed string/name/path lookups and external naming contracts for this scope. Saved consent resumes after reload while Angels is enabled. Missing history or changed guidance pauses for review. Earlier changes remain after a failure; no rollback is provided. Disable either option at any time.")) return false;
             return AngelsOperations.Run(() =>
             {
                 ValidateScope(sourceFolder); if (settings.Enabled) RequireDestinations();
@@ -264,7 +285,7 @@ namespace Geurts.GameForge.Angels.Editor
         {
             AssemblyReloadEvents.beforeAssemblyReload -= BeforeAssemblyReload;
             EditorApplication.quitting -= BeforeAssemblyReload;
-            Unschedule(); StopCodex(); AngelsCodexNaming.StopLifetime(); _attached = false; _store = null; _cache = null; _known.Clear(); _pending.Clear(); _ownedMoves.Clear(); _results.Clear(); _pause = null;
+            AngelsAssetBatch.Cancel(); Unschedule(); StopCodex(); AngelsCodexNaming.StopLifetime(); _attached = false; _store = null; _cache = null; _known.Clear(); _pending.Clear(); _ownedMoves.Clear(); _results.Clear(); _pause = null;
         }
         private static void BeforeAssemblyReload() { AngelsCodexNaming.StopLifetime(); StopCodex(false); }
         private static void StopCodex(bool clear = true)
@@ -305,12 +326,14 @@ namespace Geurts.GameForge.Angels.Editor
                 }
                 foreach (string path in imported ?? Array.Empty<string>())
                 {
-                    if (!InScope(path) || movedPaths.Contains(path) || AssetDatabase.IsValidFolder(path)) continue;
+                    if (!InScope(path) || Ignored(path, _settings.IgnoredGuids) || movedPaths.Contains(path) || AssetDatabase.IsValidFolder(path)) continue;
                     string guid = AssetDatabase.AssetPathToGUID(path);
                     if (!ValidGuid(guid) || !_known.Add(guid)) continue;
                     changed = true; _pending.Add(guid);
                 }
                 if (!changed) return;
+                if (_progressCompleted == _progressTotal) _progressCompleted = 0;
+                _progressTotal = _progressCompleted + _pending.Count;
                 if (_known.Count > HistoryLimit || _pending.Count > QueueLimit || UsesCodex && _pending.Count > AngelsCodexNaming.PendingLimit)
                 { Pause("Import history or queue limit exceeded (Codex supports 128 pending imports). Choose smaller import batches and review enablement again.", true); return; }
                 Persist(); if (_pending.Count > 0 && !_processing) Schedule(); Notify();
@@ -335,7 +358,7 @@ namespace Geurts.GameForge.Angels.Editor
             }
             if (!InScope(path)) return changed;
             changed |= _known.Add(guid);
-            if (!owned && !_processing && !InScope(previous) && !AngelsAssetMoves.ProtectedLocation(path) && (previous == null || !AngelsAssetMoves.ProtectedLocation(previous)))
+            if (!owned && !_processing && !Ignored(path, _settings.IgnoredGuids) && !InScope(previous) && !AngelsAssetMoves.ProtectedLocation(path) && (previous == null || !AngelsAssetMoves.ProtectedLocation(previous)))
                 changed |= _pending.Add(guid);
             return changed;
         }
@@ -350,6 +373,7 @@ namespace Geurts.GameForge.Angels.Editor
         internal static void ProcessPending()
         {
             if (!_attached || !AnyEnabled(_settings) || _cache == null || _pause != null || _processing || _pending.Count == 0) { Unschedule(); return; }
+            if (AngelsAssetBatch.Running) return;
             string unavailable = AngelsOperations.UnavailableReason;
             if (unavailable != null) { _detail = "Waiting: " + unavailable + " Pending new imports: " + _pending.Count + "."; return; }
             _processing = true;
@@ -360,13 +384,14 @@ namespace Geurts.GameForge.Angels.Editor
                 var plans = new Dictionary<string, string>(StringComparer.Ordinal);
                 var skips = new Dictionary<string, string>(StringComparer.Ordinal);
                 var namingSkips = new Dictionary<string, string>(StringComparer.Ordinal);
-                foreach (string guid in _pending)
+                foreach (string guid in _pending.OrderBy(item => AssetDatabase.GUIDToAssetPath(item), StringComparer.Ordinal))
                 {
                     string path = AssetDatabase.GUIDToAssetPath(guid);
                     if (string.IsNullOrEmpty(path)) { skips[guid] = "asset no longer exists"; continue; }
                     try
                     {
                         if (!InScope(path)) throw new InvalidOperationException("no longer in the approved source scope");
+                        if (Ignored(path, _settings.IgnoredGuids)) throw new InvalidOperationException("explicit ignore list exclusion");
                         if (AngelsAssetMoves.ProtectedLocation(path)) throw new InvalidOperationException("protected vendor/generated/special location");
                         string purpose = AngelsAssetMoves.SuggestedFolder(path);
                         if (purpose == null) throw new InvalidOperationException("unsupported or ambiguous asset type");
@@ -395,6 +420,7 @@ namespace Geurts.GameForge.Angels.Editor
                             catch (InvalidOperationException error) { namingSkips[guid] = error.Message; }
                         }
                         string target = folder + "/" + name;
+                        if (UsesCodex && _codexNames.TryGetValue(guid, out var allocated)) target = AngelsNamingDestination.Allocate(path, folder, allocated, plans.Values);
                         if (target == path) throw new InvalidOperationException("already in its type or authored domain folder; name retained");
                         plans[path] = target;
                     }
@@ -425,7 +451,7 @@ namespace Geurts.GameForge.Angels.Editor
                 finally
                 {
                     foreach (var row in ready) Record(row.Source + " → " + row.Destination + ": " + row.Outcome);
-                    foreach (string guid in batch) { _pending.Remove(guid); _codexNames.Remove(guid); _codexSkips.Remove(guid); }
+                    foreach (string guid in batch) { if (_pending.Remove(guid)) _progressCompleted++; _codexNames.Remove(guid); _codexSkips.Remove(guid); }
                     Persist();
                 }
                 _detail = "New-import batch checked. " + ready.Count(row => AssetDatabase.GUIDToAssetPath(row.Guid) == row.Destination) + " organized/renamed; " + _pending.Count + " pending. See recent results for exclusions.";
@@ -457,7 +483,7 @@ namespace Geurts.GameForge.Angels.Editor
                 AngelsCodexInput input;
                 try
                 {
-                    if (string.IsNullOrEmpty(path) || !InScope(path) || AngelsAssetMoves.ProtectedLocation(path)) continue;
+                    if (string.IsNullOrEmpty(path) || Ignored(path, _settings.IgnoredGuids) || !InScope(path) || AngelsAssetMoves.ProtectedLocation(path)) continue;
                     AngelsAssetClassification.Types(path);
                     input = AngelsCodexNaming.Prepare(path, _settings.RenameRules);
                 }
@@ -510,8 +536,8 @@ namespace Geurts.GameForge.Angels.Editor
         {
             string text = CommandmentsIntegration.ReadLocalDocument("GeurtsTechniques/GeurtsForgeSetupTechnique.md");
             var version = Regex.Match(text, @"(?m)^\*\*Version:\*\* (?<value>\d+\.\d+\.\d+)\r?$");
-            if (!version.Success || !Version.TryParse(version.Groups["value"].Value, out var parsed) || parsed < new Version(1, 6, 0))
-                throw new InvalidOperationException("Update local Commandments to 0.56.0 or newer: imports and incoming moves require Forge Setup technique 1.6.0.");
+            if (!version.Success || !Version.TryParse(version.Groups["value"].Value, out var parsed) || parsed < new Version(1, 7, 0))
+                throw new InvalidOperationException("Update local Commandments to 0.57.0 or newer: imports and incoming moves require Forge Setup technique 1.7.0.");
         }
 
         private static bool ValidGuid(string guid) => guid != null && guid.Length == 32 && guid.All(character => (character >= '0' && character <= '9') || (character >= 'a' && character <= 'f'));

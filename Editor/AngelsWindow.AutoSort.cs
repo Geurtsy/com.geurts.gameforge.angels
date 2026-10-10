@@ -38,12 +38,12 @@ namespace Geurts.GameForge.Angels.Editor
             if (string.IsNullOrEmpty(_sortFolder)) { _sortFolder = state.Settings.SourceFolder; _sortRecursive = state.Settings.IncludeSubfolders; }
             if (_renameSource == ANGELS_NAMING_SOURCE.CODEX) DrawCodexNaming(_content);
             DrawOrganizationDestination(_content);
-            var section = new Foldout { text = "3. Folder and automatic organization: sorting and renaming" + (state.Paused || renameState.Paused ? " · ⚠ Warning: paused" : ""), value = true, viewDataKey = "angels_auto_sort" };
+            var section = new Foldout { text = "3. First-party folder setup" + (state.Paused || renameState.Paused ? " · ⚠ Warning: paused" : ""), value = true, viewDataKey = "angels_auto_sort" };
             section.AddToClassList("forge-card");
             bool scopeReady = false;
             try { AngelsAutoSort.ValidateScope(_sortFolder); scopeReady = _sortFirstParty && _sortPathsReviewed; } catch (Exception) { }
             SetupOutline(section, scopeReady); section.text += scopeReady ? " — Complete" : " — Incomplete"; _content.Add(section);
-            var instructions = new HelpBox("Information: choose a first-party import folder. Use Review and enable Codex organization to enable naming and sorting together. Each review records existing assets and drops pending work. New imports and assets moved into this approved folder are processed as soon as Unity and Codex finish their checks.", HelpBoxMessageType.Info);
+            var instructions = new HelpBox("Information: choose a first-party import folder. Use each operation’s own review button below. Each review records existing assets and drops pending work. New imports and assets moved into this approved folder are processed as soon as Unity and Codex finish their checks.", HelpBoxMessageType.Info);
             instructions.style.borderLeftColor = ForgeEditorTheme.Text; section.Add(instructions);
             string status = state.Settings.Enabled ? (state.Paused ? "Paused" : state.Active ? "Enabled" : "Waiting for Angels") : "Off";
             var statusBox = new HelpBox((state.Paused ? "Warning: " : "Information: ") + status + " — " + state.Detail +
@@ -60,12 +60,16 @@ namespace Geurts.GameForge.Angels.Editor
             foreach (var control in new VisualElement[] { folder, children, ownership, paths }) control.style.marginBottom = 8;
             var warning = new HelpBox("Warning: save or close dirty/untitled scenes before imports are sorted. Vendor/generated/special folders and Addressables are excluded. Missing destinations and collisions are skipped. A failed or paused batch needs a new explicit review; earlier moves remain.", HelpBoxMessageType.Warning);
             warning.style.borderLeftColor = ForgeEditorTheme.Warning; section.Add(warning);
-            if (_renameSource == ANGELS_NAMING_SOURCE.CODEX)
-            {
-                var combined = new Button(() => Action(() => AngelsAutoSort.EnableOrganization(_sortFolder, _sortRecursive, DraftRenameRules(), _sortFirstParty, _sortPathsReviewed) ? "Codex naming and organization enabled for new imports and incoming moves." : "Review cancelled; saved policy unchanged."))
-                    { text = "Review and enable Codex organization", name = "angels_organization_enable" };
-                combined.AddToClassList("angels-mutation"); section.Add(combined);
-            }
+            DrawIgnoreList(_content);
+            DrawAutoRename(_content, renameState);
+            section = new Foldout { text = "6. Reorganising", value = true, name = "angels_reorganising_section", viewDataKey = "angels_reorganising" };
+            section.AddToClassList("forge-card"); _content.Add(section);
+            section.Add(Wrapped("Move assets into their registered first-party folders while retaining filenames. Automatic sorting and the current-assets scan have separate actions."));
+            DrawAssetProgress(section, false);
+            var scanSort = new Button(() => Action(() => AngelsAssetBatch.ReorganiseCurrent(_sortFirstParty && _sortPathsReviewed) ? "Current first-party reorganisation requested." : "Review cancelled."))
+                { text = "Search first-party folders and reorganise current assets", name = "angels_reorganise_current" };
+            scanSort.AddToClassList("angels-mutation"); scanSort.SetEnabled(!AngelsAssetBatch.Running); section.Add(scanSort);
+            var cancelSort = new Button(() => AngelsAssetBatch.Cancel()) { text = "Cancel reorganisation batch", name = "angels_reorganise_cancel" }; cancelSort.SetEnabled(AngelsAssetBatch.Running && AngelsAssetBatch.InspectReorganising().Running); section.Add(cancelSort);
             var enable = new Button(() => Action(() => AngelsAutoSort.Enable(_sortFolder, _sortRecursive, _sortFirstParty, _sortPathsReviewed) ? "Saved automatic import policy. Existing assets remain in place." : "Enablement cancelled; saved policy unchanged."))
                 { text = state.Settings.Enabled ? "Review and enable with these settings" : "Review and enable automatic sorting", name = "angels_auto_sort_enable" };
             enable.AddToClassList("angels-mutation"); section.Add(enable);
@@ -78,7 +82,7 @@ namespace Geurts.GameForge.Angels.Editor
             }) { text = "Disable automatic sorting", name = "angels_auto_sort_disable" };
             disable.SetEnabled(state.Settings.Enabled); section.Add(disable);
             section.Add(new Button(() => { _tool = 0; Refresh(); }) { text = "Open project folder setup", name = "angels_auto_sort_folders" });
-            DrawAutoRename(section, renameState);
+
             var recent = new Foldout { text = "Recent automatic-import results (" + state.RecentResults.Length + ")", value = false, viewDataKey = "angels_auto_sort_results" };
             foreach (string result in state.RecentResults) recent.Add(Wrapped(result));
             if (state.RecentResults.Length == 0) recent.Add(Wrapped("No automatic import outcomes recorded. Enabling never moves existing assets."));
@@ -87,8 +91,8 @@ namespace Geurts.GameForge.Angels.Editor
 
         private void DrawAutoRename(VisualElement parent, AngelsAutoRenameStatus state)
         {
-            var section = new Foldout { text = "Automatic renaming" + (state.Paused ? " · ⚠ Warning: paused" : ""), value = true, viewDataKey = "angels_auto_rename" };
-            section.style.marginTop = 16;
+            var section = new Foldout { text = "5. Renaming" + (state.Paused ? " · ⚠ Warning: paused" : ""), name = "angels_renaming_section", value = true, viewDataKey = "angels_auto_rename" };
+            section.AddToClassList("forge-card"); section.style.marginTop = 16;
             parent.Add(section);
             string status = state.Enabled ? state.Paused ? "Paused" : state.Active ? "Enabled" : "Waiting for Angels" : "Off";
             var statusBox = new HelpBox((state.Paused ? "Warning: " : "Information: ") + status + " — " + state.Detail +
@@ -97,7 +101,7 @@ namespace Geurts.GameForge.Angels.Editor
                 "\nSaved naming category: " + state.Rules.Category + "; images: " + state.Rules.Images + "; audio: " + state.Rules.Audio + "; naming source: " + state.Rules.Source) : ""),
                 state.Paused ? HelpBoxMessageType.Warning : HelpBoxMessageType.Info) { name = "angels_auto_rename_status" };
             statusBox.style.borderLeftColor = state.Paused ? ForgeEditorTheme.Warning : ForgeEditorTheme.Border; section.Add(statusBox);
-            var information = new HelpBox("Information: Codex chooses Type, Category and Description for every eligible first-party non-code asset, including images and audio. Existing structured names are reviewed too when assets enter the folder. Prefab filenames and roots match. Scripts, vendor content and fixed contracts are preserved. Uncertain suggestions and collisions are reported in Recent results.", HelpBoxMessageType.Info);
+            var information = new HelpBox("Information: Codex chooses Type, Category and Description for every eligible first-party non-code asset, including images and audio. Existing structured names are reviewed too when assets enter the folder. Prefab filenames and roots match. Scripts, vendor content and fixed contracts are preserved. Every eligible file gets a best estimate. Uncertain estimates are labelled; occupied names receive a stable asset-identity suffix.", HelpBoxMessageType.Info);
             information.style.borderLeftColor = ForgeEditorTheme.Text; section.Add(information);
             var source = new EnumField("Choose asset names using", _renameSource) { name = "angels_rename_source" };
             source.RegisterValueChangedCallback(evt => { _renameSource = (ANGELS_NAMING_SOURCE)evt.newValue; _sortPathsReviewed = false; Refresh(); });
@@ -113,6 +117,11 @@ namespace Geurts.GameForge.Angels.Editor
             foreach (var control in new VisualElement[] { category, images, audio }) control.style.marginBottom = 8;
             }
 
+            DrawAssetProgress(section, true);
+            var scanRename = new Button(() => Action(() => AngelsAssetBatch.RenameCurrent(DraftRenameRules(), _sortFirstParty && _sortPathsReviewed) ? "Current first-party renaming requested." : "Review cancelled."))
+                { text = "Search first-party folders and rename current assets", name = "angels_rename_current" };
+            scanRename.AddToClassList("angels-mutation"); scanRename.SetEnabled(!AngelsAssetBatch.Running && _renameSource == ANGELS_NAMING_SOURCE.CODEX); section.Add(scanRename);
+            var cancelRename = new Button(() => AngelsAssetBatch.Cancel()) { text = "Cancel renaming batch", name = "angels_rename_cancel" }; cancelRename.SetEnabled(AngelsAssetBatch.Running && AngelsAssetBatch.InspectRenaming().Running); section.Add(cancelRename);
             var rules = DraftRenameRules();
             try { rules.Validate(); }
             catch (Exception error)
@@ -134,6 +143,23 @@ namespace Geurts.GameForge.Angels.Editor
             }) { text = "Disable automatic renaming", name = "angels_auto_rename_disable" };
             disable.SetEnabled(state.Enabled); section.Add(disable);
         }
+        private void DrawIgnoreList(VisualElement parent)
+        {
+            var section = new Foldout { text = "4. Ignore list", name = "angels_ignore_section", value = true, viewDataKey = "angels_asset_ignores" }; section.AddToClassList("forge-card"); parent.Add(section);
+            section.Add(Wrapped("Ignored folders include all descendants. Individual assets and folders are excluded from both operations. Save changes before reviewing automatic enablement or starting a scan."));
+            _ignoreDraft ??= AngelsAssetIgnores.Load(); _ignoreTree ??= PropertyTree.Create(_ignoreDraft);
+            section.Add(new IMGUIContainer(() => { _theme ??= new ForgeEditorTheme(); using (_theme.Scope()) _ignoreTree?.Draw(false); }) { name = "angels_ignore_authoring" });
+            var save = new Button(() => Action(() => { _ignoreDraft.Save(); return "Ignore list saved. Review automatic enablement again if enabled."; })) { text = "Save ignore list", name = "angels_ignore_save" }; save.AddToClassList("angels-mutation"); section.Add(save);
+            if (_ignoreDraft.Missing.Length > 0) section.Add(Wrapped(_ignoreDraft.Missing.Length + " missing asset identities are retained in the saved exclusions."));
+        }
+        private void DrawAssetProgress(VisualElement parent, bool renaming)
+        {
+            var state = renaming ? AngelsAssetBatch.InspectRenaming() : AngelsAssetBatch.InspectReorganising();
+            var progress = new ProgressBar { lowValue = 0, highValue = 100, value = state.Percentage, title = state.Percentage.ToString("0") + "% — " + state.Completed + " / " + state.Total + " assets", name = renaming ? "angels_rename_progress" : "angels_reorganise_progress" };
+            progress.style.height = 40; progress.style.minHeight = 40; progress.style.marginTop = 12; progress.style.marginBottom = 12; parent.Add(progress);
+            parent.Add(Wrapped(state.Detail));
+            var results = new Foldout { text = "Current-assets results (" + state.Results.Length + ")", value = false }; foreach (string result in state.Results) results.Add(Wrapped(result)); parent.Add(results);
+        }
         private AngelsRenameRules DraftRenameRules() => new AngelsRenameRules { Category = _renameCategory, Images = _renameImages, Audio = _renameAudio,
             Source = _renameSource, CodexExecutable = _renameCodex, CodexContext = _renameContext };
         private void DrawCodexNaming(VisualElement parent)
@@ -141,7 +167,7 @@ namespace Geurts.GameForge.Angels.Editor
             var section = new Foldout { text = "1. Codex setup and game context", value = true, viewDataKey = "angels_codex_naming" };
             section.AddToClassList("forge-card");
             SetupOutline(section, _codexConnected, _codexChecking); parent.Add(section);
-            var warning = new HelpBox("Warning: Codex receives bounded asset evidence, images when available, audio clip metadata, Commandments and the primary game document through your existing sign-in. This uses account usage. It chooses Type, Category and Description; confident suggestions apply automatically after review. Audio is not listened to or transcribed; animation is not played. Uncertain identities remain visible in Recent results.", HelpBoxMessageType.Warning);
+            var warning = new HelpBox("Warning: Codex receives bounded asset evidence, images when available, audio clip metadata, Commandments and the primary game document through your existing sign-in. This uses account usage. It chooses Type, Category and Description; best estimates apply automatically after review. Audio is not listened to or transcribed; animation is not played. Uncertain identities receive a labelled best estimate in Recent results.", HelpBoxMessageType.Warning);
             warning.style.borderLeftColor = ForgeEditorTheme.Warning; section.Add(warning);
             // Retain the same target/tree across status refreshes so Odin group contexts and authored drafts survive.
             _codexDraft ??= new AngelsCodexSetup();

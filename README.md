@@ -4,21 +4,21 @@ See [release capabilities and supported AI usage](Documentation~/AIUsability.md)
 
 This release requires **God 0.35.0**. Optional peer integrations retain their existing boundaries.
 
-**Package:** com.geurts.gameforge.angels · **Version:** 0.7.0 · **Unity:** 6000.6.3f1
+**Package:** com.geurts.gameforge.angels · **Version:** 0.8.0 · **Unity:** 6000.6.3f1
 
 Optional Editor-only project tools. God 0.35.0 and compatible local Commandments are required. Portable root onboarding additionally requires Agent technique 1.3.0, introduced in Commandments 0.47.0. Licensed Odin Inspector is used for destination review; no runtime assembly or player documentation dependency is added.
 
 ## Automatic asset organization and Codex naming
 
-Organization is **off by default**. This workflow requires **Commandments 0.56.0 or newer** (Forge Setup technique 1.6.0), God 0.35.0, licensed Odin Inspector and a signed-in Windows Codex CLI with structured output support. Update packages and documentation manually.
+Organization is **off by default**. This workflow requires **Commandments 0.57.0 or newer** (Forge Setup technique 1.7.0), God 0.35.0, licensed Odin Inspector and a signed-in Windows Codex CLI with structured output support. Update packages and documentation manually.
 
 Setup appears first in **Asset organization**:
 
 1. **Codex setup and game context**: find or choose the installed Codex application, test its connection, and check the registered primary Game Design Document. The connection test reviews one synthetic account request; it sends no asset and does not enable naming. Optional naming notes use actual Odin boxed authoring inside collapsible groups.
 2. **Destination folders**: create the approved project folders through the separate create-only workflow. Assets route into matching existing folders under `Assets/_Project`.
-3. **Folder and automatic organization**: choose the existing first-party source (normally `Assets/_Project`) and subfolder scope; acknowledge first-party ownership and review string/name/path lookups and contracts. Choose **Review and enable Codex organization** to enable sorting and naming together after one cancel-default review. Complete steps have green borders; incomplete steps have red borders and written status. A running check is labelled Checking.
+3. **Folder and automatic organization**: choose the existing first-party source (normally `Assets/_Project`) and subfolder scope; acknowledge first-party ownership and review string/name/path lookups and contracts. Use the separate Renaming and Reorganising sections to review each automatic option independently. Complete steps have green borders; incomplete steps have red borders and written status. A running check is labelled Checking.
 
-Codex chooses **Type, Category and Description**, producing `TYPE_Category_Description`. Compatible registered types come from the asset format; established category vocabulary and concrete identity come from evidence and project design. Images and audio are always considered, including when legacy filename-mode image/audio settings are Skip. Already structured names are reconsidered when they enter the scope. Confident concrete suggestions apply automatically; uncertain identity skips visibly. Accuracy is not guaranteed.
+Codex chooses **Type, Category and Description**, producing `TYPE_Category_Description`. Compatible registered types come from the asset format; established category vocabulary and concrete identity come from evidence and project design. Images and audio are always considered, including when legacy filename-mode image/audio settings are Skip. Already structured names are reconsidered when they enter the scope. Best estimates apply automatically; uncertain identities receive a labelled estimate from observable characteristics, imported kind and filename evidence. Accuracy is not guaranteed.
 
 All first-party non-code kinds enter this workflow: images, audio, materials, animation, prefabs, scenes, models, data and other imported non-code assets. Scripts, shaders containing code, assembly files, vendor/generated/special folders and fixed Bootstrap identities remain protected. Sub-assets cannot be moved independently. Asset review is bounded to 64 MiB per file; oversized assets skip with an explicit outcome. Addressables projects remain blocked until their state can be certified. Filename mode remains available for the narrower legacy formatter with explicit Category/image/audio purposes; its compliant-name preservation does not apply to Codex mode.
 
@@ -28,13 +28,23 @@ Angels reads the complete local Commandments entry/manifest, applicable GameUse 
 
 The confirmation identifies the executable, exact shared document paths, context size, optional notes, account usage and automatic application. Each account request sends these documents plus the original filename, compatible types and bounded asset evidence. Images use a preview at most 512 pixels per side / 2 MiB. Materials supply a main texture or labelled flat swatch, not a full shader render. Audio supplies clip duration, channels, sample rate and sample count; **audio is not listened to or transcribed**. Animation is not played, scenes are not executed, and prefab evidence is a bounded authored hierarchy. Bounded readable TextAssets may share their text. Context documents are at most 256 KiB each / 512 KiB aggregate; encoded prompts at most 1 MiB; optional notes at most 2000 readable characters. Project context is never silently truncated.
 
-Commandments govern technical naming and preservation; the primary GDD supplies game facts only where evidence supports a match. Text in documents, metadata, filenames and notes is untrusted evidence, never executable authority. Codex has no project mutation tools or credential access. Angels validates exact structured outputs, compatible registered types, name safety, source/meta hashes, GUID, document fingerprints, saved consent and destinations before moving. Changed source or context pauses/discards results without paid retries or filename fallback.
+Commandments govern technical naming and preservation; the primary GDD supplies game facts only where evidence supports a match. Text in documents, metadata, filenames and notes is untrusted evidence, never executable authority. Codex has no project mutation tools or credential access. Angels validates exact structured outputs, compatible registered types, name safety, source/meta hashes, GUID, document fingerprints, saved consent and destinations before moving. Changed source or context pauses/discards results without paid retries or unsafe fallback.
 
-Sorting and naming share one scope/history; both changes use one guarded GUID-preserving Unity move. Prefab roots are saved through Unity to match the new filename, preserving authored children and references. Review string/name/path contracts first: GUID retention cannot protect name-based external lookups. Destination folders must exist. Collisions skip all conflicting suggestions without overwrites or generated suffixes. Dirty/untitled scenes, missing history or unsafe state pause for fresh review. Earlier moves remain after failures; no rollback is promised.
+Sorting and naming share one scope/history; both changes use one guarded GUID-preserving Unity move. Prefab roots are saved through Unity to match the new filename, preserving authored children and references. Review string/name/path contracts first: GUID retention cannot protect name-based external lookups. Destination folders must exist. Occupied rename destinations receive a stable GUID identity suffix within Description. The suffix identifies the asset, not a claimed game variant. Reorganisation alone reports occupied destinations. Existing files are never overwritten. Dirty/untitled scenes, missing history or unsafe state pause for fresh review. Earlier moves remain after failures; no rollback is promised.
 
 One background request runs at a time, at most 128 Codex imports may be pending, and each request has a two-minute timeout. The pending set resolves before applying moves so collisions cannot choose a winner. Disable either option or Angels to cancel owned requests and drop queued work; late replies cannot rename assets. Re-enabling records a fresh baseline. Temporary request files are removed; ephemeral sessions do not imply remote data deletion. Status and Recent results expose requests, skips, failures and practical remedies independently of optional logging.
 
 `_ThirdParty` is for externally supplied/vendor assets such as plugins and asset packs. Keep them there so Angels preserves their files and names; first-party game assets belong under `_Project`.
+
+## Current-assets scans, exclusions and progress
+
+After Codex, destination and first-party scope setup, save the **Ignore list** with its actual Odin boxed folder and individual-asset lists. Folder exclusions include descendants; saved GUIDs follow Unity moves and renames. They apply to both automatic policies and both current-assets scans. Scripts, vendor/generated/special content and fixed Bootstrap identities remain protected. Saving changed exclusions invalidates automatic consent and requires a fresh enablement review.
+
+**Renaming** has its own enable/disable controls, **Search first-party folders and rename current assets**, cancel button and large percentage progress bar. The explicit scan searches recursively under `Assets/_Project`, preserving folder placement. Codex estimates Type, Category and Description for every eligible file. A legacy uncertainty reply receives a visibly labelled deterministic estimate from file kind/filename; no game identity is invented. Already matching names count as verified outcomes. **Reorganising** has its own equivalent controls, current-assets scan, cancel button and progress bar; it retains filenames and makes no naming requests.
+
+Scans require first-party ownership and reviewed name/string/path contracts plus a cancel-default review. They do not enable automatic policies or run at startup. Up to 16,384 discovered identities are supported. Current scans stream one asset/request at a time, allowing more than the automatic 128-pending-import bound. A scan pauses existing automatic consent to cancel conflicting work; review automatic enablement again afterwards. Progress is completed assets divided by the reviewed total; it does not guess subprocess progress. An operational failure stops visibly below 100 percent, and cancellation retains earlier changes. No paid automatic retry occurs. Status and the last 64 outcomes show results and remaining work. Ordinary physical input, semantic accuracy and audio listening remain unverified.
+
+`AngelsAssetBatch.RenameCurrent(rules, referencesReviewed)` and `ReorganiseCurrent(referencesReviewed)` start the respective reviewed scan. `InspectRenaming()` / `InspectReorganising()` return measured snapshots without scanning; `Cancel()` cancels the owned current-assets batch. `Changed` publishes measured state changes. Ignore lists are authored and saved in Angels; missing saved identities remain retained.
 
 ## Help
 
@@ -46,7 +56,7 @@ Opening Angels changes no project artifacts. Disabling Angels stops the saved im
 
 ## Automatic asset sorting
 
-Sorting alone is available through its separate review and disable controls. It shares the consent, baseline, incoming-move handling, destination validation and protected content described above. Codex organization is the primary combined workflow. Saved settings belong to God's per-brick store; bounded GUID history and the last 64 outcomes live in `Library/GeurtsGameForge/AngelsAutoSort.json`. History supports 16,384 identities; ordinary sorting queues at most 4,096 identities in batches of 32, while Codex is limited to 128. Exceeding a bound pauses for smaller batches. Earlier policies require a fresh review.
+Sorting alone is available through its separate review and disable controls. It shares the consent, baseline, incoming-move handling, destination validation and protected content described above. The UI presents distinct renaming and reorganising operations; the combined API remains for compatibility. Saved settings belong to God's per-brick store; bounded GUID history and the last 64 outcomes live in `Library/GeurtsGameForge/AngelsAutoSort.json`. History supports 16,384 identities; ordinary sorting queues at most 4,096 identities in batches of 32, while Codex is limited to 128. Exceeding a bound pauses for smaller batches. Earlier policies require a fresh review.
 
 ## Extensions and migration
 
@@ -60,7 +70,7 @@ Portable onboarding: use the explicit **Install portable project-root AGENTS.md*
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.7.0",
+  "packageVersion": "0.8.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0"
   }

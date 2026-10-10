@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0
+
+Separate renaming and reorganising sections, explicit recursive first-party current-assets scans, GUID-backed folder/asset ignore lists and large measured percentage bars. Codex always estimates eligible names, with labelled uncertain evidence and stable identity suffixes for collisions. Current scans stream beyond 128 files without enabling automatic policies. Cancellation and operational failures retain earlier changes and show remaining work.
+
+
 ## 0.7.0
 
 Codex now chooses Type, Category and Description for all eligible first-party non-code assets, including images and audio. Incoming user moves and moved-folder descendants enter the deferred pipeline; scripts/vendor files remain protected. Combined reviewed enablement, setup-first green/red readiness and real Odin authoring boxes improve setup. Prefab root names follow filenames through Unity. Context/evidence drift, collisions, uncertainty and account safeguards remain enforced.

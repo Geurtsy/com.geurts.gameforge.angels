@@ -27,7 +27,7 @@ namespace Geurts.GameForge.Angels.Editor
         internal AngelsRenameRules Copy() => new AngelsRenameRules { Category = Category, Images = Images, Audio = Audio,
             Source = Source, CodexExecutable = CodexExecutable, CodexContext = CodexContext };
         internal string Identity => Category + "|" + (int)Images + "|" + (int)Audio + (Source == ANGELS_NAMING_SOURCE.FILENAME ? "" :
-            "|semantic_segments_v2|" + (int)Source + "|" + (CodexExecutable ?? "").Length + ":" + CodexExecutable + "|" + (CodexContext ?? "").Length + ":" + CodexContext);
+            "|estimated_segments_v3|" + (int)Source + "|" + (CodexExecutable ?? "").Length + ":" + CodexExecutable + "|" + (CodexContext ?? "").Length + ":" + CodexContext);
         internal void Validate()
         {
             if (Source != ANGELS_NAMING_SOURCE.CODEX && (Category == null || !Regex.IsMatch(Category, @"^[A-Z][A-Za-z0-9]*$") || Placeholder(Category)))
@@ -104,8 +104,8 @@ namespace Geurts.GameForge.Angels.Editor
             var match = Regex.Match(text, @"(?m)^\*\*Version:\*\* (?<value>\d+\.\d+\.\d+)\r?$");
             if (!match.Success || !Version.TryParse(match.Groups["value"].Value, out var version) || version < new Version(1, 2, 0))
                 throw new InvalidOperationException("Update local Commandments to 0.49.0 or newer: automatic renaming requires Forge Setup technique 1.2.0.");
-            if (codex && version < new Version(1, 6, 0))
-                throw new InvalidOperationException("Update local Commandments to 0.56.0 or newer: Codex classification requires Forge Setup technique 1.6.0.");
+            if (codex && version < new Version(1, 7, 0))
+                throw new InvalidOperationException("Update local Commandments to 0.57.0 or newer: Codex classification requires Forge Setup technique 1.7.0.");
             string naming = CommandmentsIntegration.ReadLocalDocument("GeurtsTechniques/GeurtsNamingTechnique.md");
             if (!naming.Contains("TYPE_Category_Description")) throw new InvalidOperationException("Compatible local Naming guidance is required.");
         }

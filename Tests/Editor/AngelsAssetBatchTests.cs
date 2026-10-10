@@ -1,0 +1,77 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Geurts.GameForge.Angels.Editor;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine.TestTools;
+
+namespace Geurts.GameForge.Angels.Tests
+{
+    public sealed partial class AngelsAutoSortTests
+    {
+        private void UsePrimaryScope()
+        {
+            string target = "Assets/_Project/AngelsBatch_" + _suffix; Assert.That(AssetDatabase.MoveAsset(_source, target), Is.Empty); _source = target; _scene = _source + "/SCN_AutoSort_Fixture.unity";
+        }
+        private void IgnoreOutsideTestScope() => AngelsAutoSort.SaveIgnores(AssetDatabase.FindAssets("", new[] { "Assets/_Project" }).Where(guid => { string p = AssetDatabase.GUIDToAssetPath(guid); return !AssetDatabase.IsValidFolder(p) && (!p.StartsWith(_source + "/", StringComparison.Ordinal) || p == _scene); }).ToArray());
+        private IEnumerator FinishAssetBatch()
+        {
+            double limit = EditorApplication.timeSinceStartup + 30;
+            while (AngelsAssetBatch.Running && EditorApplication.timeSinceStartup < limit) { AngelsAssetBatch.Tick(); yield return null; }
+            Assert.That(AngelsAssetBatch.Running, Is.False); Assert.That(AngelsAssetBatch.InspectRenaming().Failed + AngelsAssetBatch.InspectReorganising().Failed, Is.Zero);
+        }
+        /// <summary>Explicit scan renames existing files in place without turning on either import option and retains exact metadata bytes.</summary>
+        [UnityTest] public IEnumerator CurrentScanRenamesInPlaceAndMeasuresCompletion()
+        {
+            UsePrimaryScope();
+            string path = Icon(), guid = AssetDatabase.AssetPathToGUID(path); byte[] meta = File.ReadAllBytes(path + ".meta"); IgnoreOutsideTestScope();
+            AngelsCodexNaming.TransportForTests = (_, __) => Task.FromResult(GoodReply());
+            Assert.That(AngelsAssetBatch.RenameCurrent(CodexRules(), true), Is.True); Assert.That(AngelsAssetBatch.InspectRenaming().Total, Is.EqualTo(1));
+            yield return FinishAssetBatch(); string target = AssetDatabase.GUIDToAssetPath(guid);
+            Assert.That(Path.GetDirectoryName(target), Is.EqualTo(Path.GetDirectoryName(path))); Assert.That(target, Does.EndWith("TEX_UserInterface_GreenTriangle.png"));
+            Assert.That(File.ReadAllBytes(target + ".meta"), Is.EqualTo(meta)); Assert.That(AngelsAssetBatch.InspectRenaming().Percentage, Is.EqualTo(100));
+            Assert.That(AngelsAutoRename.Inspect().Enabled || AngelsAutoSort.Inspect().Settings.Enabled, Is.False);
+        }
+        /// <summary>Folder exclusions are recursive and follow folder moves; individual exclusions follow GUIDs.</summary>
+        [Test] public void IgnoreIdentitiesFollowMovesAndRespectFolderBoundaries()
+        {
+            CreateFolder(_source + "/Ignored"); CreateFolder(_source + "/IgnoredSibling"); string file = Material(_source + "/Ignored"); string sibling = Material(_source + "/IgnoredSibling");
+            string folderGuid = AssetDatabase.AssetPathToGUID(_source + "/Ignored"), assetGuid = AssetDatabase.AssetPathToGUID(sibling);
+            AngelsAutoSort.SaveIgnores(new[] { folderGuid, assetGuid }); Assert.That(AngelsAutoSort.Ignored(file), Is.True); Assert.That(AngelsAutoSort.Ignored(_source + "/IgnoredSibling/other.mat"), Is.False);
+            Assert.That(AssetDatabase.MoveAsset(_source + "/Ignored", _source + "/MovedIgnore"), Is.Empty); Assert.That(AngelsAutoSort.Ignored(_source + "/MovedIgnore/" + Path.GetFileName(file)), Is.True);
+            Assert.That(AngelsAutoSort.Ignored(sibling), Is.True);
+        }
+        /// <summary>Reorganisation never sends naming requests or changes filenames.</summary>
+        [UnityTest] public IEnumerator CurrentReorganisationRetainsNamesAndHasIndependentProgress()
+        {
+            UsePrimaryScope();
+            string path = Material(), guid = AssetDatabase.AssetPathToGUID(path); IgnoreOutsideTestScope(); int calls = 0;
+            AngelsCodexNaming.TransportForTests = (_, __) => { calls++; return Task.FromResult(GoodReply()); };
+            Assert.That(AngelsAssetBatch.ReorganiseCurrent(true), Is.True); yield return FinishAssetBatch();
+            Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo("Assets/_Project/Materials/" + Path.GetFileName(path))); Assert.That(calls, Is.Zero);
+            Assert.That(AngelsAssetBatch.InspectReorganising().Percentage, Is.EqualTo(100));
+        }
+        /// <summary>Cancellation cannot apply a late reply or silently finish the outstanding queue.</summary>
+        [UnityTest] public IEnumerator CurrentRenameCancellationDropsLateReply()
+        {
+            UsePrimaryScope();
+            string path = Icon(), guid = AssetDatabase.AssetPathToGUID(path); IgnoreOutsideTestScope(); var reply = new TaskCompletionSource<AngelsCodexReply>();
+            AngelsCodexNaming.TransportForTests = (_, __) => reply.Task; Assert.That(AngelsAssetBatch.RenameCurrent(CodexRules(), true), Is.True); AngelsAssetBatch.Tick();
+            AngelsAssetBatch.Cancel(); reply.SetResult(GoodReply()); yield return null; AngelsAssetBatch.Tick();
+            Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(path)); Assert.That(AngelsAssetBatch.InspectRenaming().Completed, Is.Zero); Assert.That(AngelsAssetBatch.InspectRenaming().Detail, Does.Contain("Cancelled"));
+        }
+        /// <summary>A current scan streams more than 128 assets through one request at a time instead of failing the automatic queue bound.</summary>
+        [UnityTest] public IEnumerator CurrentScanStreamsBeyondImportQueueLimit()
+        {
+            UsePrimaryScope();
+            for (int i = 0; i < 130; i++) Material(name: "raw" + i + _suffix); IgnoreOutsideTestScope(); int calls = 0;
+            AngelsCodexNaming.TransportForTests = (input, _) => { calls++; return Task.FromResult(GoodReply("ImportedMaterial", "MAT", "Project")); };
+            Assert.That(AngelsAssetBatch.RenameCurrent(CodexRules(), true), Is.True); Assert.That(AngelsAssetBatch.InspectRenaming().Total, Is.EqualTo(130)); yield return FinishAssetBatch();
+            Assert.That(calls, Is.EqualTo(130)); Assert.That(AngelsAssetBatch.InspectRenaming().Completed, Is.EqualTo(130)); Assert.That(AngelsAssetBatch.InspectRenaming().Percentage, Is.EqualTo(100));
+        }
+    }
+}

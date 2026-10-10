@@ -25,6 +25,8 @@ namespace Geurts.GameForge.Angels.Editor
         private Geurts.GameForge.God.BrickRegistry _registry;
         private ForgeEditorTheme _theme;
         private PropertyTree _moveTree;
+        private AngelsAssetIgnores _ignoreDraft;
+        private PropertyTree _ignoreTree;
         private AssetReview _review;
         private readonly AngelsSetupProvider _provider = new AngelsSetupProvider();
         private string _gitDetail = "Inspect Git to determine executable and repository state.";
@@ -53,16 +55,16 @@ namespace Geurts.GameForge.Angels.Editor
         {
             _lifetime = new CancellationTokenSource();
             BindRegistry();
-            AngelsOperations.Changed += ScheduleRefresh; CommandmentsIntegration.Changed += ScheduleRefresh; AngelsAutoSort.Changed += ScheduleRefresh;
+            AngelsOperations.Changed += ScheduleRefresh; CommandmentsIntegration.Changed += ScheduleRefresh; AngelsAutoSort.Changed += ScheduleRefresh; AngelsAssetBatch.Changed += ScheduleRefresh;
             EditorApplication.projectChanged += ScheduleRefresh;
         }
         private void OnDisable()
         {
-            AngelsOperations.Changed -= ScheduleRefresh; CommandmentsIntegration.Changed -= ScheduleRefresh; AngelsAutoSort.Changed -= ScheduleRefresh;
+            AngelsOperations.Changed -= ScheduleRefresh; CommandmentsIntegration.Changed -= ScheduleRefresh; AngelsAutoSort.Changed -= ScheduleRefresh; AngelsAssetBatch.Changed -= ScheduleRefresh;
             EditorApplication.projectChanged -= ScheduleRefresh; EditorApplication.delayCall -= Refresh;
             if (_registry != null) _registry.Changed -= ScheduleRefresh; _registry = null;
             _lifetime?.Cancel(); _lifetime?.Dispose(); _lifetime = null;
-            _moveTree?.Dispose(); _moveTree = null; _codexTree?.Dispose(); _codexTree = null;
+            _ignoreTree?.Dispose(); _ignoreTree = null; _moveTree?.Dispose(); _moveTree = null; _codexTree?.Dispose(); _codexTree = null;
             if (_review) DestroyImmediate(_review); _review = null;
             _theme?.Dispose(); _theme = null;
         }

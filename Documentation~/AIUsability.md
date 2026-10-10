@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Angels
 
-Release 0.7.0. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.8.0. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -47,13 +47,23 @@ The [owner adapter](../Editor/AngelsAutomationProvider.cs) defines the supported
 
 ## Automatic import policy and Codex setup
 
-See [the setup-first workflow, data sharing and safeguards](../README.md#automatic-asset-organization-and-codex-naming). Commandments 0.56.0 / Forge Setup 1.6.0 are required. `AngelsAutoSort.EnableOrganization(sourceFolder, includeSubfolders, rules, firstPartyConfirmed, referencesReviewed)` reviews and saves both sorting and CODEX naming atomically. `AngelsAutoSort.Enable` and `AngelsAutoRename.Enable` remain supported for separate options, sharing one baseline, scope and guarded move. Disable drops queued work; no catch-up scan occurs. New imports and incoming user moves (including folder descendants) are eligible; existing baseline assets, reimports, scripts and vendor content are preserved.
+See [the setup-first workflow, data sharing and safeguards](../README.md#automatic-asset-organization-and-codex-naming). Commandments 0.57.0 / Forge Setup 1.7.0 are required. `AngelsAutoSort.EnableOrganization(sourceFolder, includeSubfolders, rules, firstPartyConfirmed, referencesReviewed)` reviews and saves both sorting and CODEX naming atomically. `AngelsAutoSort.Enable` and `AngelsAutoRename.Enable` remain supported for separate options, sharing one baseline, scope and guarded move. Disable drops queued work; no catch-up scan occurs. New imports and incoming user moves (including folder descendants) are eligible; existing baseline assets, reimports, scripts and vendor content are preserved.
 
-`AngelsAutoRename.Inspect()` returns detached status/settings. `PreviewName` performs no account request: FILENAME formats its narrower supported kinds using explicit Category/Images/Audio; CODEX requires asynchronous evidence. CODEX chooses all three segments and considers every first-party non-code kind, including images/audio regardless of legacy Skip settings. Uncertain identities skip visibly. Prefab root/filename correspondence uses Unity's prefab owner API; GUIDs and representative references are verified separately.
+`AngelsAutoRename.Inspect()` returns detached status/settings. `PreviewName` performs no account request: FILENAME formats its narrower supported kinds using explicit Category/Images/Audio; CODEX requires asynchronous evidence. CODEX chooses all three segments and considers every first-party non-code kind, including images/audio regardless of legacy Skip settings. Every eligible file receives a best estimate; uncertainty is labelled in results. Prefab root/filename correspondence uses Unity's prefab owner API; GUIDs and representative references are verified separately.
 
 `AngelsCodexNaming.FindExecutable()` reads installed Windows paths. Await `CheckConnectionAsync(executable, cancellation)` for a separately reviewed synthetic account request; the result has Connected, Cancelled and Detail. Neither inspection nor connection checking enables naming. No credential storage, automatic installation, runtime AI or mandatory peer is added.
 
 `InspectProjectContext()` returns Ready, CommandmentsVersion, PrimaryDocument, DocumentCount, Utf8Bytes and Detail after reading local entry/manifest-selected GameUse owners and the declared primary GDD. No account request, asset/supporting-document scan or file changes occur. Context and asset snapshots are rechecked after inference and before moves. Images send bounded previews; audio sends filename/clip metadata and is not listened to or transcribed. Other assets send bounded metadata and applicable text/hierarchy evidence. Actual visible Odin boxes and green Complete/red Incomplete setup steps are part of this release; rendered evidence and remaining limits are recorded separately.
+
+## Current-assets scans, exclusions and progress
+
+After Codex, destination and first-party scope setup, save the **Ignore list** with its actual Odin boxed folder and individual-asset lists. Folder exclusions include descendants; saved GUIDs follow Unity moves and renames. They apply to both automatic policies and both current-assets scans. Scripts, vendor/generated/special content and fixed Bootstrap identities remain protected. Saving changed exclusions invalidates automatic consent and requires a fresh enablement review.
+
+**Renaming** has its own enable/disable controls, **Search first-party folders and rename current assets**, cancel button and large percentage progress bar. The explicit scan searches recursively under `Assets/_Project`, preserving folder placement. Codex estimates Type, Category and Description for every eligible file. A legacy uncertainty reply receives a visibly labelled deterministic estimate from file kind/filename; no game identity is invented. Already matching names count as verified outcomes. **Reorganising** has its own equivalent controls, current-assets scan, cancel button and progress bar; it retains filenames and makes no naming requests.
+
+Scans require first-party ownership and reviewed name/string/path contracts plus a cancel-default review. They do not enable automatic policies or run at startup. Up to 16,384 discovered identities are supported. Current scans stream one asset/request at a time, allowing more than the automatic 128-pending-import bound. A scan pauses existing automatic consent to cancel conflicting work; review automatic enablement again afterwards. Progress is completed assets divided by the reviewed total; it does not guess subprocess progress. An operational failure stops visibly below 100 percent, and cancellation retains earlier changes. No paid automatic retry occurs. Status and the last 64 outcomes show results and remaining work. Ordinary physical input, semantic accuracy and audio listening remain unverified.
+
+`AngelsAssetBatch.RenameCurrent(rules, referencesReviewed)` and `ReorganiseCurrent(referencesReviewed)` start the respective reviewed scan. `InspectRenaming()` / `InspectReorganising()` return measured snapshots without scanning; `Cancel()` cancels the owned current-assets batch. `Changed` publishes measured state changes. Ignore lists are authored and saved in Angels; missing saved identities remain retained.
 
 ## Compile-checked example
 
@@ -112,7 +122,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.7.0",
+  "packageVersion": "0.8.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0"
   }

@@ -1,0 +1,140 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Geurts.GameForge.God.Editor;
+using UnityEditor;
+
+namespace Geurts.GameForge.Angels.Editor
+{
+    /// <summary>Measured outcomes of an explicitly requested current-assets batch.</summary>
+    public sealed class AngelsAssetProgress
+    {
+        public bool Running { get; internal set; }
+        public int Total { get; internal set; }
+        public int Completed { get; internal set; }
+        public int Failed { get; internal set; }
+        public float Percentage => Total == 0 ? 0 : 100f * Completed / Total;
+        public string Detail { get; internal set; } = "No current-assets batch requested.";
+        public string[] Results { get; internal set; } = Array.Empty<string>();
+        internal AngelsAssetProgress Copy() => (AngelsAssetProgress)MemberwiseClone();
+    }
+
+    /// <summary>Explicit recursive first-party scans. Renaming preserves folders; reorganising preserves filenames.</summary>
+    /// <remarks>Help: finish setup and review name/path lookups, save exclusions, then use the respective scan button.
+    /// One asset completes at a time; progress counts outcomes, including visible failures. Cancel retains earlier changes.
+    /// No scan starts on opening, enablement, reload or startup. Requests are not retried automatically.</remarks>
+    public static class AngelsAssetBatch
+    {
+        private static readonly AngelsAssetProgress Rename = new AngelsAssetProgress(), Sort = new AngelsAssetProgress();
+        private static CancellationTokenSource _cancel;
+        private static Queue<string> _pending;
+        private static AngelsAssetProgress _state;
+        private static AngelsRenameRules _rules;
+        private static string[] _ignores;
+        private static string _guidance, _context;
+        private static Task<AngelsCodexReply> _task;
+        private static AngelsCodexInput _input;
+        private static readonly List<string> Results = new List<string>();
+        /// <summary>Whether either explicit batch owns the asset queue.</summary>
+        public static bool Running => _state?.Running == true;
+        /// <summary>Returns detached measured rename progress; never scans or sends requests.</summary>
+        public static AngelsAssetProgress InspectRenaming() => !Running && AngelsAutoRename.Inspect().Enabled && AngelsAutoSort.ImportProgress.Running ? AngelsAutoSort.ImportProgress : Rename.Copy();
+        /// <summary>Returns detached measured reorganisation progress; never scans or sends requests.</summary>
+        public static AngelsAssetProgress InspectReorganising() => !Running && AngelsAutoSort.Inspect().Settings.Enabled && AngelsAutoSort.ImportProgress.Running ? AngelsAutoSort.ImportProgress : Sort.Copy();
+        /// <summary>Notifies UI listeners when actual batch state changes.</summary>
+        public static event Action Changed;
+        /// <summary>Reviews and recursively scans current first-party project folders for Codex renaming in place.</summary>
+        /// <param name="rules">Reviewed Codex connection and optional vocabulary.</param>
+        /// <param name="referencesReviewed">Explicit name/string/path-reference acknowledgement.</param>
+        /// <returns>True when the reviewed batch begins; false when cancelled.</returns>
+        public static bool RenameCurrent(AngelsRenameRules rules, bool referencesReviewed) => Start(rules, referencesReviewed);
+        /// <summary>Reviews and recursively scans current first-party folders for type-based placement, retaining names.</summary>
+        /// <param name="referencesReviewed">Explicit string/path-reference acknowledgement.</param>
+        /// <returns>True when the reviewed batch begins; false when cancelled.</returns>
+        public static bool ReorganiseCurrent(bool referencesReviewed) => Start(null, referencesReviewed);
+        private static bool Start(AngelsRenameRules rules, bool reviewed)
+        {
+            AngelsOperations.RequireAvailable();
+            if (Running) throw new InvalidOperationException("Finish or cancel the current asset batch first.");
+            if (!reviewed) throw new InvalidOperationException("Review string/name/path lookups before scanning current assets.");
+            if (!AssetDatabase.IsValidFolder("Assets/_Project")) throw new InvalidOperationException("Create the primary first-party project folders first.");
+            if (rules != null) { rules.Validate(); if (rules.Source != ANGELS_NAMING_SOURCE.CODEX) throw new ArgumentException("Current-assets renaming uses Codex."); AngelsAssetNames.RequireGuidance(true); }
+            var ignores = AngelsAutoSort.ReadIgnores();
+            string[] all = AssetDatabase.FindAssets("", new[] { "Assets/_Project" });
+            if (all.Length > 16384) throw new InvalidOperationException("The first-party scan exceeds 16384 identities. Review a smaller project scope.");
+            string[] guids = all.Where(guid => Eligible(AssetDatabase.GUIDToAssetPath(guid), ignores)).OrderBy(guid => AssetDatabase.GUIDToAssetPath(guid), StringComparer.Ordinal).ToArray();
+            string guidance = AngelsAssetMoves.FingerprintWithNaming();
+            string context = rules == null ? "" : AngelsCodexProjectContext.Capture().Identity;
+            string detail = (rules == null ? "Reorganise " : "Rename ") + guids.Length + " eligible first-party files recursively within Assets/_Project.\nIgnored folders/assets, scripts, vendor files and fixed contracts are excluded.\n" +
+                (rules == null ? "Filenames are retained; registered destination folders must exist." : "Folders are retained. Codex estimates Type, Category and Description for every eligible file, including images and audio. This sends bounded Commandments, primary GDD and file evidence through your signed-in account. Uncertain legacy replies receive a labelled file-based estimate. Accuracy is not guaranteed.") +
+                "\nReview string/path/name references. GUIDs are retained. Earlier changes remain after cancellation/failure. No automatic retry. Ignore entries: " + ignores.Length;
+            if (!AngelsConfirmation.Confirm(rules == null ? "Review current-assets reorganisation" : "Review current-assets renaming", detail)) return false;
+            if (guidance != AngelsAssetMoves.FingerprintWithNaming() || context != (rules == null ? "" : AngelsCodexProjectContext.Capture().Identity) || !ignores.SequenceEqual(AngelsAutoSort.ReadIgnores())) throw new InvalidOperationException("Context or exclusions changed during review. Review again.");
+            AngelsAutoSort.PauseForCurrentBatch();
+            _state = rules == null ? Sort : Rename; _state.Total = guids.Length; _state.Completed = _state.Failed = 0; _state.Running = guids.Length > 0;
+            _state.Detail = guids.Length == 0 ? "No eligible first-party assets found." : "Starting current-assets batch."; _state.Results = Array.Empty<string>(); Results.Clear();
+            _rules = rules?.Copy(); _ignores = ignores; _guidance = guidance; _context = context; _pending = new Queue<string>(guids); _cancel = new CancellationTokenSource();
+            if (!Running) { _cancel.Dispose(); _cancel = null; }
+            if (Running) { EditorApplication.update -= Tick; EditorApplication.update += Tick; AssemblyReloadEvents.beforeAssemblyReload += Cancel; EditorApplication.quitting += Cancel; }
+            Notify(); return true;
+        }
+        internal static bool Eligible(string path, string[] ignores)
+        {
+            if (string.IsNullOrEmpty(path) || !path.StartsWith("Assets/_Project/", StringComparison.Ordinal) || AssetDatabase.IsValidFolder(path) || AngelsAutoSort.Ignored(path, ignores) || AngelsAssetMoves.ProtectedLocation(path)) return false;
+            if (path == BuildForgeSetup.BootScenePath || path == BuildForgeSetup.DevelopmentScenePath) return false;
+            try { AngelsAssetClassification.Types(path); return true; } catch (InvalidOperationException) { return false; }
+        }
+        private static void Consent()
+        {
+            _cancel.Token.ThrowIfCancellationRequested();
+            if (AngelsAssetMoves.FingerprintWithNaming() != _guidance || !AngelsAutoSort.ReadIgnores().SequenceEqual(_ignores) || _rules != null && AngelsCodexProjectContext.Capture().Identity != _context)
+                throw new InvalidOperationException("Guidance, game design or exclusions changed; request a new batch.");
+        }
+        internal static void Tick()
+        {
+            if (!Running || AngelsOperations.UnavailableReason != null) return;
+            try
+            {
+                Consent();
+                string guid = _pending.Peek(), path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!Eligible(path, _ignores)) { FinishAsset(path + ": excluded or changed since scan.", false); return; }
+                AngelsCodexName name = null;
+                if (_rules != null)
+                {
+                    if (_task == null) { _input = AngelsCodexNaming.Prepare(path, _rules); _task = AngelsCodexNaming.RequestAsync(_input, _cancel.Token); _state.Detail = "Estimating " + Path.GetFileName(path); Notify(); return; }
+                    if (!_task.IsCompleted) return;
+                    name = AngelsCodexNaming.Complete(_input, _task.GetAwaiter().GetResult(), _rules); _task = null; _input = null;
+                }
+                string folder = _rules == null ? AngelsAssetMoves.SuggestedFolder(path) : Path.GetDirectoryName(path).Replace('\\', '/');
+                string target = folder + "/" + (name == null ? Path.GetFileName(path) : name.Name + Path.GetExtension(path));
+                if (name != null) target = AngelsNamingDestination.Allocate(path, folder, name);
+                if (path == target) { FinishAsset(path + ": " + (_rules == null ? "already organised." : "name estimated and verified; already matches."), false); return; }
+                var destinations = new Dictionary<string, string> { [path] = target };
+                var proof = name == null ? null : new Dictionary<string, AngelsCodexName> { [path] = name };
+                var rows = AngelsAssetMoves.PreviewImported(destinations, _rules, proof); var row = rows[0];
+                if (string.IsNullOrEmpty(row.Destination)) throw new InvalidOperationException(row.Outcome);
+                row.PathReferencesReviewed = true; AngelsAssetMoves.ApplyImported(rows, Consent);
+                FinishAsset(row.Outcome + (name == null ? "" : " — " + name.Reason), false);
+            }
+            catch (Exception error) { _state.Detail = "Stopped: " + error.Message; if (_pending?.Count > 0) { _state.Failed++; Results.Add(AssetDatabase.GUIDToAssetPath(_pending.Peek()) + ": Failed — " + error.Message); } Stop(); }
+        }
+        private static void FinishAsset(string detail, bool failed)
+        {
+            _pending.Dequeue(); _state.Completed++; if (failed) _state.Failed++; Results.Add(detail); if (Results.Count > 64) Results.RemoveAt(0);
+            _state.Detail = _state.Completed + " / " + _state.Total + " assets processed. " + detail;
+            if (_pending.Count == 0) { _state.Detail = "Completed " + _state.Completed + " assets; " + _state.Failed + " failures."; Stop(); } else Notify();
+        }
+        /// <summary>Cancels the owned request and remaining current-assets queue; earlier changes remain.</summary>
+        public static void Cancel() { if (!Running) return; _state.Detail = "Cancelled after " + _state.Completed + " / " + _state.Total + " assets. Earlier changes remain."; Stop(); }
+        private static void Stop()
+        {
+            _cancel?.Cancel(); _cancel?.Dispose(); _cancel = null; _task = null; _input = null; _pending?.Clear(); _state.Running = false;
+            EditorApplication.update -= Tick; AssemblyReloadEvents.beforeAssemblyReload -= Cancel; EditorApplication.quitting -= Cancel; Notify();
+        }
+        private static void Notify() { if (_state != null) _state.Results = Results.ToArray(); foreach (Action listener in Changed?.GetInvocationList() ?? Array.Empty<Delegate>()) try { listener(); } catch (Exception error) { if (ForgeLog.CaptureAvailable) ForgeLog.Error("Asset progress listener failed: " + error.Message, FORGE_AUDIENCE.DEVELOPER, null, "Angels"); } }
+    }
+}

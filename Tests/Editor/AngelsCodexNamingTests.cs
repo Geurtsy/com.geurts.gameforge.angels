@@ -86,21 +86,21 @@ namespace Geurts.GameForge.Angels.Tests
         }
 
         /// <summary>Both confident suggestions are known before applying a combined sort/name move, so equal destinations skip both imports.</summary>
-        [UnityTest] public IEnumerator CodexCollisionsSkipEveryCandidate()
+        [UnityTest] public IEnumerator CodexCollisionsAllocateStableIdentities()
         {
             AngelsCodexNaming.TransportForTests = (input, token) => Task.FromResult(GoodReply());
             CreateFolder(_source + "/A"); CreateFolder(_source + "/B"); Enable(); EnableCodex();
             string one = Icon(_source + "/A"), two = Icon(_source + "/B"); yield return FinishCodex();
-            Assert.That(File.Exists(one) && File.Exists(two), Is.True, NamingStatus());
-            Assert.That(AngelsAutoRename.Inspect().RecentResults.Count(result => result.Contains("collide")), Is.EqualTo(2));
+            Assert.That(File.Exists(one) || File.Exists(two), Is.False, NamingStatus());
+            Assert.That(AngelsAutoRename.Inspect().RecentResults.Any(result => result.Contains("Id")), Is.True, NamingStatus());
         }
 
         /// <summary>Uncertain visual identity retains the original name, and no filename-derived fallback is invented.</summary>
-        [UnityTest] public IEnumerator UncertainCodexReplyRetainsName()
+        [UnityTest] public IEnumerator UncertainCodexReplyEstimatesName()
         {
             AngelsCodexNaming.TransportForTests = (input, token) => Task.FromResult(new AngelsCodexReply { Json = "{\"Decision\":\"skip\",\"Type\":\"\",\"Category\":\"\",\"Description\":\"\",\"Reason\":\"The specific asset identity is unclear.\"}" });
-            EnableCodex(); string path = Icon(); yield return FinishCodex();
-            Assert.That(File.Exists(path), Is.True); Assert.That(AngelsAutoRename.Inspect().Paused, Is.False); Assert.That(NamingStatus(), Does.Contain("identity is unclear"));
+            EnableCodex(); string path = Icon(), guid = AssetDatabase.AssetPathToGUID(path); yield return FinishCodex();
+            Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.Not.EqualTo(path)); Assert.That(AngelsAutoRename.Inspect().Paused, Is.False); Assert.That(NamingStatus(), Does.Contain("identity is unclear"));
         }
 
         /// <summary>Malformed, extra, duplicate, malicious or placeholder responses never become asset paths.</summary>
@@ -271,7 +271,8 @@ namespace Geurts.GameForge.Angels.Tests
                 for (int frame = 0; frame < 10; frame++) yield return null;
                 Assert.That(typeof(AngelsWindow).GetField("_codexConnected", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window), Is.True);
                 root.Q<Toggle>("angels_auto_sort_first_party").value = true; root.Q<Toggle>("angels_auto_sort_path_review").value = true;
-                var enable = root.Q<Button>("angels_organization_enable"); using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = enable; enable.SendEvent(submit); }
+                var enable = root.Q<Button>("angels_auto_rename_enable"); using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = enable; enable.SendEvent(submit); }
+                var sort = root.Q<Button>("angels_auto_sort_enable"); using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = sort; sort.SendEvent(submit); }
                 Assert.That(AngelsAutoRename.Inspect().Rules.Source, Is.EqualTo(ANGELS_NAMING_SOURCE.CODEX), root.Q<HelpBox>("angels-result").text);
                 Assert.That(AngelsAutoSort.Inspect().Settings.Enabled, Is.True);
                 Assert.That(root.Q<HelpBox>("angels_auto_rename_status").text, Does.Contain("images and audio included").And.Not.Contain("SKIP"));

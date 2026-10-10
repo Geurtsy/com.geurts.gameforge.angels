@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.7.0",
+  "packageVersion": "0.8.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -120,7 +120,7 @@
     },
     {
       "id": "codex_visual_naming",
-      "description": "Reviewed future imports and moves entering a first-party scope; Codex chooses Type, Category and Description for all non-code kinds including images/audio, using bounded asset evidence, local Commandments and the primary GDD. Scripts/vendor/fixed identities preserved; uncertain names skip. Setup-first Odin boxes show Complete green / Incomplete red.",
+      "description": "Separate renaming and reorganising actions. Codex always estimates all name segments for eligible first-party non-code assets including images/audio. Explicit current-folder scans stream requests, GUID-backed folder/asset exclusions apply to both, and large percentage bars count processed assets. Scripts/vendor/fixed contracts preserved; no overwrite or automatic retry.",
       "implemented": true,
       "maturity": "pre_release",
       "provider": "editor",
