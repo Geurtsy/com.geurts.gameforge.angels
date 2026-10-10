@@ -21,7 +21,9 @@ namespace Geurts.GameForge.Examples.Tests
             string suffix = Guid.NewGuid().ToString("N").Substring(0, 8);
             string folder = "Assets/RecipeMove_" + suffix, source = folder + "/MAT_Recipe_Effect" + suffix + ".mat";
             var scenes = EditorSceneManager.GetSceneManagerSetup();
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var fixtureScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            string scenePath = "Assets/_Project/Scenes/Test/SCN_Recipe_Organization" + suffix + ".unity";
+            EditorSceneManager.SaveScene(fixtureScene, scenePath);
             System.IO.Directory.CreateDirectory("Assets/_Project/Materials"); AssetDatabase.Refresh();
             AssetDatabase.CreateFolder("Assets", folder.Substring(7));
             AssetDatabase.CreateAsset(new Material(Shader.Find("Hidden/InternalErrorShader")), source);
@@ -46,6 +48,7 @@ namespace Geurts.GameForge.Examples.Tests
                 AssetDatabase.DeleteAsset(folder);
                 if (scenes.Any(scene => scene.isLoaded && scene.isActive && !string.IsNullOrEmpty(scene.path))) EditorSceneManager.RestoreSceneManagerSetup(scenes);
                 else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                AssetDatabase.DeleteAsset(scenePath);
             }
         }
     }
