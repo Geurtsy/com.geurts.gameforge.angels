@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.9.5",
+  "packageVersion": "0.9.6",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -328,7 +328,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Editor APIs, owner source rules, metadata and supported examples. See matching release evidence.",
+    "scope": "Candidate bounded Windows replacement correction; exact accepted evidence is recorded before publication.",
     "unverified": [
       "Interactive desktop and physical input acceptance.",
       "Declared runtime features have not been exercised by merely capturing a report."

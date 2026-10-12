@@ -1,15 +1,16 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.9.5",
-  "previousVersion": "0.9.4",
+  "packageVersion": "0.9.6",
+  "previousVersion": "0.9.5",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "README.md",
     "Documentation~/GameIntegration.md"
   ],
   "historicalDocuments": [
-    "Documentation~/IntegratedSetup.md"
+    "Documentation~/IntegratedSetup.md",
+    "Documentation~/History/AIUsabilityValidation-0.9.5.json"
   ],
   "examples": [
     {

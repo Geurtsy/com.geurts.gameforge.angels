@@ -1,3 +1,7 @@
+## 0.9.6 — 2026-10-13
+- Bound transient Windows 1175 document replacement retries to five attempts, rechecking paths and expected bytes before each attempt.
+- Preserve persistent errors and concurrent changes; retain existing import consent, partial-result and cleanup boundaries.
+
 # Changelog
 ## 0.9.5 — 2026-10-11
 

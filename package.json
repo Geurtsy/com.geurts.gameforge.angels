@@ -1,6 +1,6 @@
 {
   "name": "com.geurts.gameforge.angels",
-  "version": "0.9.5",
+  "version": "0.9.6",
   "displayName": "Geurts Game Forge Angels",
   "description": "Optional Editor project tools with reviewed automatic sorting and naming of future first-party imports.",
   "unity": "6000.6",

@@ -493,7 +493,8 @@ namespace Geurts.GameForge.Angels.Editor
         private static string FindNewline(string text) => Regex.Match(text, "\\r\\n|\\n|\\r") is Match match && match.Success ? match.Value : "\n";
 
         // An adjacent-volume staging file enables atomic promotion. No backup or rollback is performed.
-        private static void AtomicWrite(string root, string relative, byte[] bytes, byte[] expected)
+        internal static void AtomicWrite(string root, string relative, byte[] bytes, byte[] expected,
+            Action<string, string> replace = null, Action<int> pause = null)
         {
             string temporaryRelative = ".geurts-gdd-import-" + Guid.NewGuid().ToString("N") + ".tmp";
             string temporary = ForgeProjectLayout.SafePath(root, temporaryRelative);
@@ -517,21 +518,38 @@ namespace Geurts.GameForge.Angels.Editor
                 }
                 else
                 {
-                    // Disallow in-place writers during the final byte check and replacement on Windows.
-                    using (var current = new FileStream(destination, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
+                    // Retry only Windows 1175 while both complete files remain. Each retry opens
+                    // a fresh expected-byte guard; another writer or changed path stops promotion.
+                    for (int attempt = 0; ; attempt++)
                     {
-                        var actual = new byte[current.Length];
-                        int read = 0;
-                        while (read < actual.Length)
+                        CheckAbsolutePath(root);
+                        temporary = ForgeProjectLayout.SafePath(root, temporaryRelative);
+                        destination = ForgeProjectLayout.SafePath(root, relative);
+                        try
                         {
-                            int count = current.Read(actual, read, actual.Length - read);
-                            if (count == 0) break;
-                            read += count;
+                            // Disallow in-place writers during the final byte check and replacement.
+                            using (var current = new FileStream(destination, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
+                            {
+                                var actual = new byte[current.Length];
+                                int read = 0;
+                                while (read < actual.Length)
+                                {
+                                    int count = current.Read(actual, read, actual.Length - read);
+                                    if (count == 0) break;
+                                    read += count;
+                                }
+                                if (read != actual.Length || !actual.SequenceEqual(expected))
+                                    throw new InvalidOperationException("The file changed during import: " + relative + ". Its current content was preserved; try again.");
+                                ForgeProjectLayout.SafePath(root, relative);
+                                if (replace == null) File.Replace(temporary, destination, null);
+                                else replace(temporary, destination);
+                            }
+                            break;
                         }
-                        if (read != actual.Length || !actual.SequenceEqual(expected))
-                            throw new InvalidOperationException("The file changed during import: " + relative + ". Its current content was preserved; try again.");
-                        ForgeProjectLayout.SafePath(root, relative);
-                        File.Replace(temporary, destination, null);
+                        catch (IOException error) when ((error.HResult & 0xffff) == 1175 && attempt < 4 && File.Exists(temporary) && File.Exists(destination))
+                        {
+                            (pause ?? System.Threading.Thread.Sleep)(20);
+                        }
                     }
                 }
                 created = false;
