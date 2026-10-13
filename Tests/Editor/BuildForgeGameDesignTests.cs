@@ -572,7 +572,7 @@ namespace Geurts.GameForge.Angels.Tests
             WriteProject(BuildForgeGameDesign.ManifestPath, current);
             var method = typeof(BuildForgeGameDesign).GetMethod("AtomicWrite", BindingFlags.Static | BindingFlags.NonPublic);
             var exception = Assert.Throws<TargetInvocationException>(() => method.Invoke(null, new object[]
-                { _root, BuildForgeGameDesign.ManifestPath, Encoding.UTF8.GetBytes("replacement"), expected }));
+                { _root, BuildForgeGameDesign.ManifestPath, Encoding.UTF8.GetBytes("replacement"), expected, null, null }));
             Assert.That(exception.InnerException, Is.TypeOf<InvalidOperationException>());
             Assert.That(File.ReadAllBytes(ProjectPath(BuildForgeGameDesign.ManifestPath)), Is.EqualTo(current));
             Assert.That(Directory.GetFiles(_root, ".geurts-gdd-import-*"), Is.Empty);
