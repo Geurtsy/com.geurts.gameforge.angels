@@ -1,4 +1,8 @@
 ## 0.9.6 — 2026-10-13
+
+## 0.9.7 - 2026-10-23
+
+- Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.
 - Bound transient Windows 1175 document replacement retries to five attempts, rechecking paths and expected bytes before each attempt.
 - Preserve persistent errors and concurrent changes; retain existing import consent, partial-result and cleanup boundaries.
 

@@ -43,7 +43,7 @@ The paired [recipe test](../Tools~/Examples/GameIntegrationRecipeTests.cs) is im
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.9.6",
+  "packageVersion": "0.9.7",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.audio": "1.0.0",
