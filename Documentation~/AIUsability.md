@@ -15,6 +15,7 @@ After the current Commandments entry and manifest, select the row matching the t
 | Configure naming, sorting and exclusions | [Read this section](../README.md#automatic-asset-organization-and-codex-naming) |
 | Run a reviewed asset operation | [Read this section](GameIntegration.md) |
 | Opt into paid audio analysis | [Read this section](../README.md#actual-audio-analysis-optional) |
+| Validate this owner (maintainers) | [Release gate](../Tools~/Validate-Release.ps1) and [recorded evidence](AIUsabilityValidation.json) |
 
 ## Supported operations
 
