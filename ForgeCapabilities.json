@@ -328,10 +328,10 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Source-bound owning Editor/recipe checks and shared Windows x64 High-stripped Mono/IL2CPP lifecycle/persistence acceptance on Unity 6000.6.3f1 and 6000.6.5f1. Full account/device/native acceptance retains explicit limits.",
+    "scope": "Editor-only large-asset naming/move-review correction: complete streamed source hashes; >64 MiB current scan and tail-byte drift rejection; following-asset completion, GUID/meta/source preservation; ordinary scan, reviewed move, stale review and supported recipe. No external paid requests.",
     "unverified": [
-      "Interactive desktop and physical input acceptance.",
-      "Declared runtime features have not been exercised by merely capturing a report."
+      "No player/backend, physical input, visual-layout, live Codex account, audio API or native Steam acceptance is claimed. Editor-only correction retains existing preview/prompt/audio decode bounds.",
+      "No consumer or project-authored design files were modified. Consumer adoption requires a separate explicit Update action."
     ]
   }
 }
