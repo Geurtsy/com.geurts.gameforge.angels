@@ -1,4 +1,4 @@
-# Steam preparation 0.9.7
+# Steam preparation 0.9.8
 
 GDD imports retry only transient Windows error 1175, at most five replacements with fresh expected-byte and path checks. Persistent/other errors remain visible; concurrent edits are preserved. The complete import is not retried.
 
@@ -13,7 +13,7 @@ No game AppID or partner account is available for this delivery. Real native/ove
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
-  "packageVersion": "0.9.7",
+  "packageVersion": "0.9.8",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.3",
     "com.unity.modules.audio": "1.0.0",
