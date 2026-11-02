@@ -328,7 +328,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Registry integration with published 0.9.8 complete-stream large-asset hashing retained; merged-source acceptance pending.",
+    "scope": "122 owning checks passed in the final combined-source JSON run (199 total), and 197 corresponding old-format checks passed; zero failures/skips. Includes published 0.9.8 >64 MiB streamed hashing/tail-change preservation. Unity 6000.6.3f1, C# 9, warnings as errors, private QC-2.6.7-private-Unity6000.6-compat03 only.",
     "unverified": [
       "Interactive desktop and physical input acceptance.",
       "Declared runtime features have not been exercised by merely capturing a report.",

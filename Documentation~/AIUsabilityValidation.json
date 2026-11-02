@@ -2,22 +2,22 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
   "packageVersion": "0.10.0",
-  "sourceFingerprint": "1c4b899e8fb53561a3a0231fa5573facd8145d58639f316d9c577bb20cd40f11",
+  "sourceFingerprint": "fd9070dbcd49cc21a3c59d01adad45d2632b30d95c33cf249e416db6a6739739",
   "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# hashes",
   "documentationAuthorityCommit": "1cb2c21e7a3bc93df614ec027ba6f3908097576e",
   "unityVersion": "6000.6.3f1",
-  "candidateCommit": "a2b458b4c81fcf86aef9ebfb09244e44c2e413f0",
-  "testedCandidateCommit": "a2b458b4c81fcf86aef9ebfb09244e44c2e413f0",
+  "candidateCommit": "a9a3af2df21196492da4f73acb28af807452b19e",
+  "testedCandidateCommit": "a9a3af2df21196492da4f73acb28af807452b19e",
   "sourceKind": "git",
-  "resolvedPackageHash": "a2b458b4c81fcf86aef9ebfb09244e44c2e413f0",
+  "resolvedPackageHash": "a9a3af2df21196492da4f73acb28af807452b19e",
   "testedPackagePins": {
-    "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#a2b458b4c81fcf86aef9ebfb09244e44c2e413f0",
+    "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#a9a3af2df21196492da4f73acb28af807452b19e",
     "com.geurts.gameforge.audio": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#199666d1fcb7ce688d111da07b40e6ae72f52b8d",
     "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#eb291ef5e6d2a1e9b16104d04f8b97f6dac9cc53",
     "com.geurts.gameforge.diagnostics": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#a8d7a850654be6c438aebe0881ff95e1bbf23957",
     "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#705d00078f8b5bad797dd297f99296fd59476451",
     "com.geurts.gameforge.gitflow": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#a74071830b7aab17c47a10dbdb8eddc482625ddd",
-    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#2d8b0fcd290f2843643f8fc8f79467b376b4de51",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#0118bac2ce7f15217fde398b038efcaa16b25b6b",
     "com.geurts.gameforge.objectpooling": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#605dcfd5909032f667032ec5e2d4c2a243faac67",
     "com.geurts.gameforge.saveload": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#027437e3239cd0506b4abd8ce713b94a43b59b3b",
     "com.geurts.gameforge.sceneloading": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#771f4fdeddb7334af1f8a34721148016d402ad27",
@@ -25,7 +25,7 @@
     "com.geurts.gameforge.steam": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#44e5b61c6d9130682163d9536d91be67ed7d9a8d",
     "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#317867819006339b502d4abbbe19a9d3042915b5"
   },
-  "passed": 121,
+  "passed": 122,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
@@ -114,6 +114,7 @@
     "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ChangedPrimaryDuringEnablementRejectsConsent",
     "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ChangedTechnicalContextDiscardsPreparedSuggestion",
     "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ContextAudienceFilteringKeepsGameUseAndLiteralExamples",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanNamesLargeAssetAndDetectsTailDrift",
     "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.GuidanceDriftPausesNewImports",
     "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MalformedContextAudienceFailsClosed(\"<!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->\\nUnclosed\")",
     "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MalformedContextAudienceFailsClosed(\"<!-- GEURTS-SECTION:END -->\")",
@@ -173,29 +174,29 @@
       "skipped": 0
     }
   ],
-  "publicationReady": false,
-  "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.9.7.json",
-  "scope": "Explicit documentation registry compatibility: old/new inventories, malformed JSON refusal, exact archive acquisition, setup/user-byte preservation, naming-context drift and all-installed-owner operation parity. Tests access only synthetic design fixtures.",
+  "publicationReady": true,
+  "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.9.8.json",
+  "scope": "Combined registry and published 0.9.8 large-asset acceptance: full old/new dataset checks, malformed-new refusal, setup/context/user-byte preservation, >64 MiB full streamed hashing/tail-change refusal, recipe and all-owner operation parity.",
   "runs": [
     {
-      "file": "final.xml",
-      "sha256": "aa76b6e6880043f6b09f43c39512b078074315a57ccde60772cf41f620bc320a",
-      "passed": 198,
+      "file": "combined.xml",
+      "sha256": "505b87808962fd3234a1564a175e63feede8212be966179295d199c5f7b1b0d0",
+      "logSha256": "b924d9ec8b27467fa29d3e158798c1cb6febf52635487b89599050a7ab675fb3",
+      "passed": 199,
       "failed": 0,
       "skipped": 0,
-      "logSha256": "64df280c56b4adef3f554f6a49d323b9ab794c8f08ac4dc77af28e83c72a6529"
+      "documentationVersion": "0.67.0",
+      "format": "json_registry_1.0.0"
     },
     {
-      "file": "legacy.xml",
-      "sha256": "262704c5823d3d74a32a8900ad2acc7f6ef8ebff08d34ad956c7549d76dc0b1d",
-      "passed": 196,
+      "file": "legacyCombined.xml",
+      "sha256": "aef6f26dec612578a07e10add0cca8ba07afbe9f2bac5068d4d3dd176f425864",
+      "logSha256": "2a49b05a726ce37431d063f6d04aa1b5fc4b62f5a4fa8d98bfd99242193b2e05",
+      "passed": 197,
       "failed": 0,
       "skipped": 0,
-      "logSha256": "26766dd64ddc0803de8f557c6c57308c9e9d3ebb8b2f6d0c5abe739439b09f26",
-      "documentationCommit": "436239b82e99c3beca2ed0aeaab0b3c6b278b863",
       "documentationVersion": "0.65.0",
-      "format": "legacy_markdown",
-      "scope": "Same final code and 196 corresponding acceptance cases; two installed-JSON-specific cases are inapplicable and remain covered by the new-format run."
+      "format": "legacy_markdown"
     }
   ],
   "dependencyProfile": {
@@ -240,31 +241,31 @@
       "assembly": "Geurts.GameForge.God",
       "warningsAsErrors": true,
       "cSharp": "9.0",
-      "responseSha256": "c4ebd369ec91e01ace610018c9a34f41c425a120c9882f131856203f146724d0"
+      "responseSha256": "83965d2935740e14ede83d417281971e3f992378802a38d11ab36ebd3fc6050c"
     },
     {
       "assembly": "Geurts.GameForge.God.Editor",
       "warningsAsErrors": true,
       "cSharp": "9.0",
-      "responseSha256": "7b01c92c6331af5ec696e435de9aac8f301b18b2f6db30ebfb5f51ebc8fb8546"
+      "responseSha256": "eb564d836dd60043c32e610cb053726b114087f7c73c65aa7c67bb2d69419abe"
     },
     {
       "assembly": "Geurts.GameForge.Angels.Editor",
       "warningsAsErrors": true,
       "cSharp": "9.0",
-      "responseSha256": "a859f3e5cf5b47076d654832ac84e94ad41081decd969be14e53512740e709f2"
+      "responseSha256": "5f46e5bb460badb8c1937651d56aa8304428f71520dfd152bd330cfe7f4cc99e"
     },
     {
       "assembly": "Geurts.GameForge.God.Editor.Tests",
       "warningsAsErrors": true,
       "cSharp": "9.0",
-      "responseSha256": "89509e469e6c45e26304ee942a54bd9bcad317fc9f400e7e3cd0f8163ab31828"
+      "responseSha256": "12b852bf5db0aae7085982da8044824e1057b1788b004de8457f0834f84a4598"
     },
     {
       "assembly": "Geurts.GameForge.Angels.Editor.Tests",
       "warningsAsErrors": true,
       "cSharp": "9.0",
-      "responseSha256": "12a00ec796cec5a02c23e64f20063f521c8a4c273d56552f09e0f80e219efae2"
+      "responseSha256": "0e8abd4eb727d9d6ad3dd5c219beab59fb26190e23c369511a4fd49ee15b20c3"
     },
     {
       "assembly": "QFSW.QC",
@@ -284,7 +285,7 @@
       "commit": "1cb2c21e7a3bc93df614ec027ba6f3908097576e",
       "version": "0.67.0",
       "format": "json_registry_1.0.0",
-      "passed": 198,
+      "passed": 199,
       "failed": 0,
       "skipped": 0
     },
@@ -292,10 +293,33 @@
       "commit": "436239b82e99c3beca2ed0aeaab0b3c6b278b863",
       "version": "0.65.0",
       "format": "legacy_markdown",
-      "passed": 196,
+      "passed": 197,
       "failed": 0,
       "skipped": 0
     }
   ],
-  "pending": "Merged published 0.9.8 large-asset implementation and tests; rerun combined acceptance before publication."
+  "previousRegistryCandidateAcceptance": {
+    "sourceFingerprint": "1c4b899e8fb53561a3a0231fa5573facd8145d58639f316d9c577bb20cd40f11",
+    "candidateCommit": "a2b458b4c81fcf86aef9ebfb09244e44c2e413f0",
+    "passed": 121,
+    "datasets": [
+      {
+        "commit": "1cb2c21e7a3bc93df614ec027ba6f3908097576e",
+        "version": "0.67.0",
+        "format": "json_registry_1.0.0",
+        "passed": 198,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "commit": "436239b82e99c3beca2ed0aeaab0b3c6b278b863",
+        "version": "0.65.0",
+        "format": "legacy_markdown",
+        "passed": 196,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "scope": "Superseded by merging published Angels 0.9.8, whose streamed-hash implementation, tests, guides and validation history are retained."
+  }
 }
