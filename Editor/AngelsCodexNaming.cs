@@ -337,17 +337,27 @@ namespace Geurts.GameForge.Angels.Editor
                 catch (Exception) { return new AngelsCodexReply { Failure = "Naming could not complete. Test the selected connections and review enablement; no automatic retry occurs." }; }
             }
         }
+        /// <summary>Builds isolated read-only arguments compatible with older desktop-bundled feature registries.</summary>
+        /// <param name="directory">The owned disposable request directory.</param>
+        /// <param name="image">Whether to attach the bounded preview.</param>
+        /// <returns>Arguments with tool features disabled for this invocation only.</returns>
         internal static string[] Arguments(string directory, bool image)
         {
             var args = new List<string> { "exec", "--ignore-user-config", "--ignore-rules", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only", "--color", "never",
                 "--output-schema", Path.Combine(directory, "schema.json"), "-o", Path.Combine(directory, "result.json"), "-C", directory };
             foreach (string feature in new[] { "shell_tool", "apps", "plugins", "hooks", "multi_agent", "memories", "browser_use", "computer_use", "skill_search", "image_generation", "view_image" })
-            { args.Add("--disable"); args.Add(feature); }
+            // --disable rejects flags absent from older CLI registries (notably view_image).
+            // Config overrides disable supported features while unknown optional keys remain inert.
+            { args.Add("-c"); args.Add("features." + feature + "=false"); }
             args.AddRange(new[] { "-c", "approval_policy=\"never\"", "-c", "web_search=\"disabled\"", "-c", "project_doc_max_bytes=0" });
             if (image) args.AddRange(new[] { "--image", Path.Combine(directory, "preview.png") });
             // --image accepts multiple paths; terminate options before the stdin prompt marker.
             args.Add("--"); args.Add("-"); return args.ToArray();
         }
+        /// <summary>Runs one owned CLI request, classifies bounded diagnostics and removes its exact temporary files.</summary>
+        /// <param name="input">Detached reviewed naming evidence.</param>
+        /// <param name="cancellation">Cancellation of this request.</param>
+        /// <returns>The structured reply or an actionable failure without raw account output.</returns>
         private static async Task<AngelsCodexReply> RunProcess(AngelsCodexInput input, CancellationToken cancellation)
         {
             string relative = "Library/GeurtsGameForge/AngelsCodex/" + System.Guid.NewGuid().ToString("N");
@@ -373,11 +383,12 @@ namespace Geurts.GameForge.Angels.Editor
                 using (var process = new Process { StartInfo = start })
                 {
                     timeout.CancelAfter(TimeSpan.FromSeconds(TimeoutSeconds)); bool started = false;
-                    Task output = null, error = null, writing = null;
+                    Task output = null, writing = null;
+                    Task<string> error = null;
                     try
                     {
                         started = process.Start(); if (!started) throw new IOException("Codex process did not start.");
-                        output = Drain(process.StandardOutput); error = Drain(process.StandardError);
+                        output = Drain(process.StandardOutput); error = Drain(process.StandardError, 8192);
                         writing = process.StandardInput.WriteAsync(input.Prompt);
                         while (!writing.IsCompleted) await Task.Delay(50, timeout.Token).ConfigureAwait(false);
                         await writing.ConfigureAwait(false); process.StandardInput.Close();
@@ -388,7 +399,7 @@ namespace Geurts.GameForge.Angels.Editor
                         }
                         ForgeProjectPaths.RequireRegularTarget(input.Root, relative + "/result.json", false);
                         if (process.ExitCode != 0)
-                            reply.Failure = "Codex exited with code " + process.ExitCode + ". Test the connection, update Codex if needed, and check its sign-in. No automatic retry occurs.";
+                            reply.Failure = ProcessFailure(process.ExitCode, await error.ConfigureAwait(false));
                         else if (!File.Exists(outputPath) || new FileInfo(outputPath).Length > 8192)
                             throw new IOException("Codex could not finish this request.");
                         else reply.Json = File.ReadAllText(outputPath, Encoding.UTF8);
@@ -422,11 +433,37 @@ namespace Geurts.GameForge.Angels.Editor
             }
             return reply;
         }
-        private static async Task Drain(StreamReader reader)
+        /// <summary>Classifies CLI failure without displaying stderr that may contain account or asset data.</summary>
+        /// <param name="exitCode">The completed process exit code.</param>
+        /// <param name="diagnostic">Bounded stderr used only for classification.</param>
+        /// <returns>A fixed actionable remedy with no automatic retry.</returns>
+        internal static string ProcessFailure(int exitCode, string diagnostic)
+        {
+            string detail = (diagnostic ?? "").ToLowerInvariant();
+            string remedy = detail.Contains("unknown feature") || detail.Contains("unexpected argument")
+                ? "This Codex CLI does not support the required naming options. Update Codex, then find or choose its current executable and test again."
+                : detail.Contains("unauthorized") || detail.Contains("not logged in") || detail.Contains("authentication") || detail.Contains("refresh token")
+                    ? "Sign in again through Codex, then test the connection."
+                    : "Test the connection, update Codex if needed, and check its sign-in.";
+            return "Codex exited with code " + exitCode + ". " + remedy + " No automatic retry occurs.";
+        }
+
+        /// <summary>Drains a redirected stream completely while retaining only a bounded diagnostic prefix.</summary>
+        /// <param name="reader">The owned child stream.</param>
+        /// <param name="maximumCharacters">Maximum retained characters; zero discards output.</param>
+        /// <returns>The bounded prefix, never displayed verbatim.</returns>
+        private static async Task<string> Drain(StreamReader reader, int maximumCharacters = 0)
         {
             var buffer = new char[4096];
-            try { while (await reader.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false) > 0) { } }
+            var retained = new StringBuilder();
+            try
+            {
+                int count;
+                while ((count = await reader.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) > 0)
+                    if (retained.Length < maximumCharacters) retained.Append(buffer, 0, Math.Min(count, maximumCharacters - retained.Length));
+            }
             catch (IOException) { } catch (ObjectDisposedException) { }
+            return retained.ToString();
         }
         /// <summary>Uses the move owner's complete streamed digest so naming and apply validate the same large-file evidence.</summary>
         /// <param name="path">The validated regular source or metadata path.</param>

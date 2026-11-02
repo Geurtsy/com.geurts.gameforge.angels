@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.10.0",
+  "packageVersion": "0.10.1",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -328,13 +328,11 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "122 owning checks passed in the final combined-source JSON run (199 total), and 197 corresponding old-format checks passed; zero failures/skips. Includes published 0.9.8 >64 MiB streamed hashing/tail-change preservation. Unity 6000.6.3f1, C# 9, warnings as errors, private QC-2.6.7-private-Unity6000.6-compat03 only.",
+    "scope": "Ten focused EditMode checks passed in Git-resolved Unity 6000.6.3f1 with zero compiler diagnostics and warnings as errors. Includes actual older-CLI image naming, safe failures, cancellation/120-second timeout, no automatic retry, and the compiled GUID/meta-preserving recipe. Exact source fingerprint, pins and private licensed dependency repair are in current validation.",
     "unverified": [
-      "Interactive desktop and physical input acceptance.",
-      "Declared runtime features have not been exercised by merely capturing a report.",
-      "Stock Quantum Console 2.6.7 fails the zero-warning compiler gate on Unity 6000.6.3f1 and 6000.6.7f1. The private disposable compatibility profile establishes scoped registry acceptance, not supported-stock compatibility or vendor distribution.",
-      "No player/backend, physical input, visual-layout, live Codex account, audio API or native Steam acceptance is claimed. Editor-only correction retains existing preview/prompt/audio decode bounds.",
-      "No consumer or project-authored design files were modified. Consumer adoption requires a separate explicit Update action."
+      "Validation uses the existing separately published private Quantum Console repair, not stock Quantum Console 2.6.7. Licensed vendor source is not redistributed by Angels.",
+      "Editor-only change; no new player/backend, physical-input, visual-layout, audible listening, audio API or native Steam acceptance.",
+      "No consumer package installation or live Unity/project content changes. Consumer adoption remains explicit."
     ]
   }
 }
