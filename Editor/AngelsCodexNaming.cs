@@ -428,11 +428,10 @@ namespace Geurts.GameForge.Angels.Editor
             try { while (await reader.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false) > 0) { } }
             catch (IOException) { } catch (ObjectDisposedException) { }
         }
-        internal static string FileHash(string path)
-        {
-            if (new FileInfo(path).Length > 64 * 1024 * 1024) throw new IOException("A selected asset exceeds the 64 MiB naming bound.");
-            using (var file = File.OpenRead(path)) using (var hash = SHA256.Create()) return Hex(hash.ComputeHash(file));
-        }
+        /// <summary>Uses the move owner's complete streamed digest so naming and apply validate the same large-file evidence.</summary>
+        /// <param name="path">The validated regular source or metadata path.</param>
+        /// <returns>The complete SHA-256 digest in hexadecimal.</returns>
+        internal static string FileHash(string path) => Hex(AngelsAssetMoves.Hash(path));
         internal static string TextHash(string text) { using (var hash = SHA256.Create()) return Hex(hash.ComputeHash(Encoding.UTF8.GetBytes(text))); }
         internal static string BytesHash(byte[] bytes) { using (var hash = SHA256.Create()) return Hex(hash.ComputeHash(bytes)); }
         private static string Hex(byte[] bytes) => BitConverter.ToString(bytes).Replace("-", "");

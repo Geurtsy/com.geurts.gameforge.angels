@@ -224,6 +224,13 @@ namespace Geurts.GameForge.Angels.Editor
             try { return AngelsAssetClassification.Folder(path); }
             catch (InvalidOperationException) { return null; }
         }
-        private static byte[] Hash(string path) { if (new FileInfo(path).Length > 64 * 1024 * 1024) throw new IOException("A selected asset exceeds the 64 MiB review bound."); using (var input = File.OpenRead(path)) using (var hash = SHA256.Create()) return hash.ComputeHash(input); }
+        /// <summary>Hashes every source byte through a stream, including large assets, without allocating a file-sized buffer.</summary>
+        /// <param name="path">The validated regular source or metadata path.</param>
+        /// <returns>The complete SHA-256 digest used to reject stale reviews.</returns>
+        internal static byte[] Hash(string path)
+        {
+            using (var input = File.OpenRead(path))
+            using (var hash = SHA256.Create()) return hash.ComputeHash(input);
+        }
     }
 }

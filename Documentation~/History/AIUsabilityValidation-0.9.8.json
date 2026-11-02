@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.angels",
+  "packageVersion": "0.9.8",
+  "sourceFingerprint": "6de5ab753738a7941d4050322866c7a21528795625a197df6526b245b45696fe",
+  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# hashes",
+  "unityVersion": "6000.6.3f1",
+  "candidateCommit": "d121405abd53d253b30910f81ff61ea906c4682e",
+  "testedCandidateCommit": "d121405abd53d253b30910f81ff61ea906c4682e",
+  "sourceKind": "git",
+  "resolvedPackageHash": "d121405abd53d253b30910f81ff61ea906c4682e",
+  "testedPackagePins": {
+    "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#d121405abd53d253b30910f81ff61ea906c4682e",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b7a001234dd5b149cc767dd1ab305df4c6e876d7"
+  },
+  "passed": 5,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.PreviewIsReadOnlyAndApplyRetainsGuidAndMeta",
+    "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.SourceDriftIsBlockedWithoutMoving",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanNamesLargeAssetAndDetectsTailDrift",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanRenamesInPlaceAndMeasuresCompletion",
+    "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
+  ],
+  "examplesCompiled": true,
+  "exampleSources": [
+    "Tools~/Examples/AutomationExample.cs",
+    "Tools~/Examples/GameIntegrationRecipe.cs"
+  ],
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "compiled": true,
+      "compiledSourceSha256": "31ea804d50a33a65548be4a5086642530e5d0b347c815aad63d4a05c71742ce0",
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
+      ],
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "publicationReady": true,
+  "scope": "Editor-only large-asset naming/move-review correction: complete streamed source hashes; >64 MiB current scan and tail-byte drift rejection; following-asset completion, GUID/meta/source preservation; ordinary scan, reviewed move, stale review and supported recipe. No external paid requests.",
+  "compilation": {
+    "warningsAsErrors": true,
+    "compilerResponseFilesChecked": 29,
+    "compilerWarnings": 0,
+    "compilerErrors": 0,
+    "completedExitCode": 0
+  },
+  "runs": [
+    {
+      "file": "minimum-results.xml",
+      "sha256": "d36fdcff3f726103af85259e9b92cc646bc3ea257fdf736e9e01760af18bb17a",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "editor": "6000.6.3f1"
+    },
+    {
+      "file": "naming-results.xml",
+      "sha256": "4458107e17da5d7baeae8cf4e281b1a8139b4b44d08356a66d09978ca38e1ab6",
+      "passed": 4,
+      "failed": 1,
+      "skipped": 0,
+      "editor": "6000.6.7f1",
+      "limitation": "Large-file regression and three other owner checks passed. Recipe initially failed because disposable Scenes/Test folder was absent; created that fixture-only folder and all five passed in minimum Editor. No production assertion was changed."
+    }
+  ],
+  "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.9.7.json",
+  "unverified": [
+    "No player/backend, physical input, visual-layout, live Codex account, audio API or native Steam acceptance is claimed. Editor-only correction retains existing preview/prompt/audio decode bounds.",
+    "No consumer or project-authored design files were modified. Consumer adoption requires a separate explicit Update action."
+  ],
+  "validationArtifact": {
+    "name": "Angels-0.9.8-validation.zip",
+    "sha256": "a5a6d275ba7709cb3a5916d7d132c1b1e353df28ecb4ca54c747961fc9a9bb6c",
+    "release": "https://github.com/Geurtsy/com.geurts.gameforge.angels/releases/tag/v0.9.8"
+  }
+}

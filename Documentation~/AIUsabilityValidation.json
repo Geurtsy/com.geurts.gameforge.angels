@@ -173,7 +173,7 @@
       "skipped": 0
     }
   ],
-  "publicationReady": true,
+  "publicationReady": false,
   "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.9.7.json",
   "scope": "Explicit documentation registry compatibility: old/new inventories, malformed JSON refusal, exact archive acquisition, setup/user-byte preservation, naming-context drift and all-installed-owner operation parity. Tests access only synthetic design fixtures.",
   "runs": [
@@ -296,5 +296,6 @@
       "failed": 0,
       "skipped": 0
     }
-  ]
+  ],
+  "pending": "Merged published 0.9.8 large-asset implementation and tests; rerun combined acceptance before publication."
 }

@@ -6,7 +6,7 @@ See [release capabilities and supported AI usage](Documentation~/AIUsability.md)
 
 This release requires **God 0.42.0**. Optional peer integrations retain their existing boundaries.
 
-**Package:** com.geurts.gameforge.angels · **Version:** 0.9.0 · **Unity:** 6000.6.3f1
+**Package:** com.geurts.gameforge.angels · **Version:** 0.9.8 · **Unity:** 6000.6.3f1
 
 Optional Editor-only project tools. God 0.35.0 and compatible local Commandments are required. Portable root onboarding additionally requires Agent technique 1.3.0, introduced in Commandments 0.47.0. Licensed Odin Inspector is used for destination review; no runtime assembly or player documentation dependency is added.
 
@@ -22,7 +22,7 @@ Setup appears first in **Asset organization**:
 
 Codex chooses **Type, Category and Description**, producing `TYPE_Category_Description`. Compatible registered types come from the asset format; established category vocabulary and concrete identity come from evidence and project design. Images and audio are always considered, including when legacy filename-mode image/audio settings are Skip. Already structured names are reconsidered when they enter the scope. Best estimates apply automatically; uncertain identities receive a labelled estimate from observable characteristics, imported kind and filename evidence. Accuracy is not guaranteed.
 
-All first-party non-code kinds enter this workflow: images, audio, materials, animation, prefabs, scenes, models, data and other imported non-code assets. Scripts, shaders containing code, assembly files, vendor/generated/special folders and fixed Bootstrap identities remain protected. Sub-assets cannot be moved independently. Asset review is bounded to 64 MiB per file; oversized assets stop with a visible operational failure. Addressables projects remain blocked until their state can be certified. Filename mode remains available for the narrower legacy formatter with explicit Category/image/audio purposes; its compliant-name preservation does not apply to Codex mode.
+All first-party non-code kinds enter this workflow: images, audio, materials, animation, prefabs, scenes, models, data and other imported non-code assets. Scripts, shaders containing code, assembly files, vendor/generated/special folders and fixed Bootstrap identities remain protected. Sub-assets cannot be moved independently. Naming and move review stream the complete source and metadata hashes, so files larger than 64 MiB no longer stop the scan solely because of source size. Preview, prompt and optional audio decoding limits still apply; large source files are never sent wholesale to Codex. Addressables projects remain blocked until their state can be certified. Filename mode remains available for the narrower legacy formatter with explicit Category/image/audio purposes; its compliant-name preservation does not apply to Codex mode.
 
 Both **new imports and user moves entering the approved scope** are queued, including descendants of incoming moved folders. Assets present when enabled and ordinary reimports remain unchanged; no startup catch-up scan occurs. Moves within the approved scope preserve deliberate placement. Angels' own moves do not feed back into new Codex requests. Work runs outside Unity's import callback as soon as the Editor and Codex checks finish; account requests can take time.
 
@@ -104,6 +104,12 @@ Portable onboarding: use the explicit **Install portable project-root AGENTS.md*
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->
 
+
+### 0.9.8
+
+- Removes the artificial 64 MiB source-hashing limit from naming and move review. Both paths share the complete streamed SHA-256 check, retaining stale-source protection without a file-sized hash buffer.
+- Verifies a current scan containing an oversized image and a following asset, including end-of-file drift rejection, complete source-byte and GUID/meta preservation, and 100 percent completion using controlled naming replies.
+- Retains bounded previews, prompts and separately selected actual-audio decoding; no paid automatic retry or live consumer update is introduced.
 
 ### 0.9.7
 

@@ -1,3 +1,8 @@
+# 0.9.8
+
+- Automatically handles naming and move-review hashes for sources above 64 MiB by streaming their complete bytes through the existing SHA-256 checks.
+- Keeps bounded AI evidence, optional audio decoding limits and source/GUID/meta drift checks.
+
 ## 0.9.6 — 2026-10-13
 
 ## 0.10.0 - 2026-11-03

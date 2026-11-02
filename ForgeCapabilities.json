@@ -328,11 +328,13 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "121 owning registry/setup/context/recipe checks passed with zero failures/skips on Unity 6000.6.3f1 using QC-2.6.7-private-Unity6000.6-compat03. Full final run: 198 passed; all twelve earlier failures resolved. Unrelated feature acceptance retains its historical scope.",
+    "scope": "Registry integration with published 0.9.8 complete-stream large-asset hashing retained; merged-source acceptance pending.",
     "unverified": [
       "Interactive desktop and physical input acceptance.",
       "Declared runtime features have not been exercised by merely capturing a report.",
-      "Stock Quantum Console 2.6.7 fails the zero-warning compiler gate on Unity 6000.6.3f1 and 6000.6.7f1. The private disposable compatibility profile establishes scoped registry acceptance, not supported-stock compatibility or vendor distribution."
+      "Stock Quantum Console 2.6.7 fails the zero-warning compiler gate on Unity 6000.6.3f1 and 6000.6.7f1. The private disposable compatibility profile establishes scoped registry acceptance, not supported-stock compatibility or vendor distribution.",
+      "No player/backend, physical input, visual-layout, live Codex account, audio API or native Steam acceptance is claimed. Editor-only correction retains existing preview/prompt/audio decode bounds.",
+      "No consumer or project-authored design files were modified. Consumer adoption requires a separate explicit Update action."
     ]
   }
 }
