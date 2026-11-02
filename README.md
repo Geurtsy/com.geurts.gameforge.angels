@@ -12,7 +12,7 @@ Optional Editor-only project tools. God 0.35.0 and compatible local Commandments
 
 ## Automatic asset organization and Codex naming
 
-Codex restrictions use per-request configuration overrides, including on older desktop CLIs that reject unknown `--disable` names. Requests remain read-only, tool-disabled and ephemeral. Unsupported-option failures advise updating/reselecting Codex; authentication failures advise signing in again. Raw subprocess output is never displayed. Angels connects directly to Codex without GameForge Intelligence.
+Codex restrictions use per-request configuration overrides, including on older desktop CLIs that reject unknown `--disable` names. Requests remain read-only, tool-disabled and ephemeral. Unsupported-option failures advise updating/reselecting Codex; authentication failures advise signing in again. Raw subprocess output is never displayed. Angels connects directly to Codex without GameForge Intelligence. Release validation uses the separately published private Quantum Console 2.6.7 Unity 6.6 repair at `Geurtsy/Dreadvault` commit `adf27643807633516b6a2b54cf5b57346837b700`; no licensed vendor code is included in this package, and this is not an official Quantum Console update.
 
 Organization is **off by default**. This workflow requires **Commandments 0.57.0 or newer** (Forge Setup technique 1.7.0), God 0.42.0, licensed Odin Inspector and a signed-in Windows Codex CLI with structured output support. Update packages and documentation manually.
 

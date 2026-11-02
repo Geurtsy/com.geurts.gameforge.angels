@@ -3,7 +3,7 @@ GDD imports retry only transient Windows error 1175, at most five replacements w
 
 This release is prepared for Steam development on Windows x64. God remains the shared foundation; the Steam provider and concrete peer integrations retain optional lifetimes. BigBang, Angels and the passive compatibility adapter remain Editor-only.
 
-The minimum Unity Editor is 6000.6.3f1. Source-bound results record 378 successful owning Editor/recipe checks with 3 conditional skips at the minimum, and 77 scoped successful checks on 6000.6.5f1. Every claimed Windows backend is built with High stripping and run in a fresh process: 75 lifecycle checks, 10 write-phase checks and 3 independent cold-read checks pass for each backend on each Editor. These are actual local headless player executions, not rendered overlay or hardware acceptance.
+The minimum Unity Editor is 6000.6.3f1. This Editor-only maintenance release passed ten focused EditMode checks with zero compiler diagnostics and warnings as errors, using the separately published private Quantum Console 2.6.7 Unity 6.6 compatibility repair. Exact dependency provenance and source-bound evidence are in the current validation record. Historical player/backend matrices from earlier releases do not certify this candidate; no runtime changes or new Windows-player acceptance are claimed.
 
 The [current validation record](AIUsabilityValidation.json) identifies exact tested source fingerprints, literal examples, licensed vendor preservation, accepted artifacts and superseded attempts. Documentation-only publication commits preserve the tested C# fingerprint. The shared Editor suite uses complete dependency fixtures; consumer projects retain their own configuration and explicit adoption boundary.
 
