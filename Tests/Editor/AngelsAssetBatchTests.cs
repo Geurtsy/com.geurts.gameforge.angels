@@ -87,6 +87,39 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(File.ReadAllBytes(target + ".meta"), Is.EqualTo(meta)); Assert.That(AngelsAssetBatch.InspectRenaming().Percentage, Is.EqualTo(100));
             Assert.That(AngelsAutoRename.Inspect().Enabled || AngelsAutoSort.Inspect().Settings.Enabled, Is.False);
         }
+        /// <summary>A source above the former size limit retains tail-byte drift protection and no longer stops a current naming scan.</summary>
+        /// <returns>The isolated current-assets scan with controlled naming replies and no paid requests.</returns>
+        [UnityTest] public IEnumerator CurrentScanNamesLargeAssetAndDetectsTailDrift()
+        {
+            UsePrimaryScope();
+            string path = Icon(label: "large icon"), following = Icon(label: "small icon");
+            string guid = AssetDatabase.AssetPathToGUID(path), followingGuid = AssetDatabase.AssetPathToGUID(following);
+            byte[] metadata = File.ReadAllBytes(path + ".meta");
+            // A PNG's trailing padding preserves its preview while exercising the full on-disk source identity.
+            using (var stream = File.Open(path, FileMode.Open, FileAccess.Write)) stream.SetLength(64L * 1024 * 1024 + 1);
+            var rules = CodexRules();
+            var prepared = AngelsCodexNaming.Prepare(path, rules);
+            string sourceHash = prepared.Evidence.SourceHash;
+            using (var stream = File.Open(path, FileMode.Open, FileAccess.Write)) { stream.Position = stream.Length - 1; stream.WriteByte(1); }
+            Assert.Throws<InvalidOperationException>(() => prepared.Evidence.RequireCurrent(rules));
+            using (var stream = File.Open(path, FileMode.Open, FileAccess.Write)) { stream.Position = stream.Length - 1; stream.WriteByte(0); }
+            prepared.Evidence.RequireCurrent(rules);
+            IgnoreOutsideTestScope();
+            int requests = 0;
+            AngelsCodexNaming.TransportForTests = (_, __) => { requests++; return Task.FromResult(GoodReply()); };
+            Assert.That(AngelsAssetBatch.RenameCurrent(rules, true), Is.True);
+            yield return FinishAssetBatch();
+            string destination = AssetDatabase.GUIDToAssetPath(guid);
+            Assert.That(destination, Is.Not.EqualTo(path));
+            Assert.That(AssetDatabase.GUIDToAssetPath(followingGuid), Is.Not.EqualTo(following));
+            Assert.That(new FileInfo(destination).Length, Is.EqualTo(64L * 1024 * 1024 + 1));
+            Assert.That(AngelsCodexNaming.FileHash(destination), Is.EqualTo(sourceHash));
+            Assert.That(File.ReadAllBytes(destination + ".meta"), Is.EqualTo(metadata));
+            Assert.That(requests, Is.EqualTo(2));
+            Assert.That(AngelsAssetBatch.InspectRenaming().Completed, Is.EqualTo(2));
+            Assert.That(AngelsAssetBatch.InspectRenaming().Percentage, Is.EqualTo(100));
+        }
+
         /// <summary>Folder exclusions are recursive and follow folder moves; individual exclusions follow GUIDs.</summary>
         [Test] public void IgnoreIdentitiesFollowMovesAndRespectFolderBoundaries()
         {
