@@ -328,10 +328,11 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Source-bound owning Editor/recipe checks and shared Windows x64 High-stripped Mono/IL2CPP lifecycle/persistence acceptance on Unity 6000.6.3f1 and 6000.6.5f1. Full account/device/native acceptance retains explicit limits.",
+    "scope": "121 owning registry/setup/context/recipe checks passed with zero failures/skips on Unity 6000.6.3f1 using QC-2.6.7-private-Unity6000.6-compat03. Full final run: 198 passed; all twelve earlier failures resolved. Unrelated feature acceptance retains its historical scope.",
     "unverified": [
       "Interactive desktop and physical input acceptance.",
-      "Declared runtime features have not been exercised by merely capturing a report."
+      "Declared runtime features have not been exercised by merely capturing a report.",
+      "Stock Quantum Console 2.6.7 fails the zero-warning compiler gate on Unity 6000.6.3f1 and 6000.6.7f1. The private disposable compatibility profile establishes scoped registry acceptance, not supported-stock compatibility or vendor distribution."
     ]
   }
 }
