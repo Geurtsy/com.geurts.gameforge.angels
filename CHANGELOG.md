@@ -1,3 +1,8 @@
+# 0.10.1 - 2026-11-03
+
+- Fix Codex exit code 1 on older desktop-bundled CLIs by using invocation-only feature configuration overrides instead of rejecting unknown optional feature names.
+- Keep read-only execution and all tool restrictions; classify bounded diagnostics into safe compatibility/sign-in remedies without displaying raw stderr or retrying requests.
+
 # 0.9.8
 
 - Automatically handles naming and move-review hashes for sources above 64 MiB by streaming their complete bytes through the existing SHA-256 checks.

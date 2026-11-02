@@ -6,11 +6,13 @@ See [release capabilities and supported AI usage](Documentation~/AIUsability.md)
 
 This release requires **God 0.42.0**. Optional peer integrations retain their existing boundaries.
 
-**Package:** com.geurts.gameforge.angels · **Version:** 0.9.8 · **Unity:** 6000.6.3f1
+**Package:** com.geurts.gameforge.angels · **Version:** 0.10.1 · **Unity:** 6000.6.3f1
 
 Optional Editor-only project tools. God 0.35.0 and compatible local Commandments are required. Portable root onboarding additionally requires Agent technique 1.3.0, introduced in Commandments 0.47.0. Licensed Odin Inspector is used for destination review; no runtime assembly or player documentation dependency is added.
 
 ## Automatic asset organization and Codex naming
+
+Codex restrictions use per-request configuration overrides, including on older desktop CLIs that reject unknown `--disable` names. Requests remain read-only, tool-disabled and ephemeral. Unsupported-option failures advise updating/reselecting Codex; authentication failures advise signing in again. Raw subprocess output is never displayed. Angels connects directly to Codex without GameForge Intelligence.
 
 Organization is **off by default**. This workflow requires **Commandments 0.57.0 or newer** (Forge Setup technique 1.7.0), God 0.42.0, licensed Odin Inspector and a signed-in Windows Codex CLI with structured output support. Update packages and documentation manually.
 
@@ -93,7 +95,7 @@ Portable onboarding: use the explicit **Install portable project-root AGENTS.md*
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.10.0",
+  "packageVersion": "0.10.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.42.0",
     "com.unity.modules.audio": "1.0.0",

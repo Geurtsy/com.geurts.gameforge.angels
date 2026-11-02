@@ -258,9 +258,21 @@ namespace Geurts.GameForge.Angels.Tests
             var args = AngelsCodexNaming.Arguments("C:/gf/fixture", true);
             Assert.That(args, Does.Contain("read-only").And.Contain("--ephemeral").And.Contain("--ignore-user-config").And.Contain("--ignore-rules").And.Contain("--image"));
             Assert.That(args, Does.Not.Contain("danger-full-access"));
-            foreach (string flag in new[] { "shell_tool", "apps", "hooks", "plugins", "multi_agent", "browser_use", "computer_use" }) Assert.That(args, Does.Contain(flag));
+            Assert.That(args, Does.Not.Contain("--disable"), "Older desktop CLIs reject unknown optional feature names before sending a request.");
+            foreach (string flag in new[] { "shell_tool", "apps", "hooks", "plugins", "multi_agent", "memories", "browser_use", "computer_use", "skill_search", "image_generation", "view_image" }) Assert.That(args, Does.Contain("features." + flag + "=false"));
             Assert.That(args, Does.Contain("web_search=\"disabled\"").And.Contain("project_doc_max_bytes=0"));
             Assert.That(args.Skip(args.Length - 2), Is.EqualTo(new[] { "--", "-" }), "Image paths must not consume the stdin prompt marker.");
+        }
+
+        /// <summary>CLI failures provide a remedy without exposing raw account or input text.</summary>
+        /// <param name="diagnostic">Representative private subprocess output.</param>
+        /// <param name="remedy">The required user action.</param>
+        [TestCase("Error: Unknown feature flag: view_image PRIVATE_DATA", "Update Codex")]
+        [TestCase("Error: authentication failed PRIVATE_DATA", "Sign in again")]
+        [TestCase("unclassified failure PRIVATE_DATA", "Test the connection")]
+        public void CodexFailureProvidesSafeRemedy(string diagnostic, string remedy)
+        {
+            Assert.That(AngelsCodexNaming.ProcessFailure(1, diagnostic), Does.Contain(remedy).And.Contain("code 1").And.Contain("No automatic retry").And.Not.Contain("PRIVATE_DATA"));
         }
 
         /// <summary>Editor controls save the same Codex rules, expose a sharing warning, and keep opt-out reachable at normal and narrow widths.</summary>

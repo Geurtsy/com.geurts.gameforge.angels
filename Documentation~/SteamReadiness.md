@@ -1,4 +1,4 @@
-# Steam preparation 0.10.0
+# Steam preparation 0.10.1
 GDD imports retry only transient Windows error 1175, at most five replacements with fresh expected-byte and path checks. Persistent/other errors remain visible; concurrent edits are preserved. The complete import is not retried.
 
 This release is prepared for Steam development on Windows x64. God remains the shared foundation; the Steam provider and concrete peer integrations retain optional lifetimes. BigBang, Angels and the passive compatibility adapter remain Editor-only.
@@ -12,7 +12,7 @@ No game AppID or partner account is available for this delivery. Real native/ove
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
-  "packageVersion": "0.10.0",
+  "packageVersion": "0.10.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.42.0",
     "com.unity.modules.audio": "1.0.0",
