@@ -5,6 +5,11 @@
 
 ## 0.9.6 — 2026-10-13
 
+## 0.10.0 - 2026-11-03
+
+- Support the explicitly declared schema-1 documentation registry and the historical Markdown inventory through God's shared validated reader.
+- Include registry changes in guidance review and naming-context identity; retain installer payload hashes and existing consent boundaries.
+
 ## 0.9.7 - 2026-10-23
 
 - Link repeated naming, audio-analysis and scan details to one complete topic.

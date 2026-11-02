@@ -81,6 +81,7 @@ namespace Geurts.GameForge.Angels.Editor
             string[] folders = ForgeProjectLayout.Read(root);
             var targets = folders.Select(relative => ForgeProjectPaths.RequireRegularTarget(root, relative, true)).ToArray();
             string[] guidancePaths = { "GeurtsTechniques/GeurtsFolderStructureDefinition.json", "GeurtsTechniques/GeurtsFolderStructureTechnique.md", "GeurtsTechniqueManifest.md", "GeurtsTechniques/GeurtsForgeSetupContract.json" };
+            guidancePaths = guidancePaths.Concat(CommandmentsPackageRegistry.Read(root).SourcePaths).Distinct(StringComparer.Ordinal).ToArray();
             var guidance = guidancePaths.Select(CommandmentsIntegration.ReadLocalBytes).ToArray();
             var createdPaths = new List<string>();
             int created = 0, existing = 0;

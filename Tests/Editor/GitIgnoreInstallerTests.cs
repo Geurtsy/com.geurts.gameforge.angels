@@ -341,6 +341,18 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.That(File.Exists(_target), Is.False);
         }
 
+        /// <summary>The declared JSON format retains exact payload bytes and malformed registry data preserves existing user files.</summary>
+        [Test] public void JsonRegistryRetainsPayloadAndRejectsMalformedDataWithoutWriting()
+        {
+            CopyDocumentationFixture(false);
+            Assert.That(BuildForgeIntegration.LoadGitIgnore(_projectRoot).Length, Is.GreaterThan(0));
+            WriteExistingTarget(); byte[] before = File.ReadAllBytes(_target);
+            string registry = Path.Combine(Path.GetDirectoryName(_manifestPath), Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.RegistryPath);
+            File.WriteAllText(registry, "{}");
+            Assert.Catch<Exception>(() => GitIgnoreInstaller.InstallWithConfirmation(_projectRoot, _ => true));
+            Assert.That(File.ReadAllBytes(_target), Is.EqualTo(before));
+        }
+
         private void WriteExistingTarget()
         {
             File.WriteAllText(_target, "# custom rules\r\nkeep-private/\r\n", _utf8);
@@ -371,7 +383,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
                 return BitConverter.ToString(sha256.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();
         }
 
-        private void CopyDocumentationFixture()
+        private void CopyDocumentationFixture(bool legacyInventory = true)
         {
             string source = Path.Combine(Path.GetDirectoryName(Application.dataPath),
                 Geurts.GameForge.God.Editor.CommandmentsIntegration.ManagedContentDirectory);
@@ -384,6 +396,17 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Directory.CreateDirectory(Path.GetDirectoryName(_documentPath));
             File.Copy(Path.Combine(source, GitIgnoreTemplateReader.TechniquePath), _documentPath);
             File.Copy(Path.Combine(source, "GeurtsTechniqueManifest.md"), _manifestPath);
+            string registryPath = Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.RegistryPath;
+            if (!legacyInventory)
+            {
+                if (File.Exists(Path.Combine(source, registryPath))) File.Copy(Path.Combine(source, registryPath), Path.Combine(Path.GetDirectoryName(_manifestPath), registryPath));
+                return;
+            }
+            var registry = Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.Read(Path.GetDirectoryName(Application.dataPath));
+            // These historical payload mutation fixtures explicitly select the supported legacy inventory.
+            string index = "**Version:** " + registry.PackageVersion + "\n<!-- GEURTS-PACKAGE-FILES:BEGIN -->\n| Path | Version | Role |\n|---|---:|---|\n" +
+                string.Join("\n", registry.Paths.Select(path => "| `" + path + "` | " + registry.GetVersion(path) + " | Fixture. |")) + "\n<!-- GEURTS-PACKAGE-FILES:END -->";
+            File.WriteAllText(_manifestPath, index, _utf8);
         }
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "CreateHardLinkW")]

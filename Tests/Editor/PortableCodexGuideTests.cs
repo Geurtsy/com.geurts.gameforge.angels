@@ -20,7 +20,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             _root = Path.Combine(Path.GetTempPath(), "GeurtsPortable_" + Guid.NewGuid().ToString("N"));
             string docs = Path.Combine(_root, CommandmentsIntegration.ManagedContentDirectory); Directory.CreateDirectory(Path.Combine(docs, "GeurtsTechniques"));
             string installed = Path.Combine(Path.GetDirectoryName(Application.dataPath), CommandmentsIntegration.ManagedContentDirectory);
-            foreach (string relative in new[] { "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md", CodexGuideInstaller.TechniquePath }) File.Copy(Path.Combine(installed, relative), Path.Combine(docs, relative));
+            foreach (string relative in new[] { "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md", CodexGuideInstaller.TechniquePath, Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.RegistryPath }) if (File.Exists(Path.Combine(installed, relative))) File.Copy(Path.Combine(installed, relative), Path.Combine(docs, relative));
         }
         /// <summary>Verifies user Bytes And Bom Survive Install And Idempotent Repeat.</summary>
         [TearDown] public void TearDown() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }

@@ -1,13 +1,13 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.9.8",
+  "packageVersion": "0.10.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
       "id": "com.geurts.gameforge.god",
       "kind": "package",
-      "minimumVersion": "0.38.3",
+      "minimumVersion": "0.42.0",
       "required": true,
       "detail": "Exact minimum dependency declared by this release."
     },
@@ -328,8 +328,11 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Editor-only large-asset naming/move-review correction: complete streamed source hashes; >64 MiB current scan and tail-byte drift rejection; following-asset completion, GUID/meta/source preservation; ordinary scan, reviewed move, stale review and supported recipe. No external paid requests.",
+    "scope": "122 owning checks passed in the final combined-source JSON run (199 total), and 197 corresponding old-format checks passed; zero failures/skips. Includes published 0.9.8 >64 MiB streamed hashing/tail-change preservation. Unity 6000.6.3f1, C# 9, warnings as errors, private QC-2.6.7-private-Unity6000.6-compat03 only.",
     "unverified": [
+      "Interactive desktop and physical input acceptance.",
+      "Declared runtime features have not been exercised by merely capturing a report.",
+      "Stock Quantum Console 2.6.7 fails the zero-warning compiler gate on Unity 6000.6.3f1 and 6000.6.7f1. The private disposable compatibility profile establishes scoped registry acceptance, not supported-stock compatibility or vendor distribution.",
       "No player/backend, physical input, visual-layout, live Codex account, audio API or native Steam acceptance is claimed. Editor-only correction retains existing preview/prompt/audio decode bounds.",
       "No consumer or project-authored design files were modified. Consumer adoption requires a separate explicit Update action."
     ]

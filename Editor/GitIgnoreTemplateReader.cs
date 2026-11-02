@@ -20,15 +20,13 @@ namespace Geurts.GameForge.Angels.Editor
         private const string LegacyTemplateSha256 = "7223a9449718942d3a5cad00cf4d4e0dee9c89eb64951541fa4ebfb803acb45b";
         private const string BeginMarker = "<!-- GEURTS-GITIGNORE-BEGIN";
         private const string EndMarker = "<!-- GEURTS-GITIGNORE-END -->";
-        private const string RegistryBegin = "<!-- GEURTS-PACKAGE-FILES:BEGIN -->";
-        private const string RegistryEnd = "<!-- GEURTS-PACKAGE-FILES:END -->";
         private static readonly UTF8Encoding _utf8 = new UTF8Encoding(false, true);
 
         internal static byte[] Load(string projectRoot)
         {
             string document = ReadDocumentationFile(projectRoot, TechniquePath);
             string manifest = ReadDocumentationFile(projectRoot, "GeurtsTechniqueManifest.md");
-            return Extract(document, manifest);
+            return Extract(document, manifest, path => CommandmentsIntegration.ReadLocalBytes(projectRoot, path));
         }
 
         // The approved source originally used CRLF. Check its logical text without rewriting user bytes.
@@ -46,16 +44,13 @@ namespace Geurts.GameForge.Angels.Editor
             }
         }
 
-        internal static byte[] Extract(string document, string manifest)
+        internal static byte[] Extract(string document, string manifest, Func<string, byte[]> readRegistry = null)
         {
             document = Normalize(document);
             manifest = Normalize(manifest);
             MatchCollection versions = Regex.Matches(document, @"(?m)^\*\*Version:\*\*[ \t]*([^\n]+)$");
-            string registry = ExtractRegion(manifest, RegistryBegin, RegistryEnd);
-            MatchCollection entries = Regex.Matches(registry,
-                @"(?m)^\|[ \t]*`" + Regex.Escape(TechniquePath) + @"`[ \t]*\|[ \t]*([^|\n]+)\|");
-            if (versions.Count != 1 || entries.Count != 1 ||
-                versions[0].Groups[1].Value.Trim() != entries[0].Groups[1].Value.Trim())
+            string registeredVersion = CommandmentsPackageRegistry.Parse(manifest, readRegistry).GetVersion(TechniquePath);
+            if (versions.Count != 1 || versions[0].Groups[1].Value.Trim() != registeredVersion)
             {
                 throw InvalidTemplate("The technique and manifest must select the same approved template version.");
             }

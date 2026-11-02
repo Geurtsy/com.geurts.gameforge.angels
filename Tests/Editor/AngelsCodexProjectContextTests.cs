@@ -53,9 +53,27 @@ namespace Geurts.GameForge.Angels.Tests
                 Assert.That(input.Evidence.ProjectContextHash, Has.Length.EqualTo(64));
                 var status = AngelsCodexNaming.InspectProjectContext();
                 Assert.That(status.Ready, Is.True, status.Detail); Assert.That(status.PrimaryDocument, Is.EqualTo(_contextDocument));
-                Assert.That(status.DocumentCount, Is.EqualTo(13)); Assert.That(status.Utf8Bytes, Is.InRange(1, AngelsCodexProjectContext.MaximumContextBytes));
+                Assert.That(status.DocumentCount, Is.EqualTo(Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.Read(AngelsOperations.ProjectRoot).UsesJsonRegistry ? 14 : 13)); Assert.That(status.Utf8Bytes, Is.InRange(1, AngelsCodexProjectContext.MaximumContextBytes));
             }
             finally { if (File.Exists(unrelated)) File.Delete(unrelated); }
+        }
+
+        /// <summary>Registry-only byte changes invalidate cached naming consent without reading another document.</summary>
+        [Test] public void RegistryByteDriftInvalidatesNamingContextIdentity()
+        {
+            var rules = CodexRules();
+            string registry = Path.Combine(AngelsOperations.ProjectRoot, "GeurtsGameForgeCommandments", Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.RegistryPath);
+            Assert.That(File.Exists(registry), Is.True, "This regression requires the new registry candidate.");
+            byte[] before = File.ReadAllBytes(registry);
+            try
+            {
+                string path = Icon(); var first = AngelsCodexNaming.Prepare(path, rules);
+                File.AppendAllText(registry, "\r\n ");
+                var second = AngelsCodexNaming.Prepare(path, rules);
+                Assert.That(second.Evidence.ProjectContextHash, Is.Not.EqualTo(first.Evidence.ProjectContextHash));
+                Assert.That(second.Prompt, Does.Contain("selected_document_records_only_metadata_is_not_rule_reading"));
+            }
+            finally { File.WriteAllBytes(registry, before); }
         }
 
         /// <summary>Missing routing is actionable and blocks enablement without a paid request or guessed primary.</summary>

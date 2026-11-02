@@ -128,10 +128,13 @@ namespace Geurts.GameForge.Angels.Editor
             if (!File.Exists(path)) throw new InvalidOperationException("Update Geurts Game Forge Commandments to 0.28.1 or later to install the FMOD .gitattributes template.");
             string text = Decode(Geurts.GameForge.God.Editor.CommandmentsIntegration.ReadLocalBytes(root, TechniquePath)).Replace("\r\n", "\n").Replace('\r', '\n');
             var match = Regex.Match(text, "(?ms)^<!-- GEURTS-GITATTRIBUTES-BEGIN version=\"(?<Version>[0-9]+\\.[0-9]+\\.[0-9]+)\" target=\"\\.gitattributes\" sha256=\"(?<Hash>[0-9a-f]{64})\" -->\\n```gitattributes\\n(?<Payload>.*?)^```\\n<!-- GEURTS-GITATTRIBUTES-END -->\\n?\\z");
-            string manifestPath = ForgeProjectLayout.SafePath(root, "GeurtsGameForgeCommandments/GeurtsTechniqueManifest.md");
-            string manifest = File.Exists(manifestPath) ? Decode(Geurts.GameForge.God.Editor.CommandmentsIntegration.ReadLocalBytes(root, "GeurtsTechniqueManifest.md")).Replace("\r\n", "\n") : "";
-            bool versionsMatch = Regex.IsMatch(text, "(?m)^\\*\\*Version:\\*\\* " + Regex.Escape(TemplateVersion) + "$") &&
-                Regex.IsMatch(manifest, "(?m)^\\| `" + Regex.Escape(TechniquePath) + "` \\| " + Regex.Escape(TemplateVersion) + " \\|");
+            string registeredVersion;
+            try { registeredVersion = CommandmentsPackageRegistry.Read(root).GetVersion(TechniquePath); }
+            catch (InvalidDataException error)
+            {
+                throw new InvalidOperationException("The installed Commandments registry is invalid or unsupported. Update Documentation; existing attributes were preserved.", error);
+            }
+            bool versionsMatch = Regex.IsMatch(text, @"(?m)^\*\*Version:\*\* " + Regex.Escape(TemplateVersion) + "$") && registeredVersion == TemplateVersion;
             string payload = match.Groups["Payload"].Value;
             string hash;
             using (var sha = SHA256.Create()) hash = BitConverter.ToString(sha.ComputeHash(_utf8.GetBytes(payload))).Replace("-", "").ToLowerInvariant();

@@ -28,8 +28,8 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Directory.CreateDirectory(Path.Combine(_documentation, "GeurtsTechniques"));
             string installedDocs = Path.Combine(Path.GetDirectoryName(Application.dataPath),
                 Geurts.GameForge.God.Editor.CommandmentsIntegration.ManagedContentDirectory);
-            foreach (string relative in new[] { "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md", CodexGuideInstaller.TechniquePath })
-                File.Copy(Path.Combine(installedDocs, relative), Path.Combine(_documentation, relative));
+            foreach (string relative in new[] { "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md", CodexGuideInstaller.TechniquePath, Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.RegistryPath })
+                if (File.Exists(Path.Combine(installedDocs, relative))) File.Copy(Path.Combine(installedDocs, relative), Path.Combine(_documentation, relative));
         }
 
         /// <summary>Remove only the test-owned temporary tree.</summary>
@@ -50,6 +50,12 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             text = System.Text.RegularExpressions.Regex.Replace(text, @"(?m)^\*\*Version:\*\* (?:1\.1\.[01]|1\.[23]\.0)", "**Version:** " + version);
             File.WriteAllText(technique, text);
             string index = File.ReadAllText(manifest);
+            if (index.Contains("GEURTS-REGISTRY"))
+            {
+                var registry = Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.Read(_project);
+                index = "**Version:** " + registry.PackageVersion + "\n<!-- GEURTS-PACKAGE-FILES:BEGIN -->\n| Path | Version | Role |\n|---|---:|---|\n" +
+                    string.Join("\n", System.Linq.Enumerable.Select(registry.Paths, path => "| `" + path + "` | " + registry.GetVersion(path) + " | Fixture. |")) + "\n<!-- GEURTS-PACKAGE-FILES:END -->";
+            }
             index = System.Text.RegularExpressions.Regex.Replace(index, @"(GeurtsAgentTechnique\.md` \| )(?:1\.1\.[01]|1\.[23]\.0)", "${1}" + version);
             File.WriteAllText(manifest, index);
             Assert.That(CodexGuideInstaller.Load(_project), Is.EqualTo(expected));

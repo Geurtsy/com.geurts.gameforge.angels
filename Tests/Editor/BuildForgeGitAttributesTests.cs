@@ -29,6 +29,8 @@ namespace Geurts.GameForge.Angels.Tests
             File.Copy(Path.Combine(project, BuildForgeGitAttributes.DocumentationPath), Template);
             File.Copy(Path.Combine(project, "GeurtsGameForgeCommandments/GeurtsTechniqueManifest.md"),
                 Path.Combine(_root, "GeurtsGameForgeCommandments/GeurtsTechniqueManifest.md"));
+            string registry = "GeurtsGameForgeCommandments/" + Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.RegistryPath;
+            if (File.Exists(Path.Combine(project, registry))) File.Copy(Path.Combine(project, registry), Path.Combine(_root, registry));
         }
 
         /// <summary>Removes only this fixture and clears its temporary read-only flag.</summary>
