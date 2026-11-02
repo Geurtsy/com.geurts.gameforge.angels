@@ -328,7 +328,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "122 owning checks passed in the final combined-source JSON run (199 total), and 197 corresponding old-format checks passed; zero failures/skips. Includes published 0.9.8 >64 MiB streamed hashing/tail-change preservation. Unity 6000.6.3f1, C# 9, warnings as errors, private QC-2.6.7-private-Unity6000.6-compat03 only.",
+    "scope": "Candidate only: exact production Arguments, ProcessFailure and Drain methods compiled in host .NET. Feature restrictions passed on three CLIs; a real synthetic connection passed on 0.146.0-alpha.9.2. Unity 6000.6.3f1 warnings-as-errors compilation is blocked by six stock Quantum Console diagnostics before tests. Prior release checks remain historical.",
     "unverified": [
       "Interactive desktop and physical input acceptance.",
       "Declared runtime features have not been exercised by merely capturing a report.",
