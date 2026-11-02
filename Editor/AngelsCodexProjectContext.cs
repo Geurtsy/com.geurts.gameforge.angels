@@ -69,7 +69,7 @@ namespace Geurts.GameForge.Angels.Editor
             var foundation = CommandmentsIntegration.InspectLocalFoundation();
             if (!foundation.Ready) throw new InvalidOperationException(foundation.Reason);
             var source = new Dictionary<string, string>(StringComparer.Ordinal);
-            var identity = new StringBuilder("project_context_v1\n");
+            var identity = new StringBuilder("project_context_v2\n");
             int size = 0;
             // Entry and manifest precede all subject documents. All reads stay local and regular-path guarded.
             foreach (string path in _documents)
@@ -87,15 +87,21 @@ namespace Geurts.GameForge.Angels.Editor
             string version = VersionOf(source["AI_READ_FIRST.md"]);
             if (!Version.TryParse(version, out var parsed) || parsed < new Version(0, 59, 0) || VersionOf(source["GeurtsTechniqueManifest.md"]) != version)
                 throw new InvalidOperationException("Update local Commandments to 0.59.0 or newer for project-aware Codex naming. Entry and manifest must agree.");
-            var registries = Regex.Matches(source["GeurtsTechniqueManifest.md"], @"(?s)<!-- GEURTS-PACKAGE-FILES:BEGIN -->(?<rows>.*?)<!-- GEURTS-PACKAGE-FILES:END -->");
-            if (registries.Count != 1) throw new InvalidOperationException("The Commandments package file registry is missing or ambiguous. Repair the complete local copy.");
+            var registry = CommandmentsPackageRegistry.Parse(source["GeurtsTechniqueManifest.md"], path =>
+            {
+                byte[] bytes = CommandmentsIntegration.ReadLocalBytes(path);
+                if (bytes.Length > MaximumDocumentBytes) throw new InvalidOperationException("The naming registry exceeds the 256 KiB document bound.");
+                identity.Append(path).Append(':').Append(AngelsCodexNaming.BytesHash(bytes)).Append('\n');
+                return bytes;
+            });
             foreach (string path in _documents)
             {
-                var rows = Regex.Matches(registries[0].Groups["rows"].Value, @"(?m)^\| `" + Regex.Escape(path) + @"` \| (?<version>\d+\.\d+\.\d+) \|[^\r\n]*\r?$");
                 string actual = path.EndsWith(".json", StringComparison.Ordinal) ? UnityEngine.JsonUtility.FromJson<PackageVersion>(source[path])?.packageVersion : VersionOf(source[path]);
-                if (rows.Count != 1 || rows[0].Groups["version"].Value != actual || path.EndsWith(".json", StringComparison.Ordinal) && actual != version)
+                if (registry.GetVersion(path) != actual || path.EndsWith(".json", StringComparison.Ordinal) && actual != version)
                     throw new InvalidOperationException("The Commandments manifest and naming document version disagree: " + path + ". Repair the complete local Commandments copy.");
             }
+            string registryMetadata = registry.UsesJsonRegistry ? registry.GetSelectedMetadataJson(_documents) : null;
+            if (registryMetadata != null) size += Encoding.UTF8.GetByteCount(registryMetadata);
             var primary = BuildForgeGameDesign.ReadPrimaryContext(AngelsOperations.ProjectRoot, MaximumDocumentBytes);
             identity.Append(primary.Identity); size += Encoding.UTF8.GetByteCount(primary.ManifestText) + Encoding.UTF8.GetByteCount(primary.Text);
             if (size > MaximumContextBytes) throw new InvalidOperationException("Commandments and primary game-design context exceed 512 KiB. Reduce the primary document or guidance size before reviewing enablement; no partial context is sent.");
@@ -103,11 +109,14 @@ namespace Geurts.GameForge.Angels.Editor
             // Every capture still checks regular paths, complete raw bytes, versions and the primary pointer.
             // Reuse only parsed audience text and encoded-size validation for the exact same byte identity.
             if (_parsed?.Identity == fingerprint) return Copy(_parsed);
-            var commandments = _documents.Select(path => new AngelsCodexDocument
+            var selectedDocuments = _documents.Select(path => new AngelsCodexDocument
             {
                 Path = "GeurtsGameForgeCommandments/" + path,
                 Text = path == "AI_READ_FIRST.md" || path == "GeurtsTechniqueManifest.md" || path.EndsWith(".json", StringComparison.Ordinal) ? source[path] : GameUseText(source[path])
-            }).ToArray();
+            }).ToList();
+            if (registryMetadata != null) selectedDocuments.Add(new AngelsCodexDocument
+            { Path = "GeurtsGameForgeCommandments/" + CommandmentsPackageRegistry.RegistryPath, Text = registryMetadata });
+            var commandments = selectedDocuments.ToArray();
             var status = new AngelsCodexContextStatus { Ready = true, CommandmentsVersion = version, PrimaryDocument = primary.Path,
                 DocumentCount = commandments.Length + 2, Utf8Bytes = size,
                 Detail = "Commandments " + version + " and primary game design: " + primary.Path + ". " + (commandments.Length + 2) + " documents, " + size + " bytes of context. Only the registered primary is read; supporting documents are not scanned." };

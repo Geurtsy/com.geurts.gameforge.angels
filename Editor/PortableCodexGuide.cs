@@ -97,15 +97,16 @@ namespace Geurts.GameForge.Angels.Editor
             if (new FileInfo(path).Length > 4 * 1024 * 1024) throw new IOException("Existing guide exceeds 4 MiB; preserved.");
             return File.ReadAllBytes(path);
         }
-        private static byte[][] Snapshot(string root) => _sources.Select(source => CommandmentsIntegration.ReadLocalBytes(root, source)).ToArray();
+        private static byte[][] Snapshot(string root) => _sources.Concat(CommandmentsPackageRegistry.Read(root).SourcePaths)
+            .Distinct(StringComparer.Ordinal).Select(source => CommandmentsIntegration.ReadLocalBytes(root, source)).ToArray();
         private static string Load(string root)
         {
             var sources = Snapshot(root).Select(bytes => _utf8.GetString(bytes).TrimStart('\uFEFF').Replace("\r\n", "\n")).ToArray();
             if (string.IsNullOrWhiteSpace(sources[0])) throw new InvalidDataException("The local documentation entry is empty.");
             string technique = sources[2];
-            var registry = Regex.Matches(sources[1], @"(?m)^\|\s*`GeurtsTechniques/GeurtsAgentTechnique.md`\s*\|\s*1\.3\.0\s*\|");
+            string registeredVersion = CommandmentsPackageRegistry.Read(root).GetVersion("GeurtsTechniques/GeurtsAgentTechnique.md");
             var templates = Regex.Matches(technique, @"(?m)^<!-- GEURTS-CODEX-ROOT-TEMPLATE:BEGIN version=""1\.0\.0"" -->\n```markdown\n(?<body>[\s\S]*?)^```\n<!-- GEURTS-CODEX-ROOT-TEMPLATE:END -->$");
-            if (registry.Count != 1 || !Regex.IsMatch(technique, @"(?m)^\*\*Version:\*\* 1\.3\.0$") || templates.Count != 1 || Regex.Matches(technique, "GEURTS-CODEX-ROOT-TEMPLATE:BEGIN").Count != 1 || Regex.Matches(technique, "GEURTS-CODEX-ROOT-TEMPLATE:END").Count != 1)
+            if (registeredVersion != "1.3.0" || !Regex.IsMatch(technique, @"(?m)^\*\*Version:\*\* 1\.3\.0$") || templates.Count != 1 || Regex.Matches(technique, "GEURTS-CODEX-ROOT-TEMPLATE:BEGIN").Count != 1 || Regex.Matches(technique, "GEURTS-CODEX-ROOT-TEMPLATE:END").Count != 1)
                 throw new InvalidDataException("Portable onboarding requires manifest-registered Agent technique 1.3.0 and root template 1.0.0. Update the complete Commandments copy manually.");
             string body = templates[0].Groups["body"].Value;
             if (Regex.Matches(body, Regex.Escape("./GeurtsGameForgeCommandments/AI_READ_FIRST.md")).Count != 1 || body.Contains("{{")) throw new InvalidDataException("Portable guide route is malformed.");

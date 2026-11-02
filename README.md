@@ -4,7 +4,7 @@ Windows document replacement retries only transient error 1175, at most five att
 
 See [release capabilities and supported AI usage](Documentation~/AIUsability.md) for operation inputs and [this release validation](Documentation~/AIUsabilityValidation.json) for tested scope. Older fixture counts below are historical evidence and do not certify this release.
 
-This release requires **God 0.38.3**. Optional peer integrations retain their existing boundaries.
+This release requires **God 0.42.0**. Optional peer integrations retain their existing boundaries.
 
 **Package:** com.geurts.gameforge.angels · **Version:** 0.9.0 · **Unity:** 6000.6.3f1
 
@@ -12,7 +12,7 @@ Optional Editor-only project tools. God 0.35.0 and compatible local Commandments
 
 ## Automatic asset organization and Codex naming
 
-Organization is **off by default**. This workflow requires **Commandments 0.57.0 or newer** (Forge Setup technique 1.7.0), God 0.38.3, licensed Odin Inspector and a signed-in Windows Codex CLI with structured output support. Update packages and documentation manually.
+Organization is **off by default**. This workflow requires **Commandments 0.57.0 or newer** (Forge Setup technique 1.7.0), God 0.42.0, licensed Odin Inspector and a signed-in Windows Codex CLI with structured output support. Update packages and documentation manually.
 
 Setup appears first in **Asset organization**:
 
@@ -93,9 +93,9 @@ Portable onboarding: use the explicit **Install portable project-root AGENTS.md*
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.9.7",
+  "packageVersion": "0.10.0",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.38.3",
+    "com.geurts.gameforge.god": "0.42.0",
     "com.unity.modules.audio": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.unity.modules.unitywebrequestaudio": "1.0.0"

@@ -37,8 +37,9 @@ namespace Geurts.GameForge.Angels.Editor
         internal static Func<string, string, float, bool> CancelProgress;
         private static bool Progress(string source, string destination, float completed) => CancelProgress?.Invoke(source, destination, completed) ?? EditorUtility.DisplayCancelableProgressBar("Angels asset moves", source + " → " + destination, completed);
         private static readonly string[] _guidancePaths = { "GeurtsTechniques/GeurtsFolderStructureDefinition.json", "GeurtsTechniques/GeurtsFolderStructureTechnique.md", "GeurtsTechniqueManifest.md", "GeurtsTechniques/GeurtsForgeSetupContract.json", "GeurtsTechniques/GeurtsForgeSetupTechnique.md" };
-        private static byte[][] Guidance() => _guidancePaths.Select(CommandmentsIntegration.ReadLocalBytes).ToArray();
-        private static bool SameGuidance(byte[][] expected) { var current = Guidance(); return Enumerable.Range(0, expected.Length).All(index => current[index].SequenceEqual(expected[index])); }
+        private static byte[][] Guidance() => _guidancePaths.Concat(CommandmentsPackageRegistry.Read(AngelsOperations.ProjectRoot).SourcePaths)
+            .Distinct(StringComparer.Ordinal).Select(CommandmentsIntegration.ReadLocalBytes).ToArray();
+        private static bool SameGuidance(byte[][] expected) { var current = Guidance(); return current.Length == expected.Length && Enumerable.Range(0, expected.Length).All(index => current[index].SequenceEqual(expected[index])); }
         private static readonly string[] _protected = { "Assets/Plugins", "Assets/_ThirdParty", "Assets/_Generated", "Assets/_Addressables", "Assets/TextMesh Pro", "Assets/Gizmos" };
         private static readonly string[] _protectedSegments = { "Resources", "StreamingAssets", "Editor", "Plugins", "_ThirdParty", "_Generated", "_Addressables", "TextMesh Pro" };
         internal static bool ProtectedLocation(string path) => _protected.Any(folder => Within(path, folder)) ||
