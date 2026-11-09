@@ -12,6 +12,7 @@ using Geurts.GameForge.God.Editor;
 
 namespace Geurts.GameForge.Angels.Editor
 {
+    /// <summary>Installs the explicitly selected, versioned Codex guide through the owner's existing overwrite confirmation.</summary>
     internal static class CodexGuideInstaller
     {
         internal const string ActionLabel = "Install Codex guide";

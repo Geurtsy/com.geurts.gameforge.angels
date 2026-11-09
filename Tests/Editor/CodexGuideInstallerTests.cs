@@ -163,9 +163,11 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             string folder = Path.Combine(_project, relative);
             Directory.CreateDirectory(folder);
             string target = Path.Combine(folder, "AGENTS.md");
+            byte[] original = File.Exists(target) ? File.ReadAllBytes(target) : null;
             Assert.Throws<InvalidDataException>(() => CodexGuideInstaller.Install(_project, target, _ => true));
             Assert.Throws<InvalidDataException>(() => BuildForgeIntegration.IsCodexGuideInstalled(_project, target));
-            Assert.That(File.Exists(target), Is.EqualTo(relative == "GeurtsGameForgeCommandments" && File.Exists(Path.Combine(_documentation, "AGENTS.md"))));
+            Assert.That(File.Exists(target), Is.EqualTo(original != null));
+            if (original != null) Assert.That(File.ReadAllBytes(target), Is.EqualTo(original));
         }
 
         /// <summary>An existing directory cannot be mistaken for a guide file.</summary>

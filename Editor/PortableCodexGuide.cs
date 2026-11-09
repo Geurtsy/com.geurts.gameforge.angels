@@ -16,6 +16,7 @@ namespace Geurts.GameForge.Angels.Editor
         public string Target { get; internal set; }
         public string Detail { get; internal set; }
     }
+    /// <summary>Renders and explicitly installs portable guide blocks while preserving unowned user bytes and legacy identities.</summary>
     internal static class PortableCodexGuide
     {
         private const string End = "<!-- GEURTS-CODEX-ROOT:END -->";
