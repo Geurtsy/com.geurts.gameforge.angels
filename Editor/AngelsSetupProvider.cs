@@ -43,13 +43,13 @@ namespace Geurts.GameForge.Angels.Editor
             Directory.Exists(ForgeProjectPaths.SafePath(AngelsOperations.ProjectRoot, "Assets/Plugins/FMOD")));
         internal static bool IsFmodApplicable(bool explicitlySelected, IEnumerable<string> installedPackageIds, bool conventionalVendorPresent) =>
             explicitlySelected || conventionalVendorPresent || (installedPackageIds ?? Array.Empty<string>()).Contains("com.geurts.gameforge.audio.fmod");
-        /// <summary>Reads the approved ignore payload from this project’s compatible local Commandments without writing it.</summary>
+        /// <summary>Reads the approved ignore payload from this projectâ€™s compatible local Commandments without writing it.</summary>
         /// <param name="projectRoot">The exact active Unity project root; reads never install or update its guidance.</param>
         /// <returns>The approved ignore payload bytes from the selected local documentation.</returns>
         public byte[] LoadGitIgnore(string projectRoot) => BuildForgeIntegration.LoadGitIgnore(projectRoot);
         /// <summary>Renders the approved offline guide for this project without choosing or changing a destination.</summary>
         /// <param name="projectRoot">The exact active Unity project root; reads never install or update its guidance.</param>
-        /// <returns>The rendered guide bytes for this project’s documentation entry.</returns>
+        /// <returns>The rendered guide bytes for this projectâ€™s documentation entry.</returns>
         public byte[] LoadCodexGuide(string projectRoot) => BuildForgeIntegration.LoadCodexGuide(projectRoot);
         /// <summary>Checks whether the existing ignore target matches the approved payload without repairing differing content.</summary>
         /// <param name="projectRoot">The exact active Unity project root; reads never install or update its guidance.</param>
@@ -80,7 +80,7 @@ namespace Geurts.GameForge.Angels.Editor
         {
             string[] folders = ForgeProjectLayout.Read(root);
             var targets = folders.Select(relative => ForgeProjectPaths.RequireRegularTarget(root, relative, true)).ToArray();
-            string[] guidancePaths = { "GeurtsTechniques/GeurtsFolderStructureDefinition.json", "GeurtsTechniques/GeurtsFolderStructureTechnique.md", "GeurtsTechniqueManifest.md", "GeurtsTechniques/GeurtsForgeSetupContract.json" };
+            string[] guidancePaths = { "GeurtsTechniques/GeurtsFolderStructureDefinition.json", "GeurtsTechniques/GeurtsFolderStructureTechnique.md", "GeurtsTechniques/GeurtsForgeSetupContract.json" };
             guidancePaths = guidancePaths.Concat(CommandmentsPackageRegistry.Read(root).SourcePaths).Distinct(StringComparer.Ordinal).ToArray();
             var guidance = guidancePaths.Select(CommandmentsIntegration.ReadLocalBytes).ToArray();
             var createdPaths = new List<string>();

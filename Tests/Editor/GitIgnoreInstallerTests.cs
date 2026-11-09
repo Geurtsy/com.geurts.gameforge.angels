@@ -399,6 +399,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             string registryPath = Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.RegistryPath;
             if (!legacyInventory)
             {
+                if (File.Exists(Path.Combine(source, "AGENTS.md"))) File.Copy(Path.Combine(source, "AGENTS.md"), Path.Combine(Path.GetDirectoryName(_manifestPath), "AGENTS.md"));
                 if (File.Exists(Path.Combine(source, registryPath))) File.Copy(Path.Combine(source, registryPath), Path.Combine(Path.GetDirectoryName(_manifestPath), registryPath));
                 return;
             }

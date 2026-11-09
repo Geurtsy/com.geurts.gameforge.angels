@@ -50,9 +50,9 @@ Run the installed `Unity.exe` with `-batchmode -nographics -disable-audio -proje
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.10.1",
+  "packageVersion": "0.11.0",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.42.0",
+    "com.geurts.gameforge.god": "0.44.0",
     "com.unity.modules.audio": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.unity.modules.unitywebrequestaudio": "1.0.0"

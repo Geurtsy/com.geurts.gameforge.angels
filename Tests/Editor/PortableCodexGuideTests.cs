@@ -20,7 +20,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             _root = Path.Combine(Path.GetTempPath(), "GeurtsPortable_" + Guid.NewGuid().ToString("N"));
             string docs = Path.Combine(_root, CommandmentsIntegration.ManagedContentDirectory); Directory.CreateDirectory(Path.Combine(docs, "GeurtsTechniques"));
             string installed = Path.Combine(Path.GetDirectoryName(Application.dataPath), CommandmentsIntegration.ManagedContentDirectory);
-            foreach (string relative in new[] { "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md", CodexGuideInstaller.TechniquePath, Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.RegistryPath }) if (File.Exists(Path.Combine(installed, relative))) File.Copy(Path.Combine(installed, relative), Path.Combine(docs, relative));
+            foreach (string relative in new[] { "AGENTS.md", "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md", CodexGuideInstaller.TechniquePath, Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.RegistryPath }) if (File.Exists(Path.Combine(installed, relative))) File.Copy(Path.Combine(installed, relative), Path.Combine(docs, relative));
         }
         /// <summary>Verifies user Bytes And Bom Survive Install And Idempotent Repeat.</summary>
         [TearDown] public void TearDown() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
@@ -31,7 +31,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             byte[] existing = new UTF8Encoding(true).GetPreamble().Concat(Encoding.UTF8.GetBytes("# User rules" + newline + "Keep this instruction." + newline)).ToArray(); File.WriteAllBytes(guide, existing);
             Assert.That(PortableCodexGuide.Install(_root, _ => true), Is.True);
             byte[] installed = File.ReadAllBytes(guide); Assert.That(installed.Take(existing.Length), Is.EqualTo(existing));
-            Assert.That(Encoding.UTF8.GetString(installed), Does.Contain("./GeurtsGameForgeCommandments/AI_READ_FIRST.md")); Assert.That(Encoding.UTF8.GetString(installed), Does.Not.Contain(_root.Replace('\\', '/')));
+            Assert.That(Encoding.UTF8.GetString(installed), Does.Contain("./GeurtsGameForgeCommandments/" + (CommandmentsPackageRegistry.GetEntryPath(_root) == "AGENTS.md" ? "AGENTS.md" : "AI_READ_FIRST.md"))); Assert.That(Encoding.UTF8.GetString(installed), Does.Not.Contain(_root.Replace('\\', '/')));
             Assert.That(PortableCodexGuide.Install(_root, _ => throw new Exception("No review needed for identical bytes.")), Is.True); Assert.That(File.ReadAllBytes(guide), Is.EqualTo(installed));
         }
         /// <summary>Verifies suffix Instructions Outside Managed Block Remain Byte Identical.</summary>
@@ -61,7 +61,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
         public void ConcurrentGuidanceEditCausesNoGuideReplacement()
         {
             File.WriteAllText(guide, "User instructions.");
-            Assert.Throws<IOException>(() => PortableCodexGuide.Install(_root, _ => { File.AppendAllText(Path.Combine(_root, CommandmentsIntegration.ManagedContentDirectory, "AI_READ_FIRST.md"), "\r\nChanged"); return true; }));
+            Assert.Throws<IOException>(() => PortableCodexGuide.Install(_root, _ => { File.AppendAllText(Path.Combine(_root, CommandmentsIntegration.ManagedContentDirectory, CommandmentsPackageRegistry.GetEntryPath(_root)), "\r\nChanged"); return true; }));
             Assert.That(File.ReadAllText(guide), Is.EqualTo("User instructions."));
         }
         /// <summary>Verifies malformed Or Conflicting Guide Is Preserved.</summary>
@@ -85,7 +85,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
         public void MissingDocumentationAndMissingGuideRemainSeparateStates()
         {
             var readyDocs = PortableCodexGuide.Inspect(_root); Assert.That(readyDocs.DocumentationReady, Is.True); Assert.That(readyDocs.RoutingState, Is.EqualTo("missing"));
-            File.Delete(Path.Combine(_root, CommandmentsIntegration.ManagedContentDirectory, "AI_READ_FIRST.md")); var missingDocs = PortableCodexGuide.Inspect(_root); Assert.That(missingDocs.DocumentationReady, Is.False); Assert.That(missingDocs.RoutingState, Is.EqualTo("unavailable")); Assert.That(File.Exists(guide), Is.False);
+            File.Delete(Path.Combine(_root, CommandmentsIntegration.ManagedContentDirectory, CommandmentsPackageRegistry.GetEntryPath(_root))); var missingDocs = PortableCodexGuide.Inspect(_root); Assert.That(missingDocs.DocumentationReady, Is.False); Assert.That(missingDocs.RoutingState, Is.EqualTo("unavailable")); Assert.That(File.Exists(guide), Is.False);
         }
         /// <summary>Verifies invalid Utf8 And Directory Target Are Preserved.</summary>
         [Test]

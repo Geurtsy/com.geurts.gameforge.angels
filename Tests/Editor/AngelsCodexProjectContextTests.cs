@@ -53,7 +53,7 @@ namespace Geurts.GameForge.Angels.Tests
                 Assert.That(input.Evidence.ProjectContextHash, Has.Length.EqualTo(64));
                 var status = AngelsCodexNaming.InspectProjectContext();
                 Assert.That(status.Ready, Is.True, status.Detail); Assert.That(status.PrimaryDocument, Is.EqualTo(_contextDocument));
-                Assert.That(status.DocumentCount, Is.EqualTo(Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.Read(AngelsOperations.ProjectRoot).UsesJsonRegistry ? 14 : 13)); Assert.That(status.Utf8Bytes, Is.InRange(1, AngelsCodexProjectContext.MaximumContextBytes));
+                Assert.That(status.DocumentCount, Is.EqualTo(Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.Read(AngelsOperations.ProjectRoot).EntryRelativePath == "AGENTS.md" ? 13 : Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.Read(AngelsOperations.ProjectRoot).UsesJsonRegistry ? 14 : 13)); Assert.That(status.Utf8Bytes, Is.InRange(1, AngelsCodexProjectContext.MaximumContextBytes));
             }
             finally { if (File.Exists(unrelated)) File.Delete(unrelated); }
         }

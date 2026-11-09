@@ -1,12 +1,12 @@
 {
   "name": "com.geurts.gameforge.angels",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "displayName": "Geurts Game Forge Angels",
   "description": "Optional Editor project tools with reviewed automatic sorting and naming of future first-party imports.",
   "unity": "6000.6",
   "unityRelease": "3f1",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.42.0",
+    "com.geurts.gameforge.god": "0.44.0",
     "com.unity.modules.audio": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0",
     "com.unity.modules.unitywebrequestaudio": "1.0.0"

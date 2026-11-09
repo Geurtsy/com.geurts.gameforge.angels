@@ -485,7 +485,7 @@ namespace Geurts.GameForge.Angels.Editor
         {
             PrimaryBegin, "## Primary Game Design Document", "", PrimaryLabel + path + "`", "",
             "This document is the primary source of context about the game.",
-            "Technical design and implementation guidance remains authoritative in `GeurtsGameForgeCommandments/`, entered through `AI_READ_FIRST.md` and its manifest.",
+            "Technical design and implementation guidance remains authoritative in `GeurtsGameForgeCommandments/`, entered through its single `AGENTS.md` startup authority.",
             PrimaryEnd
         });
 

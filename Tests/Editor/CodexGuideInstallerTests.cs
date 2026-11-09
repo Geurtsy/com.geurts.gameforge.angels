@@ -28,7 +28,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Directory.CreateDirectory(Path.Combine(_documentation, "GeurtsTechniques"));
             string installedDocs = Path.Combine(Path.GetDirectoryName(Application.dataPath),
                 Geurts.GameForge.God.Editor.CommandmentsIntegration.ManagedContentDirectory);
-            foreach (string relative in new[] { "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md", CodexGuideInstaller.TechniquePath, Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.RegistryPath })
+            foreach (string relative in new[] { "AGENTS.md", "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md", CodexGuideInstaller.TechniquePath, Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.RegistryPath })
                 if (File.Exists(Path.Combine(installedDocs, relative))) File.Copy(Path.Combine(installedDocs, relative), Path.Combine(_documentation, relative));
         }
 
@@ -45,10 +45,14 @@ namespace Geurts.GameForge.Angels.Editor.Tests
         {
             string technique = Path.Combine(_documentation, CodexGuideInstaller.TechniquePath);
             string manifest = Path.Combine(_documentation, "GeurtsTechniqueManifest.md");
-            byte[] expected = CodexGuideInstaller.Load(_project);
-            string text = File.ReadAllText(technique);
-            text = System.Text.RegularExpressions.Regex.Replace(text, @"(?m)^\*\*Version:\*\* (?:1\.1\.[01]|1\.[23]\.0)", "**Version:** " + version);
-            File.WriteAllText(technique, text);
+            byte[] expected = CodexGuideInstaller.LoadLegacy(_project);
+            string text = File.ReadAllText(technique).Replace("\r\n", "\n");
+            if (text.Contains("GEURTS-CODEX-LEGACY-GUIDE-BEGIN"))
+            {
+                var historical = System.Text.RegularExpressions.Regex.Match(text, @"(?m)^<!-- GEURTS-CODEX-LEGACY-GUIDE-BEGIN version=""1\.1\.0"" -->\n```markdown\n(?<body>[\s\S]*?)^```\n<!-- GEURTS-CODEX-LEGACY-GUIDE-END -->$");
+                text = "**Version:** " + version + "\n<!-- GEURTS-CODEX-GUIDE-BEGIN version=\"1.1.0\" -->\n```markdown\n" + historical.Groups["body"].Value + "```\n<!-- GEURTS-CODEX-GUIDE-END -->";
+            }
+            else text = System.Text.RegularExpressions.Regex.Replace(text, @"(?m)^\*\*Version:\*\* [0-9.]+", "**Version:** " + version);
             string index = File.ReadAllText(manifest);
             if (index.Contains("GEURTS-REGISTRY"))
             {
@@ -56,8 +60,10 @@ namespace Geurts.GameForge.Angels.Editor.Tests
                 index = "**Version:** " + registry.PackageVersion + "\n<!-- GEURTS-PACKAGE-FILES:BEGIN -->\n| Path | Version | Role |\n|---|---:|---|\n" +
                     string.Join("\n", System.Linq.Enumerable.Select(registry.Paths, path => "| `" + path + "` | " + registry.GetVersion(path) + " | Fixture. |")) + "\n<!-- GEURTS-PACKAGE-FILES:END -->";
             }
-            index = System.Text.RegularExpressions.Regex.Replace(index, @"(GeurtsAgentTechnique\.md` \| )(?:1\.1\.[01]|1\.[23]\.0)", "${1}" + version);
+            index = System.Text.RegularExpressions.Regex.Replace(index, @"(GeurtsAgentTechnique\.md` \| )[0-9.]+", "${1}" + version);
+            File.WriteAllText(technique, text);
             File.WriteAllText(manifest, index);
+            File.Delete(Path.Combine(_documentation, "AGENTS.md"));
             Assert.That(CodexGuideInstaller.Load(_project), Is.EqualTo(expected));
             File.WriteAllText(manifest, index.Replace("GeurtsAgentTechnique.md` | " + version, "GeurtsAgentTechnique.md` | 1.1.99"));
             Assert.Throws<InvalidDataException>(() => CodexGuideInstaller.Load(_project));
@@ -85,7 +91,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             }), Is.True);
             string guide = File.ReadAllText(_destination);
             Assert.That(guide, Does.Contain(CodexGuideInstaller.GetEntryPoint(_project)));
-            Assert.That(guide, Does.Contain("GeurtsTechniqueManifest.md"));
+            Assert.That(guide, Does.Contain("AGENTS.md"));
             Assert.That(guide, Does.Contain("Every update, however small"));
             Assert.That(guide, Does.Not.Contain("{{"));
             Assert.That(File.Exists(Path.Combine(_project, "AGENTS.md")), Is.False);
@@ -136,9 +142,9 @@ namespace Geurts.GameForge.Angels.Editor.Tests
         {
             File.WriteAllText(_destination, "keep me");
             string technique = Path.Combine(_documentation, CodexGuideInstaller.TechniquePath);
-            if (error == "entry") File.Delete(Path.Combine(_documentation, "AI_READ_FIRST.md"));
+            if (error == "entry") File.Delete(Path.Combine(_documentation, Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.GetEntryPath(_project)));
             else if (error == "technique") File.Delete(technique);
-            else if (error == "manifest") File.WriteAllText(Path.Combine(_documentation, "GeurtsTechniqueManifest.md"), "# unrelated");
+            else if (error == "manifest") File.WriteAllText(Path.Combine(_documentation, Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.GetEntryPath(_project)), "# unrelated");
             else if (error == "placeholder") File.WriteAllText(technique, File.ReadAllText(technique).Replace(CodexGuideInstaller.EntryPlaceholder, "missing"));
             else File.AppendAllText(technique, File.ReadAllText(technique));
             bool confirmed = false;
@@ -158,7 +164,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             string target = Path.Combine(folder, "AGENTS.md");
             Assert.Throws<InvalidDataException>(() => CodexGuideInstaller.Install(_project, target, _ => true));
             Assert.Throws<InvalidDataException>(() => BuildForgeIntegration.IsCodexGuideInstalled(_project, target));
-            Assert.That(File.Exists(target), Is.False);
+            Assert.That(File.Exists(target), Is.EqualTo(relative == "GeurtsGameForgeCommandments" && File.Exists(Path.Combine(_documentation, "AGENTS.md"))));
         }
 
         /// <summary>An existing directory cannot be mistaken for a guide file.</summary>
@@ -179,7 +185,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.Throws<InvalidDataException>(() => BuildForgeIntegration.IsCodexGuideInstalled(_project,
                 Path.Combine(Path.GetDirectoryName(_destination), "AGENT.md")));
             File.WriteAllBytes(_destination, BuildForgeIntegration.LoadCodexGuide(_project));
-            File.Delete(Path.Combine(_documentation, "AI_READ_FIRST.md"));
+            File.Delete(Path.Combine(_documentation, Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.GetEntryPath(_project)));
             Assert.Throws<FileNotFoundException>(() => BuildForgeIntegration.IsCodexGuideInstalled(_project, _destination));
         }
 

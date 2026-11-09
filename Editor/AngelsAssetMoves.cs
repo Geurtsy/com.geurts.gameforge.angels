@@ -35,8 +35,8 @@ namespace Geurts.GameForge.Angels.Editor
     public static class AngelsAssetMoves
     {
         internal static Func<string, string, float, bool> CancelProgress;
-        private static bool Progress(string source, string destination, float completed) => CancelProgress?.Invoke(source, destination, completed) ?? EditorUtility.DisplayCancelableProgressBar("Angels asset moves", source + " → " + destination, completed);
-        private static readonly string[] _guidancePaths = { "GeurtsTechniques/GeurtsFolderStructureDefinition.json", "GeurtsTechniques/GeurtsFolderStructureTechnique.md", "GeurtsTechniqueManifest.md", "GeurtsTechniques/GeurtsForgeSetupContract.json", "GeurtsTechniques/GeurtsForgeSetupTechnique.md" };
+        private static bool Progress(string source, string destination, float completed) => CancelProgress?.Invoke(source, destination, completed) ?? EditorUtility.DisplayCancelableProgressBar("Angels asset moves", source + " â†’ " + destination, completed);
+        private static readonly string[] _guidancePaths = { "GeurtsTechniques/GeurtsFolderStructureDefinition.json", "GeurtsTechniques/GeurtsFolderStructureTechnique.md", "GeurtsTechniques/GeurtsForgeSetupContract.json", "GeurtsTechniques/GeurtsForgeSetupTechnique.md" };
         private static byte[][] Guidance() => _guidancePaths.Concat(CommandmentsPackageRegistry.Read(AngelsOperations.ProjectRoot).SourcePaths)
             .Distinct(StringComparer.Ordinal).Select(CommandmentsIntegration.ReadLocalBytes).ToArray();
         private static bool SameGuidance(byte[][] expected) { var current = Guidance(); return current.Length == expected.Length && Enumerable.Range(0, expected.Length).All(index => current[index].SequenceEqual(expected[index])); }
@@ -104,7 +104,7 @@ namespace Geurts.GameForge.Angels.Editor
             requireConsent?.Invoke();
             CheckBatch(root, rows, folders);
             string[] approved = rows.Select(Identity).ToArray();
-            string plan = string.Join("\n", rows.Select(item => item.Source + " → " + item.Destination + " [" + item.Guid + "]"));
+            string plan = string.Join("\n", rows.Select(item => item.Source + " â†’ " + item.Destination + " [" + item.Guid + "]"));
             if (review && !AngelsConfirmation.Confirm("Review selected asset moves", plan + "\n\nOnly these selected files will be moved through Unity. Review any string-based loaders. Earlier moves can remain after a failure or cancellation; no rollback or general Undo is promised."))
                 return "Asset moves cancelled; no assets changed.";
             return AngelsOperations.Run(() =>
