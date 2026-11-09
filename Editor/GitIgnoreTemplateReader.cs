@@ -25,8 +25,8 @@ namespace Geurts.GameForge.Angels.Editor
         internal static byte[] Load(string projectRoot)
         {
             string document = ReadDocumentationFile(projectRoot, TechniquePath);
-            string manifest = ReadDocumentationFile(projectRoot, "GeurtsTechniqueManifest.md");
-            return Extract(document, manifest, path => CommandmentsIntegration.ReadLocalBytes(projectRoot, path));
+            string manifest = ReadDocumentationFile(projectRoot, CommandmentsPackageRegistry.GetEntryPath(projectRoot));
+            return Extract(document, manifest, path => CommandmentsIntegration.ReadLocalBytes(projectRoot, path), CommandmentsPackageRegistry.GetEntryPath(projectRoot));
         }
 
         // The approved source originally used CRLF. Check its logical text without rewriting user bytes.
@@ -44,12 +44,12 @@ namespace Geurts.GameForge.Angels.Editor
             }
         }
 
-        internal static byte[] Extract(string document, string manifest, Func<string, byte[]> readRegistry = null)
+        internal static byte[] Extract(string document, string manifest, Func<string, byte[]> readRegistry = null, string entryPath = "GeurtsTechniqueManifest.md")
         {
             document = Normalize(document);
             manifest = Normalize(manifest);
             MatchCollection versions = Regex.Matches(document, @"(?m)^\*\*Version:\*\*[ \t]*([^\n]+)$");
-            string registeredVersion = CommandmentsPackageRegistry.Parse(manifest, readRegistry).GetVersion(TechniquePath);
+            string registeredVersion = CommandmentsPackageRegistry.Parse(manifest, readRegistry, entryPath).GetVersion(TechniquePath);
             if (versions.Count != 1 || versions[0].Groups[1].Value.Trim() != registeredVersion)
             {
                 throw InvalidTemplate("The technique and manifest must select the same approved template version.");

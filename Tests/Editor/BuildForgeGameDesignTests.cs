@@ -57,6 +57,22 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(File.GetLastWriteTimeUtc(manifest), Is.EqualTo(stamp));
         }
 
+        /// <summary>New imports point directly to AGENTS, while previously generated primary blocks remain readable without rewrites.</summary>
+        [Test]
+        public void SingleEntryPrimaryRoutingRetainsHistoricalManagedSections()
+        {
+            WriteProject("GeurtsGameForgeCommandments/AGENTS.md", Encoding.UTF8.GetBytes("Single-entry fixture"));
+            string relative = BuildForgeGameDesign.ImportDocuments(_root, new[] { _source }, _source)[0];
+            string path = ProjectPath(BuildForgeGameDesign.ManifestPath);
+            string current = File.ReadAllText(path);
+            Assert.That(current, Does.Contain("single `AGENTS.md` startup authority"));
+            File.WriteAllText(path, current.Replace("entered through its single `AGENTS.md` startup authority.", "entered through `AI_READ_FIRST.md` and its manifest."));
+            byte[] historical = File.ReadAllBytes(path);
+            Assert.That(BuildForgeGameDesign.TryGetPrimary(_root, out string primary, out _), Is.True);
+            Assert.That(primary, Is.EqualTo(relative));
+            Assert.That(File.ReadAllBytes(path), Is.EqualTo(historical));
+        }
+
         /// <summary>Cancellation preserves the entire batch, including new files and manifest routing.</summary>
         [Test]
         public void CancellingOverwriteLeavesEntireBatchUnchanged()

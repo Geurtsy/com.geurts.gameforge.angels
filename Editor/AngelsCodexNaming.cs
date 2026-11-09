@@ -88,7 +88,7 @@ namespace Geurts.GameForge.Angels.Editor
         private const string Schema = "{\"type\":\"object\",\"properties\":{\"Decision\":{\"type\":\"string\",\"enum\":[\"rename\",\"skip\"]},\"Type\":{\"type\":\"string\"},\"Category\":{\"type\":\"string\"},\"Description\":{\"type\":\"string\"},\"Reason\":{\"type\":\"string\"}},\"required\":[\"Decision\",\"Type\",\"Category\",\"Description\",\"Reason\"],\"additionalProperties\":false}";
         private static CancellationTokenSource _lifetime = new CancellationTokenSource();
         internal static Func<AngelsCodexInput, CancellationToken, Task<AngelsCodexReply>> TransportForTests;
-        [Serializable] private sealed class Response { public string Decision, Type, Category, Description, Reason; }
+        [Serializable] private sealed class Response { public string Decision = null, Type = null, Category = null, Description = null, Reason = null; }
         [Serializable] private sealed class Context
         {
             public string OriginalFilename, Category, Type, UserContext, PreviewMeaning, Metadata;

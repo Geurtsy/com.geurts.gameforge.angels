@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.10.1",
-  "previousVersion": "0.10.0",
+  "packageVersion": "0.11.0",
+  "previousVersion": "0.10.1",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "README.md",
@@ -14,7 +14,8 @@
     "Documentation~/History/AIUsabilityValidation-0.9.5.json",
     "Documentation~/History/AIUsabilityValidation-0.9.7.json",
     "Documentation~/History/AIUsabilityValidation-0.9.8.json",
-    "Documentation~/History/AIUsabilityValidation-0.10.0.json"
+    "Documentation~/History/AIUsabilityValidation-0.10.0.json",
+    "Documentation~/History/AIUsabilityValidation-0.10.1.json"
   ],
   "examples": [
     {

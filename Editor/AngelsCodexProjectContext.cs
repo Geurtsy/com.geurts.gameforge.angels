@@ -42,7 +42,6 @@ namespace Geurts.GameForge.Angels.Editor
         internal const int MaximumPromptBytes = 1024 * 1024;
         private static readonly string[] _documents =
         {
-            "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md",
             "GeurtsTechniques/GeurtsTechnicalTechnique.md",
             "GeurtsTechniques/GeurtsNamingTechnique.md",
             "GeurtsTechniques/GeurtsBrickContract.md", "GeurtsTechniques/GeurtsBrickCatalogue.json",
@@ -51,7 +50,7 @@ namespace Geurts.GameForge.Angels.Editor
             "GeurtsTechniques/GeurtsFolderStructureTechnique.md",
             "GeurtsTechniques/GeurtsGameDesignDocumentationTechnique.md"
         };
-        [Serializable] private sealed class PackageVersion { public string packageVersion; }
+        [Serializable] private sealed class PackageVersion { public string packageVersion = null; }
         [Serializable] private sealed class SharedDocuments { public AngelsCodexDocument[] Commandments, GameDesignDocuments; }
 
         private static AngelsCodexProjectSnapshot _parsed;
@@ -71,8 +70,11 @@ namespace Geurts.GameForge.Angels.Editor
             var source = new Dictionary<string, string>(StringComparer.Ordinal);
             var identity = new StringBuilder("project_context_v2\n");
             int size = 0;
-            // Entry and manifest precede all subject documents. All reads stay local and regular-path guarded.
-            foreach (string path in _documents)
+            var registry = CommandmentsPackageRegistry.Read(AngelsOperations.ProjectRoot);
+            string[] documents = (registry.EntryRelativePath == CommandmentsPackageRegistry.EntryPath
+                ? new[] { CommandmentsPackageRegistry.EntryPath } : new[] { "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md" }).Concat(_documents).ToArray();
+            // The selected entry precedes subject documents. Every raw registry source participates in review identity.
+            foreach (string path in documents)
             {
                 byte[] bytes = CommandmentsIntegration.ReadLocalBytes(path);
                 if (bytes.Length > MaximumDocumentBytes) throw new InvalidOperationException("A Commandments naming document exceeds 256 KiB: " + path + ". Reduce its size before reviewing enablement; context is never truncated.");
@@ -84,23 +86,22 @@ namespace Geurts.GameForge.Angels.Editor
                 source.Add(path, text); size += bytes.Length;
                 identity.Append(path).Append(':').Append(AngelsCodexNaming.BytesHash(bytes)).Append('\n');
             }
-            string version = VersionOf(source["AI_READ_FIRST.md"]);
-            if (!Version.TryParse(version, out var parsed) || parsed < new Version(0, 59, 0) || VersionOf(source["GeurtsTechniqueManifest.md"]) != version)
-                throw new InvalidOperationException("Update local Commandments to 0.59.0 or newer for project-aware Codex naming. Entry and manifest must agree.");
-            var registry = CommandmentsPackageRegistry.Parse(source["GeurtsTechniqueManifest.md"], path =>
+            string version = VersionOf(source[registry.EntryRelativePath]);
+            if (!Version.TryParse(version, out var parsed) || parsed < new Version(0, 59, 0) || registry.PackageVersion != version)
+                throw new InvalidOperationException("Update local Commandments to 0.59.0 or newer for project-aware Codex naming. The selected entry and registry must agree.");
+            foreach (string path in registry.SourcePaths.Where(path => !source.ContainsKey(path)))
             {
                 byte[] bytes = CommandmentsIntegration.ReadLocalBytes(path);
                 if (bytes.Length > MaximumDocumentBytes) throw new InvalidOperationException("The naming registry exceeds the 256 KiB document bound.");
                 identity.Append(path).Append(':').Append(AngelsCodexNaming.BytesHash(bytes)).Append('\n');
-                return bytes;
-            });
-            foreach (string path in _documents)
+            }
+            foreach (string path in documents)
             {
                 string actual = path.EndsWith(".json", StringComparison.Ordinal) ? UnityEngine.JsonUtility.FromJson<PackageVersion>(source[path])?.packageVersion : VersionOf(source[path]);
                 if (registry.GetVersion(path) != actual || path.EndsWith(".json", StringComparison.Ordinal) && actual != version)
                     throw new InvalidOperationException("The Commandments manifest and naming document version disagree: " + path + ". Repair the complete local Commandments copy.");
             }
-            string registryMetadata = registry.UsesJsonRegistry ? registry.GetSelectedMetadataJson(_documents) : null;
+            string registryMetadata = registry.UsesJsonRegistry ? registry.GetSelectedMetadataJson(documents) : null;
             if (registryMetadata != null) size += Encoding.UTF8.GetByteCount(registryMetadata);
             var primary = BuildForgeGameDesign.ReadPrimaryContext(AngelsOperations.ProjectRoot, MaximumDocumentBytes);
             identity.Append(primary.Identity); size += Encoding.UTF8.GetByteCount(primary.ManifestText) + Encoding.UTF8.GetByteCount(primary.Text);
@@ -109,10 +110,10 @@ namespace Geurts.GameForge.Angels.Editor
             // Every capture still checks regular paths, complete raw bytes, versions and the primary pointer.
             // Reuse only parsed audience text and encoded-size validation for the exact same byte identity.
             if (_parsed?.Identity == fingerprint) return Copy(_parsed);
-            var selectedDocuments = _documents.Select(path => new AngelsCodexDocument
+            var selectedDocuments = documents.Select(path => new AngelsCodexDocument
             {
                 Path = "GeurtsGameForgeCommandments/" + path,
-                Text = path == "AI_READ_FIRST.md" || path == "GeurtsTechniqueManifest.md" || path.EndsWith(".json", StringComparison.Ordinal) ? source[path] : GameUseText(source[path])
+                Text = path == CommandmentsPackageRegistry.EntryPath || path == "AI_READ_FIRST.md" || path == "GeurtsTechniqueManifest.md" || path.EndsWith(".json", StringComparison.Ordinal) ? source[path] : GameUseText(source[path])
             }).ToList();
             if (registryMetadata != null) selectedDocuments.Add(new AngelsCodexDocument
             { Path = "GeurtsGameForgeCommandments/" + CommandmentsPackageRegistry.RegistryPath, Text = registryMetadata });

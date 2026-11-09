@@ -1,13 +1,13 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.10.1",
+  "packageVersion": "0.11.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
       "id": "com.geurts.gameforge.god",
       "kind": "package",
-      "minimumVersion": "0.42.0",
+      "minimumVersion": "0.44.0",
       "required": true,
       "detail": "Exact minimum dependency declared by this release."
     },

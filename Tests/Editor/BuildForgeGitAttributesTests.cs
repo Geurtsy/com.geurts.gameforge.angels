@@ -29,6 +29,8 @@ namespace Geurts.GameForge.Angels.Tests
             File.Copy(Path.Combine(project, BuildForgeGitAttributes.DocumentationPath), Template);
             File.Copy(Path.Combine(project, "GeurtsGameForgeCommandments/GeurtsTechniqueManifest.md"),
                 Path.Combine(_root, "GeurtsGameForgeCommandments/GeurtsTechniqueManifest.md"));
+            string authority = "GeurtsGameForgeCommandments/AGENTS.md";
+            if (File.Exists(Path.Combine(project, authority))) File.Copy(Path.Combine(project, authority), Path.Combine(_root, authority));
             string registry = "GeurtsGameForgeCommandments/" + Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.RegistryPath;
             if (File.Exists(Path.Combine(project, registry))) File.Copy(Path.Combine(project, registry), Path.Combine(_root, registry));
         }
@@ -124,7 +126,7 @@ namespace Geurts.GameForge.Angels.Tests
         public void InvalidDocumentationCannotModifyOrCreateTheTarget(string failure)
         {
             if (failure == "missing") File.Delete(Template);
-            else if (failure == "manifest") File.WriteAllText(Path.Combine(_root, "GeurtsGameForgeCommandments/GeurtsTechniqueManifest.md"), "Invalid manifest");
+            else if (failure == "manifest") File.WriteAllText(Path.Combine(_root, "GeurtsGameForgeCommandments", Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.GetEntryPath(_root)), "Invalid manifest");
             else
             {
                 string text = File.ReadAllText(Template);

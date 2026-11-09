@@ -1,5 +1,12 @@
 # 0.10.1 - 2026-11-03
 
+## 0.11.0
+
+- Support Commandments 0.68.0 single AGENTS.md startup authority while retaining validated historical package formats.
+- New guide installations route directly to AGENTS.md; explicit portable reinstallation safely recognizes exact legacy guides and preserves user instructions.
+- Give JSON/reflection-populated owned fields explicit identical default values so visible compiler warnings do not require a blanket suppression.
+- Consumer package and documentation updates remain explicit user actions.
+
 - Fix Codex exit code 1 on older desktop-bundled CLIs by using invocation-only feature configuration overrides instead of rejecting unknown optional feature names.
 - Keep read-only execution and all tool restrictions; classify bounded diagnostics into safe compatibility/sign-in remedies without displaying raw stderr or retrying requests.
 

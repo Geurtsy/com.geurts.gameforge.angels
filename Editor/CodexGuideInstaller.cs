@@ -12,6 +12,7 @@ using Geurts.GameForge.God.Editor;
 
 namespace Geurts.GameForge.Angels.Editor
 {
+    /// <summary>Installs the explicitly selected, versioned Codex guide through the owner's existing overwrite confirmation.</summary>
     internal static class CodexGuideInstaller
     {
         internal const string ActionLabel = "Install Codex guide";
@@ -51,6 +52,7 @@ namespace Geurts.GameForge.Angels.Editor
             target = ValidateDestination(projectRoot, target);
             string fullRoot = Path.GetFullPath(projectRoot);
             // Prepare from the installed, manifest-selected technique before asking to overwrite anything.
+            byte[][] guidance = CaptureGuidance(fullRoot);
             byte[] payload = Load(fullRoot);
             byte[] expected = File.Exists(target) ? ReadBounded(target) : null;
             string message = "Create the Codex guide at:\n" + target + "\n\nIt will direct the AI to:\n" +
@@ -60,7 +62,9 @@ namespace Geurts.GameForge.Angels.Editor
                              "Local changes will be lost. No backup is created.";
             if (!confirm(message)) return false;
             ValidateDestination(fullRoot, target);
-            if (!Load(fullRoot).SequenceEqual(payload) || (expected == null ? File.Exists(target) : !File.Exists(target) || !ReadBounded(target).SequenceEqual(expected)))
+            byte[][] currentGuidance = CaptureGuidance(fullRoot);
+            if (guidance.Length != currentGuidance.Length || !guidance.Zip(currentGuidance, (before, after) => before.SequenceEqual(after)).All(equal => equal) ||
+                !Load(fullRoot).SequenceEqual(payload) || (expected == null ? File.Exists(target) : !File.Exists(target) || !ReadBounded(target).SequenceEqual(expected)))
                 throw new IOException("Guide or guidance bytes changed after review. Review the selected destination again.");
             // Atomic directory-entry replacement preserves other hard-link aliases without a backup.
             string temporary = Path.Combine(Path.GetDirectoryName(target), ".ggf-guide-" + Guid.NewGuid().ToString("N") + ".tmp");
@@ -101,31 +105,53 @@ namespace Geurts.GameForge.Angels.Editor
         internal static string GetEntryPoint(string projectRoot)
         {
             return Path.GetFullPath(Path.Combine(projectRoot,
-                CommandmentsIntegration.ManagedContentDirectory, EntryPath)).Replace('\\', '/');
+                CommandmentsIntegration.ManagedContentDirectory, GuideEntryPath(projectRoot))).Replace('\\', '/');
         }
+
+        /// <summary>Retains the actual historical guide target while current guides use the single authority directly.</summary>
+        private static string GuideEntryPath(string projectRoot) => CommandmentsPackageRegistry.GetEntryPath(projectRoot) == CommandmentsPackageRegistry.EntryPath ? CommandmentsPackageRegistry.EntryPath : EntryPath;
+
+        /// <summary>Captures exact related technique, guide entry and registry bytes for post-review drift refusal.</summary>
+        internal static byte[][] CaptureGuidance(string projectRoot) => new[] { TechniquePath, GuideEntryPath(projectRoot) }
+            .Concat(CommandmentsPackageRegistry.Read(projectRoot).SourcePaths).Distinct(StringComparer.Ordinal)
+            .Select(path => CommandmentsIntegration.ReadLocalBytes(projectRoot, path)).ToArray();
 
         internal static byte[] Load(string projectRoot)
         {
-            string entry = Read(projectRoot, EntryPath);
-            string manifest = Read(projectRoot, "GeurtsTechniqueManifest.md");
+            string entry = Read(projectRoot, GuideEntryPath(projectRoot));
             string technique = Read(projectRoot, TechniquePath);
             if (string.IsNullOrWhiteSpace(entry)) throw new InvalidDataException("The documentation entry point is empty.");
-            string registeredVersion = CommandmentsPackageRegistry.Parse(manifest,
-                path => CommandmentsIntegration.ReadLocalBytes(projectRoot, path)).GetVersion(TechniquePath);
+            string registeredVersion = CommandmentsPackageRegistry.Read(projectRoot).GetVersion(TechniquePath);
+            if (registeredVersion == "1.4.0" && CommandmentsPackageRegistry.GetEntryPath(projectRoot) != CommandmentsPackageRegistry.EntryPath)
+                throw new InvalidDataException("The current guide requires the complete AGENTS.md documentation authority.");
+            string templateVersion = registeredVersion == "1.4.0" ? "1.2.0" : "1.1.0";
             MatchCollection templates = Regex.Matches(technique,
-                @"(?m)^<!-- GEURTS-CODEX-GUIDE-BEGIN version=""1\.1\.0"" -->\n```markdown\n(?<body>[\s\S]*?)^```\n<!-- GEURTS-CODEX-GUIDE-END -->$");
-            Match techniqueVersion = Regex.Match(technique, @"(?m)^\*\*Version:\*\* (?<version>(?:1\.1\.[01]|1\.[23]\.0))$");
+                @"(?m)^<!-- GEURTS-CODEX-GUIDE-BEGIN version=""" + Regex.Escape(templateVersion) + @""" -->\n```markdown\n(?<body>[\s\S]*?)^```\n<!-- GEURTS-CODEX-GUIDE-END -->$");
+            Match techniqueVersion = Regex.Match(technique, @"(?m)^\*\*Version:\*\* (?<version>(?:1\.1\.[01]|1\.2\.0|1\.3\.[01]|1\.4\.0))$");
             if (templates.Count != 1 ||
                 Regex.Matches(technique, "GEURTS-CODEX-GUIDE-BEGIN").Count != 1 ||
                 Regex.Matches(technique, "GEURTS-CODEX-GUIDE-END").Count != 1 ||
                 !techniqueVersion.Success || registeredVersion != techniqueVersion.Groups["version"].Value)
-                throw new InvalidDataException("The installed documentation must contain the registered Codex guide technique v1.1.0, v1.1.1, v1.2.0 or v1.3.0 with the unchanged v1.1.0 payload. Update documentation and try again.");
+                throw new InvalidDataException("The installed documentation must contain a supported registered Codex guide technique through v1.4.0 and its exact supported template. Update documentation and try again.");
             string body = templates[0].Groups["body"].Value;
             if (Regex.Matches(body, Regex.Escape(EntryPlaceholder)).Count != 1)
                 throw new InvalidDataException("The Codex guide template must contain exactly one documentation entry point placeholder.");
             string entryPoint = GetEntryPoint(projectRoot);
             if (entryPoint.IndexOfAny(new[] { '\r', '\n', '`' }) >= 0)
                 throw new InvalidDataException("The project path cannot be represented safely in the guide.");
+            return _utf8.GetBytes(body.Replace(EntryPlaceholder, entryPoint));
+        }
+
+        /// <summary>Renders the exact historical selected-folder payload solely for safe legacy recognition.</summary>
+        internal static byte[] LoadLegacy(string projectRoot)
+        {
+            if (CommandmentsPackageRegistry.Read(projectRoot).GetVersion(TechniquePath) != "1.4.0") return Load(projectRoot);
+            string technique = Read(projectRoot, TechniquePath);
+            var matches = Regex.Matches(technique, @"(?m)^<!-- GEURTS-CODEX-LEGACY-GUIDE-BEGIN version=""1\.1\.0"" -->\n```markdown\n(?<body>[\s\S]*?)^```\n<!-- GEURTS-CODEX-LEGACY-GUIDE-END -->$");
+            if (matches.Count != 1) throw new InvalidDataException("Historical guide recognition payload is missing or ambiguous.");
+            string body = matches[0].Groups["body"].Value;
+            if (Regex.Matches(body, Regex.Escape(EntryPlaceholder)).Count != 1) throw new InvalidDataException("Historical guide placeholder is malformed.");
+            string entryPoint = Path.GetFullPath(Path.Combine(projectRoot, CommandmentsIntegration.ManagedContentDirectory, EntryPath)).Replace('\\', '/');
             return _utf8.GetBytes(body.Replace(EntryPlaceholder, entryPoint));
         }
 
