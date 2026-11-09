@@ -91,7 +91,7 @@ namespace Geurts.GameForge.Angels.Editor
             if (primary == null) throw new InvalidOperationException("Choose one selected document as the primary game context before importing.");
             string newline = FindNewline(section.Length > 0 ? manifest.Text.Substring(section.Start, section.Length) : manifest.Text);
             var replacements = new List<(Section section, string text)>();
-            string primaryBlock = RenderPrimary(primary, newline);
+            string primaryBlock = RenderPrimary(primary, newline, Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.GetEntryPath(root) == "AGENTS.md");
             if (section.Length > 0) replacements.Add((section, primaryBlock));
             string appended = section.Length == 0 ? primaryBlock : "";
             if (registerImports)
@@ -446,8 +446,8 @@ namespace Geurts.GameForge.Angels.Editor
             if (!match.Success) throw new InvalidOperationException("The primary Game Design section has no valid primary-document path.");
             primary.Path = match.Groups[1].Value;
             ValidateDocumentReference(primary.Path);
-            if ((NormalizeNewlines(block) != RenderPrimary(primary.Path, "\n") &&
-                 NormalizeNewlines(block) != RenderPrimary(primary.Path, "\n").Replace("GeurtsGameForgeCommandments/", "GeurtsGameForgeDocumentation/")) ||
+            if (!new[] { RenderPrimary(primary.Path, "\n"), RenderPrimary(primary.Path, "\n", false) }
+                    .Any(expected => NormalizeNewlines(block) == expected || NormalizeNewlines(block) == expected.Replace("GeurtsGameForgeCommandments/", "GeurtsGameForgeDocumentation/")) ||
                 text.Remove(primary.Start, primary.Length).Contains(PrimaryLabel))
                 throw new InvalidOperationException("The primary Game Design section is modified or ambiguous. Preserve manual notes outside its markers and resolve the section before importing.");
             if (checkDocument) ValidateDocumentPath(root, primary.Path);
@@ -481,11 +481,13 @@ namespace Geurts.GameForge.Angels.Editor
             return fence != '\0';
         }
 
-        private static string RenderPrimary(string path, string newline) => string.Join(newline, new[]
+        /// <summary>Renders the selected installed authority while retaining the exact historical primary-section format for old copies.</summary>
+        private static string RenderPrimary(string path, string newline, bool singleEntry = true) => string.Join(newline, new[]
         {
             PrimaryBegin, "## Primary Game Design Document", "", PrimaryLabel + path + "`", "",
             "This document is the primary source of context about the game.",
-            "Technical design and implementation guidance remains authoritative in `GeurtsGameForgeCommandments/`, entered through its single `AGENTS.md` startup authority.",
+            singleEntry ? "Technical design and implementation guidance remains authoritative in `GeurtsGameForgeCommandments/`, entered through its single `AGENTS.md` startup authority."
+                : "Technical design and implementation guidance remains authoritative in `GeurtsGameForgeCommandments/`, entered through `AI_READ_FIRST.md` and its manifest.",
             PrimaryEnd
         });
 
