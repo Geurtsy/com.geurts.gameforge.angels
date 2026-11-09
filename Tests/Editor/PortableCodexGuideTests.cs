@@ -68,6 +68,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
         [TestCase("<!-- GEURTS-CODEX-ROOT:BEGIN version=\"9.0.0\" -->\nChanged\n<!-- GEURTS-CODEX-ROOT:END -->")]
         [TestCase("<!-- GEURTS-CODEX-ROOT:BEGIN version=\"1.0.0\" -->")]
         [TestCase("Read C:/Old/GeurtsGameForgeCommandments/AI_READ_FIRST.md")]
+        [TestCase("Read C:/Old/GeurtsGameForgeCommandments/AGENTS.md")]
         public void MalformedOrConflictingGuideIsPreserved(string content)
         {
             File.WriteAllText(guide, content); byte[] before = File.ReadAllBytes(guide);
@@ -79,6 +80,29 @@ namespace Geurts.GameForge.Angels.Editor.Tests
         {
             File.WriteAllBytes(guide, CodexGuideInstaller.Load(_root)); Assert.That(PortableCodexGuide.Install(_root, _ => true), Is.True);
             Assert.That(File.ReadAllText(guide), Does.Contain("GEURTS-CODEX-ROOT:BEGIN")); Assert.That(File.ReadAllText(guide), Does.Not.Contain(_root.Replace('\\', '/')));
+        }
+        /// <summary>Historical selected-folder guides migrate only on explicit installation and lose their absolute route.</summary>
+        [Test]
+        public void HistoricalSelectedGuideMigratesToDirectSingleEntry()
+        {
+            File.WriteAllBytes(guide, CodexGuideInstaller.LoadLegacy(_root));
+            Assert.That(PortableCodexGuide.Install(_root, _ => true), Is.True);
+            Assert.That(File.ReadAllText(guide), Does.Contain("./GeurtsGameForgeCommandments/AGENTS.md").And.Not.Contain("AI_READ_FIRST.md").And.Not.Contain("GeurtsTechniqueManifest.md"));
+        }
+        /// <summary>Known old managed blocks upgrade while both surrounding user regions retain their exact bytes.</summary>
+        [Test]
+        public void ExactHistoricalPortableBlockUpgradesAndPreservesSurroundings()
+        {
+            string technique = File.ReadAllText(Path.Combine(_root, CommandmentsIntegration.ManagedContentDirectory, CodexGuideInstaller.TechniquePath)).Replace("\r\n", "\n");
+            var historical = System.Text.RegularExpressions.Regex.Match(technique, @"(?m)^<!-- GEURTS-CODEX-LEGACY-ROOT-TEMPLATE:BEGIN version=""1\.0\.0"" -->\n```markdown\n(?<body>[\s\S]*?)^```\n<!-- GEURTS-CODEX-LEGACY-ROOT-TEMPLATE:END -->$");
+            Assert.That(historical.Success, Is.True);
+            string prefix = "\uFEFF# User prefix\nRetain me.\n", suffix = "\n# User suffix\nRetain me too.\n";
+            File.WriteAllText(guide, prefix + "<!-- GEURTS-CODEX-ROOT:BEGIN version=\"1.0.0\" -->\n" + historical.Groups["body"].Value + "<!-- GEURTS-CODEX-ROOT:END -->" + suffix, new UTF8Encoding(false));
+            Assert.That(PortableCodexGuide.Install(_root, _ => true), Is.True);
+            string result = File.ReadAllText(guide, new UTF8Encoding(false));
+            Assert.That(result, Does.StartWith(prefix.TrimStart('\uFEFF')).And.EndWith(suffix));
+            Assert.That(File.ReadAllBytes(guide).Take(3), Is.EqualTo(new byte[] { 0xef, 0xbb, 0xbf }));
+            Assert.That(result, Does.Contain("version=\"1.1.0\"").And.Contain("GeurtsGameForgeCommandments/AGENTS.md").And.Not.Contain("AI_READ_FIRST.md"));
         }
         /// <summary>Verifies missing Documentation And Missing Guide Remain Separate States.</summary>
         [Test]

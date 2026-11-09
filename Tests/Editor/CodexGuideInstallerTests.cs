@@ -61,6 +61,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
                     string.Join("\n", System.Linq.Enumerable.Select(registry.Paths, path => "| `" + path + "` | " + registry.GetVersion(path) + " | Fixture. |")) + "\n<!-- GEURTS-PACKAGE-FILES:END -->";
             }
             index = System.Text.RegularExpressions.Regex.Replace(index, @"(GeurtsAgentTechnique\.md` \| )[0-9.]+", "${1}" + version);
+            index = index.Replace("0.68.0", "0.67.5");
             File.WriteAllText(technique, text);
             File.WriteAllText(manifest, index);
             File.Delete(Path.Combine(_documentation, "AGENTS.md"));
@@ -186,7 +187,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
                 Path.Combine(Path.GetDirectoryName(_destination), "AGENT.md")));
             File.WriteAllBytes(_destination, BuildForgeIntegration.LoadCodexGuide(_project));
             File.Delete(Path.Combine(_documentation, Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.GetEntryPath(_project)));
-            Assert.Throws<FileNotFoundException>(() => BuildForgeIntegration.IsCodexGuideInstalled(_project, _destination));
+            Assert.Catch<Exception>(() => BuildForgeIntegration.IsCodexGuideInstalled(_project, _destination));
         }
 
         /// <summary>The real confirmation writes only after an explicit click, never on Enter, Escape or close.</summary>

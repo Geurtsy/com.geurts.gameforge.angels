@@ -161,3 +161,7 @@ Continue to the [checked practical integration](GameIntegration.md) when impleme
 ## Documentation registry compatibility
 
 Angels 0.11.0 requires God 0.44.0. Setup readers use God’s shared validated package index for both the historical Markdown inventory and the explicitly declared schema-1 JSON registry. Guide, Git ignore and Git attributes payload versions and hashes are unchanged. A malformed declared registry stops setup without replacing user files. Registry bytes participate in reviewed guidance snapshots and naming-context identity. Naming still reads the same selected documentation owners and primary document; only their registered file and conditional-section metadata enters the prompt, labelled as a selected projection. Metadata does not replace reading applicable rule prose or expand project scanning.
+
+## Single documentation entry compatibility
+
+Commandments 0.68.0 uses AGENTS.md as its sole startup authority. Agent technique 1.4.0 supplies selected-folder guide template 1.2.0 and portable root template 1.1.0. New guides route directly to AGENTS.md. Explicit portable reinstallation recognizes exact historical guides and preserves surrounding user bytes; unsupported or conflicting routes stop without mutation. Historical documentation retains supported legacy templates. God 0.44.0 provides the shared entry-aware registry reader. Reading remains local/offline; package/content/guide updates retain their separate explicit actions and confirmations.
