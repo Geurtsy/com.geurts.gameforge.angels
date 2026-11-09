@@ -38,9 +38,9 @@ namespace Geurts.GameForge.Angels.Editor
         [Serializable] private sealed class AudioInput { public string data, format = "wav"; }
         [Serializable] private sealed class TextPart { public string type = "text", text; }
         [Serializable] private sealed class AudioPart { public string type = "input_audio"; public AudioInput input_audio; }
-        [Serializable] private sealed class Envelope { public Choice[] choices; }
-        [Serializable] private sealed class Choice { public string finish_reason; public Answer message; }
-        [Serializable] private sealed class Answer { public string content, refusal; }
+        [Serializable] private sealed class Envelope { public Choice[] choices = null; }
+        [Serializable] private sealed class Choice { public string finish_reason = null; public Answer message = null; }
+        [Serializable] private sealed class Answer { public string content = null, refusal = null; }
 
         /// <summary>Checks for a key in Windows secure storage without reading its secret or making a network request.</summary>
         /// <returns>Written readiness and the non-secret identity used to detect key replacement.</returns>

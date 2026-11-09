@@ -50,7 +50,7 @@ namespace Geurts.GameForge.Angels.Editor
             "GeurtsTechniques/GeurtsFolderStructureTechnique.md",
             "GeurtsTechniques/GeurtsGameDesignDocumentationTechnique.md"
         };
-        [Serializable] private sealed class PackageVersion { public string packageVersion; }
+        [Serializable] private sealed class PackageVersion { public string packageVersion = null; }
         [Serializable] private sealed class SharedDocuments { public AngelsCodexDocument[] Commandments, GameDesignDocuments; }
 
         private static AngelsCodexProjectSnapshot _parsed;
