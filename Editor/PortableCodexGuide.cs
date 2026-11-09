@@ -107,14 +107,13 @@ namespace Geurts.GameForge.Angels.Editor
         /// <summary>Recognizes both current and historical unmanaged routes without modifying user instructions.</summary>
         private static bool HasUnmanagedRoute(string text) => new[] { "AGENTS.md", "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md" }
             .Any(entry => text.Replace('\\', '/').Contains("GeurtsGameForgeCommandments/" + entry));
-        private static byte[][] Snapshot(string root) => new[] { CodexGuideInstaller.TechniquePath }.Concat(CommandmentsPackageRegistry.Read(root).SourcePaths)
-            .Distinct(StringComparer.Ordinal).Select(source => CommandmentsIntegration.ReadLocalBytes(root, source)).ToArray();
+        private static byte[][] Snapshot(string root) => CodexGuideInstaller.CaptureGuidance(root);
         private static string Load(string root) => Load(root, out _);
         /// <summary>Reads a supported exact current template from the selected authority's registered technique.</summary>
         private static string Load(string root, out string templateVersion)
         {
             var sources = Snapshot(root).Select(bytes => _utf8.GetString(bytes).TrimStart('\uFEFF').Replace("\r\n", "\n")).ToArray();
-            if (string.IsNullOrWhiteSpace(sources[0])) throw new InvalidDataException("The local documentation entry is empty.");
+            if (string.IsNullOrWhiteSpace(sources[1])) throw new InvalidDataException("The local documentation entry is empty.");
             string technique = sources[0];
             string registeredVersion = CommandmentsPackageRegistry.Read(root).GetVersion("GeurtsTechniques/GeurtsAgentTechnique.md");
             if (registeredVersion == "1.4.0" && CommandmentsPackageRegistry.GetEntryPath(root) != CommandmentsPackageRegistry.EntryPath)

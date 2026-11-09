@@ -68,6 +68,23 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.That(CodexGuideInstaller.Load(_project), Is.EqualTo(expected));
             File.WriteAllText(manifest, index.Replace("GeurtsAgentTechnique.md` | " + version, "GeurtsAgentTechnique.md` | 1.1.99"));
             Assert.Throws<InvalidDataException>(() => CodexGuideInstaller.Load(_project));
+            File.WriteAllText(manifest, index);
+            File.Delete(Path.Combine(_documentation, "AI_READ_FIRST.md"));
+            Assert.Throws<FileNotFoundException>(() => CodexGuideInstaller.Load(_project));
+        }
+
+        /// <summary>Changed authority prose invalidates an already reviewed guide even when its rendered payload is unchanged.</summary>
+        [Test]
+        public void AuthorityBytesChangedDuringReviewPreserveTheSelectedGuide()
+        {
+            File.WriteAllText(_destination, "User guide");
+            Assert.Throws<IOException>(() => CodexGuideInstaller.Install(_project, _destination, _ =>
+            {
+                string entry = Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.GetEntryPath(_project);
+                File.AppendAllText(Path.Combine(_documentation, entry), "\r\nChanged authority prose");
+                return true;
+            }));
+            Assert.That(File.ReadAllText(_destination), Is.EqualTo("User guide"));
         }
 
         /// <summary>Verifies guide Changed During Confirmation Is Preserved.</summary>

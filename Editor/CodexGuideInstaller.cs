@@ -52,6 +52,7 @@ namespace Geurts.GameForge.Angels.Editor
             target = ValidateDestination(projectRoot, target);
             string fullRoot = Path.GetFullPath(projectRoot);
             // Prepare from the installed, manifest-selected technique before asking to overwrite anything.
+            byte[][] guidance = CaptureGuidance(fullRoot);
             byte[] payload = Load(fullRoot);
             byte[] expected = File.Exists(target) ? ReadBounded(target) : null;
             string message = "Create the Codex guide at:\n" + target + "\n\nIt will direct the AI to:\n" +
@@ -61,7 +62,9 @@ namespace Geurts.GameForge.Angels.Editor
                              "Local changes will be lost. No backup is created.";
             if (!confirm(message)) return false;
             ValidateDestination(fullRoot, target);
-            if (!Load(fullRoot).SequenceEqual(payload) || (expected == null ? File.Exists(target) : !File.Exists(target) || !ReadBounded(target).SequenceEqual(expected)))
+            byte[][] currentGuidance = CaptureGuidance(fullRoot);
+            if (guidance.Length != currentGuidance.Length || !guidance.Zip(currentGuidance, (before, after) => before.SequenceEqual(after)).All(equal => equal) ||
+                !Load(fullRoot).SequenceEqual(payload) || (expected == null ? File.Exists(target) : !File.Exists(target) || !ReadBounded(target).SequenceEqual(expected)))
                 throw new IOException("Guide or guidance bytes changed after review. Review the selected destination again.");
             // Atomic directory-entry replacement preserves other hard-link aliases without a backup.
             string temporary = Path.Combine(Path.GetDirectoryName(target), ".ggf-guide-" + Guid.NewGuid().ToString("N") + ".tmp");
@@ -102,12 +105,20 @@ namespace Geurts.GameForge.Angels.Editor
         internal static string GetEntryPoint(string projectRoot)
         {
             return Path.GetFullPath(Path.Combine(projectRoot,
-                CommandmentsIntegration.ManagedContentDirectory, CommandmentsPackageRegistry.GetEntryPath(projectRoot) == CommandmentsPackageRegistry.EntryPath ? CommandmentsPackageRegistry.EntryPath : EntryPath)).Replace('\\', '/');
+                CommandmentsIntegration.ManagedContentDirectory, GuideEntryPath(projectRoot))).Replace('\\', '/');
         }
+
+        /// <summary>Retains the actual historical guide target while current guides use the single authority directly.</summary>
+        private static string GuideEntryPath(string projectRoot) => CommandmentsPackageRegistry.GetEntryPath(projectRoot) == CommandmentsPackageRegistry.EntryPath ? CommandmentsPackageRegistry.EntryPath : EntryPath;
+
+        /// <summary>Captures exact related technique, guide entry and registry bytes for post-review drift refusal.</summary>
+        internal static byte[][] CaptureGuidance(string projectRoot) => new[] { TechniquePath, GuideEntryPath(projectRoot) }
+            .Concat(CommandmentsPackageRegistry.Read(projectRoot).SourcePaths).Distinct(StringComparer.Ordinal)
+            .Select(path => CommandmentsIntegration.ReadLocalBytes(projectRoot, path)).ToArray();
 
         internal static byte[] Load(string projectRoot)
         {
-            string entry = Read(projectRoot, CommandmentsPackageRegistry.GetEntryPath(projectRoot));
+            string entry = Read(projectRoot, GuideEntryPath(projectRoot));
             string technique = Read(projectRoot, TechniquePath);
             if (string.IsNullOrWhiteSpace(entry)) throw new InvalidDataException("The documentation entry point is empty.");
             string registeredVersion = CommandmentsPackageRegistry.Read(projectRoot).GetVersion(TechniquePath);
