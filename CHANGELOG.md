@@ -14,7 +14,7 @@
 - Automatically handles naming and move-review hashes for sources above 64 MiB by streaming their complete bytes through the existing SHA-256 checks.
 - Keeps bounded AI evidence, optional audio decoding limits and source/GUID/meta drift checks.
 
-## 0.9.6 â€” 2026-10-13
+## 0.9.6 — 2026-10-13
 
 ## 0.10.0 - 2026-11-03
 
@@ -30,7 +30,7 @@
 - Preserve persistent errors and concurrent changes; retain existing import consent, partial-result and cleanup boundaries.
 
 # Changelog
-## 0.9.5 â€” 2026-10-11
+## 0.9.5 — 2026-10-11
 
 - Protect ignored destinations, retire per-asset requests, retain bounded audio naming evidence, suppress resampling aliasing and expose paused import progress.
 - Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
