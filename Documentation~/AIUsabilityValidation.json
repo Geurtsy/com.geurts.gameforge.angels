@@ -4,103 +4,232 @@
   "packageVersion": "0.11.0",
   "sourceFingerprint": "501cf5bd0cd6da993416bb8b585c4a730755530e9e8ff9bcb4ccb037f2b1e6c6",
   "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# content hashes and sorted relative paths.",
-  "documentationAuthorityCommit": "e4545c69dd4f1d529aea3e6205bd3c800c56a42a",
   "unityVersion": "6000.6.3f1",
-  "candidateCommit": "893ab6a4064dee5d73ae31dc306e14fc366eb381",
+  "candidateCommit": "625976377768a6a611b8f6e6c0f6b191740ed978",
+  "testedCandidateCommit": "625976377768a6a611b8f6e6c0f6b191740ed978",
   "sourceKind": "git",
-  "resolvedPackageHash": null,
-  "recordedUtc": "2026-11-09T07:33:21.169390+00:00",
+  "resolvedPackageHash": "625976377768a6a611b8f6e6c0f6b191740ed978",
+  "recordedUtc": "2026-11-09T11:08:42.352139+00:00",
+  "documentationAuthorityCommit": "da5b8192370eefc288aaf95a30e8c07870709aa8",
   "publicationReady": false,
-  "passed": 0,
+  "passed": 98,
   "failed": 0,
   "skipped": 0,
-  "examplesCompiled": true,
-  "currentCandidateExecution": "Not completed: strict native dependency compilation blocked before final tests.",
-  "strictOwnedSourceCompilation": {
-    "assemblies": [
-      {
-        "assembly": "Geurts.GameForge.God",
-        "exitCode": 0,
-        "diagnostics": [],
-        "warningFlags": [
-          "-warn:4",
-          "-warnaserror+"
-        ],
-        "addedExclusions": false,
-        "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
-      },
-      {
-        "assembly": "Geurts.GameForge.God.Editor",
-        "exitCode": 0,
-        "diagnostics": [],
-        "warningFlags": [
-          "-warn:4",
-          "-warnaserror+"
-        ],
-        "addedExclusions": false,
-        "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
-      },
-      {
-        "assembly": "Geurts.GameForge.Angels.Editor",
-        "exitCode": 0,
-        "diagnostics": [],
-        "warningFlags": [
-          "-warn:4",
-          "-warnaserror+"
-        ],
-        "addedExclusions": false,
-        "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
-      },
-      {
-        "assembly": "Geurts.GameForge.God.Editor.Tests",
-        "exitCode": 0,
-        "diagnostics": [],
-        "warningFlags": [
-          "-warn:4",
-          "-warnaserror+"
-        ],
-        "addedExclusions": false,
-        "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
-      },
-      {
-        "assembly": "Geurts.GameForge.Angels.Editor.Tests",
-        "exitCode": 0,
-        "diagnostics": [],
-        "warningFlags": [
-          "-warn:4",
-          "-warnaserror+"
-        ],
-        "addedExclusions": false,
-        "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
-      }
-    ],
-    "coverage": "Current package source and test assemblies, actual Unity compiler/response inputs, warn:4/warnaserror, no added exclusions. Existing dependency binaries are diagnostic inputs, not upstream acceptance."
-  },
-  "observedEarlierBehavior": {
-    "godCandidate": "0730047af3ddb2bac04820c41eeda5dfef0d6a89",
-    "angelsCandidate": "c9c3fd311db49ac475b2cdfd9932f933993709e4",
-    "total": 171,
-    "passed": 165,
-    "failed": 6,
-    "skipped": 0,
-    "limitation": "Six existing native confirmation focus tests fail with no graphic device under nographics. These earlier source results are not current final acceptance.",
-    "resultPath": "C:/gfe68/entry3-results.xml"
-  },
-  "blockers": [
-    "Native warnings enabled through PlayerSettings.suppressCommonWarnings=false.",
-    "Default .NETStandard graph exposes Unity shipped BCL CS1701; .NETFramework profile exposes uGUI/TMP CS0169 and optional Quantum Console exec UAC0005/UAC0007.",
-    "No vendor edits, added filters, lower warning level or publication-gate waiver applied."
+  "passedTests": [
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.AuthorityBytesChangedDuringReviewPreserveTheSelectedGuide",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.CancelDoesNotCreateOrChangeTheSelectedGuide(False)",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.CancelDoesNotCreateOrChangeTheSelectedGuide(True)",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.ChecklistRejectsUnselectedOrInvalidGuide",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.DirectoryAtTheSelectedFileIsPreserved",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.GuideChangedDuringConfirmationIsPreserved",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.InvalidDocumentationFailsBeforeConfirmationOrMutation(\"duplicate\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.InvalidDocumentationFailsBeforeConfirmationOrMutation(\"entry\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.InvalidDocumentationFailsBeforeConfirmationOrMutation(\"manifest\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.InvalidDocumentationFailsBeforeConfirmationOrMutation(\"placeholder\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.InvalidDocumentationFailsBeforeConfirmationOrMutation(\"technique\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.OwnershipOnlyTechniqueRevisionRetainsTheExactGuidePayloadAndRequiresManifestParity(\"1.1.0\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.OwnershipOnlyTechniqueRevisionRetainsTheExactGuidePayloadAndRequiresManifestParity(\"1.1.1\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.OwnershipOnlyTechniqueRevisionRetainsTheExactGuidePayloadAndRequiresManifestParity(\"1.2.0\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.OwnershipOnlyTechniqueRevisionRetainsTheExactGuidePayloadAndRequiresManifestParity(\"1.3.0\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.ProtectedDestinationsAreRejected(\"Docs/GameDesign\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.ProtectedDestinationsAreRejected(\"GeurtsGameForgeCommandments\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.ProtectedDestinationsAreRejected(\"GeurtsGameForgeDocumentation\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"Escape\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"KeypadEnter\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"Return\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"cancel\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"close\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"install\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.SelectedExternalFolderReceivesTheExactEntryPointAndSupportsOverwrite",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.SelectedProjectRootCanReplaceTheDeprecatedGuide",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ApprovedTextWithDifferentNewlinesIsCompleteWithoutRewriting(\"CR\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ApprovedTextWithDifferentNewlinesIsCompleteWithoutRewriting(\"CRLF\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ApprovedTextWithDifferentNewlinesIsCompleteWithoutRewriting(\"LF\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ApprovedTextWithDifferentNewlinesIsCompleteWithoutRewriting(\"mixed\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.CancelDoesNotRequireDocumentationOrCreateAMissingTarget",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ConfirmedInstallUsesTheActualDocumentationPayload(False)",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ConfirmedInstallUsesTheActualDocumentationPayload(True)",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.DifferingExistingFileIsPreservedWithoutConfirmation",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.DirectoryAtTargetIsPreserved",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ExistingHardLinkedTargetAndOtherFileAreBothPreserved",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"duplicate-marker\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"fence\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"invalid-utf8\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"legacy-version-with-current-payload\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"manifest-version\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"payload\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"self-declared-hash\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"technique-version\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"unsupported-version\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.JsonRegistryRetainsPayloadAndRejectsMalformedDataWithoutWriting",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.LegacyTemplateStillInstallsOrMatchesAnExistingOriginal(False)",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.LegacyTemplateStillInstallsOrMatchesAnExistingOriginal(True)",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.MissingDocumentationDoesNotCreateOrOverwriteTarget(False)",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.MissingDocumentationDoesNotCreateOrOverwriteTarget(True)",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.MissingFileRemainsIncompleteUntilVerified",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"bom\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"comment\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"extra-terminal-newline\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"invalid-utf8\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"missing-terminal-newline\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"order\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"rule\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"utf16\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"whitespace\")",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.TargetCreatedDuringConfirmationIsPreserved",
+    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.UpdatingDocumentationDoesNotReplaceAnExistingLegacyIgnoreFile",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.CancelAndConcurrentTargetEditCauseNoReplacement",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.CompleteProjectRelocationKeepsRoutingReady",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.ConcurrentGuidanceEditCausesNoGuideReplacement",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.ExactHistoricalPortableBlockUpgradesAndPreservesSurroundings",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.ExactLegacyGeneratedGuideMigratesWithoutAbsolutePath",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.HistoricalSelectedGuideMigratesToDirectSingleEntry",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.InvalidUtf8AndDirectoryTargetArePreserved",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"<!-- GEURTS-CODEX-ROOT:BEGIN version=\\\"1.0.0\\\" -->\")",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"<!-- GEURTS-CODEX-ROOT:BEGIN version=\\\"9.0.0\\\" -->\\nChanged\\n<!-- GEURTS-CODEX-ROOT:END -->\")",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"Read C:/Old/GeurtsGameForgeCommandments/AGENTS.md\")",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"Read C:/Old/GeurtsGameForgeCommandments/AI_READ_FIRST.md\")",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MissingDocumentationAndMissingGuideRemainSeparateStates",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.SuffixInstructionsOutsideManagedBlockRemainByteIdentical",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.UserBytesAndBomSurviveInstallAndIdempotentRepeat(\"\\n\")",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.UserBytesAndBomSurviveInstallAndIdempotentRepeat(\"\\r\\n\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ProjectContextReadsPrimaryAndCommandmentsWithoutScanning",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.RegistryByteDriftInvalidatesNamingContextIdentity",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.LegacyDocumentationPrimarySectionRemainsReadableWithoutMutation",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.SingleEntryPrimaryRoutingRetainsHistoricalManagedSections",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.AppendingPreservesTheExactOriginalBytePrefix(\"\",False)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.AppendingPreservesTheExactOriginalBytePrefix(\"# User rule without final newline\",False)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.AppendingPreservesTheExactOriginalBytePrefix(\"* text=auto eol=crlf\\r\\n# Keep this comment\\r\\n\",False)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.AppendingPreservesTheExactOriginalBytePrefix(\"*.png filter=lfs diff=lfs merge=lfs -text\\n\",True)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.BlockingDirectoryAndReadOnlyFileArePreserved",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.CommentsAfterApprovedRulesAreCompleteAndPreserved",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.CreatesOnlyTheApprovedRulesAndRerunsWithoutWriting",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.InvalidDocumentationCannotModifyOrCreateTheTarget(\"duplicate\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.InvalidDocumentationCannotModifyOrCreateTheTarget(\"manifest\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.InvalidDocumentationCannotModifyOrCreateTheTarget(\"marker\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.InvalidDocumentationCannotModifyOrCreateTheTarget(\"missing\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.InvalidDocumentationCannotModifyOrCreateTheTarget(\"payload\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.LaterBroadOverrideRequiresAFinalPair",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.RemovingAttributesWithdrawsOwnerReadinessAndReinstallRepairsIt",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.ReviewedTargetDriftAndTemplateDriftAreRejected",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.UnsupportedTargetEncodingIsPreserved(False)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.UnsupportedTargetEncodingIsPreserved(True)"
   ],
-  "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.10.1.json",
-  "localEvidenceHashes": "C:/gfe68/Evidence/SingleEntryEvidenceHashes.json",
+  "examplesCompiled": true,
+  "exampleSources": [
+    "Tools~/Examples/AutomationExample.cs",
+    "Tools~/Examples/GameIntegrationRecipe.cs"
+  ],
   "integrationRecipes": [
     {
       "source": "Tools~/Examples/GameIntegrationRecipe.cs",
       "compiled": true,
       "failed": 0,
       "skipped": 0,
-      "passedTests": [],
-      "execution": "Earlier source recipe passed; final source execution awaits dependency gate."
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
+      ]
     }
-  ]
+  ],
+  "testedPackagePins": {
+    "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#625976377768a6a611b8f6e6c0f6b191740ed978",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#8ccc172d1a057ffe78a6bfadd8460c1f25954b14",
+    "com.unity.inputsystem": "git+file:///C:/ggf-input-compat-owner?path=/Packages/com.unity.inputsystem#8651dec2d1d1558d47b668690e6b10ab6ba7c965",
+    "com.unity.nuget.newtonsoft-json": "3.2.2",
+    "com.unity.test-framework": "git+file:///C:/ggf-testframework-compat-owner?path=/package#8d26b912206f12dc6638f5d85df6ae3e2d070466",
+    "com.unity.ugui": "git+file:///C:/ggf-ugui-fix?path=/com.unity.ugui#64a347c4e7e2c0fa2288b5334e8123ce3275fea7",
+    "com.unity.modules.animation": "1.0.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.modules.screencapture": "1.0.0",
+    "com.unity.modules.ui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#559860b632e226ff80567d48fdad8f79b31ea42f",
+    "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#642beacc5f3e647b77b68cc211aa054f3247dd3c",
+    "com.geurts.gameforge.archangels": "https://github.com/Geurtsy/com.geurts.gameforge.archangels.git#44a88053e44c74389f9777a660cf64082af15bab"
+  },
+  "sourceMatchedQualification": {
+    "file": "C:\\gfe68-evidence\\FinalForge37-8ccc\\qualification.json",
+    "sha256": "c2665b3adbdebce514a7f1966842c85b4414e1d561ea4e6aacb2fa3c328888f5",
+    "passed": true,
+    "sourceBearingNativeAssemblies": 37,
+    "compilerDiagnostics": 0,
+    "recordedInputs": 2010,
+    "inputsUnchanged": true,
+    "nativeWarn0Assemblies": 17,
+    "nativeNoWarnAssemblies": 0,
+    "qualification": "Independent copied-response replay of every actual source-bearing Csc invocation including rsp2, with actual compiler, all sources/references/defines/analyzers/additionalfiles retained; fresh outside-project outputs preserve original assembly basenames; final warn4/warnaserror, no warning filters. Original native responses unchanged."
+  },
+  "behavioralCoverage": {
+    "uniquePassed": 473,
+    "unresolvedFailed": 0,
+    "skipped": 0,
+    "runs": [
+      {
+        "file": "C:\\gfe68\\final-cohort-arch-results.xml",
+        "sha256": "08d18e936de4f23488437ba32fe85d6c894c3eee9af0cda7bbba0c14c323ff2d",
+        "total": 473,
+        "passed": 472,
+        "failed": 1,
+        "skipped": 0
+      },
+      {
+        "file": "C:\\gfe68\\targeted-final-results.xml",
+        "sha256": "019f8576805ef42614b63a3ad6e6f06126b39fdd813cb5cd925194bb7b0157fc",
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "earlierFailedCase": [
+      "Geurts.GameForge.God.Tests.UpdateStatusTests.GitMetadataFetchAndLazyManifestReadStayWithinPathBudget"
+    ],
+    "correction": "Test-only cache-root correction uses actual default scoped repository cache; production max259 guard and full SHA identity unchanged. Corrected case plus both new Core revalidation tests passed targeted native run. Do not describe this as a single 473/0 execution."
+  },
+  "firstInstallQualification": {
+    "file": "C:\\gfe68-evidence\\Bootstrap3-559\\qualification.json",
+    "sha256": "2a6e4cf89a5edf65d438d228192b1ef1168e966665b704b18341c9ac265cf2fb",
+    "passed": true,
+    "sourceBearingNativeAssemblies": 3,
+    "compilerDiagnostics": 0,
+    "recordedInputs": 339,
+    "inputsUnchanged": true,
+    "nativeWarn0Assemblies": 3,
+    "nativeNoWarnAssemblies": 3,
+    "qualification": "Independent copied-response replay of every actual source-bearing Csc invocation including rsp2, with actual compiler, all sources/references/defines/analyzers/additionalfiles retained; fresh outside-project outputs preserve original assembly basenames; final warn4/warnaserror, no warning filters. Original native responses unchanged."
+  },
+  "firstInstallBehavior": {
+    "passed": true,
+    "error": "",
+    "unityVersion": "6000.6.3f1",
+    "checks": [
+      "Host selected direct immutable candidate Core then BigBang sources in the marked empty fixture before any Editor launch",
+      "Native compilation retained the real BigBang-to-Core edge with God/Odin/QC entirely absent",
+      "Both supported menus and the actual first-step compatibility action work after first installation",
+      "Read-only window/preflight action preserved exact manifest and native project setting bytes; no vendor/profile changes"
+    ]
+  },
+  "warningPolicy": "No exception, new NoWarn, compiler exclusion, warning-level reduction, feature disablement, vendor-cache modification, or changes to live projects. Actual immutable-package native warn0/default NoWarn are disclosed separately and removed only from private copied compiler responses. Native execution itself is not labeled strict.",
+  "remainingGates": [
+    "Core appearance review was physically stopped by the user; do not retry desktop control. Core publicationReady=false.",
+    "Normal first-install release bootstrap cannot be accepted until actual stable immutable Core0.1.0/BigBang0.9.0 releases are published and selected. Candidate-only route requires an explicit disposable marker.",
+    "Frozen BigBang God target must be updated to final released God0.44 main and validated before BigBang publication.",
+    "Required owner CI and main/release delivery remain held on source-matched accepted evidence and prerequisite release order.",
+    "Dreadvault full-game closure is separate from this37-assembly Forge fixture; owning queue agent is validating it."
+  ],
+  "sourceMatchScope": "Full37-assembly replay uses actual final native sources and input hashes. Native473-case run used Goded03(productC#same as8ccc), Angels6259, BigBang7db(productC#same642/de087), Arch44a/Coref8(productC#same559). Current8ccc changes only one test cache-root; all3 targeted regressions passed. BigBang literalAutomationExample additionally compiled and executed headlessly at642, returning0.9.0. This record is evidence-only and does not authorize publication or consumer updates.",
+  "exactCurrentDocumentationCandidateAcquisition": {
+    "commit": "da5b8192370eefc288aaf95a30e8c07870709aa8",
+    "file": "C:\\gfe68\\final-docs-da5-results.xml",
+    "sha256": "8dee95a16d8c50fa7a82d061c8b0bcaaaccd701e46a21212f998765df3dca580",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "Actual remote immutable Git archive acquisition, current setup contract/version/registry/entry inventory parsing, installation and all three AI routes direct AGENTS, unlisted rootguide/designdoc/legacycontent byte preservation in isolated fixture."
+  }
 }
