@@ -1,144 +1,106 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.10.1",
-  "sourceFingerprint": "75a40938c2711f8a8808e1e71a68813994a28e33f949dcceb561346673e98720",
-  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# hashes",
-  "documentationAuthorityCommit": "157257da080b0bb8d792ca8ffc5436dcaefb705e",
+  "packageVersion": "0.11.0",
+  "sourceFingerprint": "501cf5bd0cd6da993416bb8b585c4a730755530e9e8ff9bcb4ccb037f2b1e6c6",
+  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# content hashes and sorted relative paths.",
+  "documentationAuthorityCommit": "e4545c69dd4f1d529aea3e6205bd3c800c56a42a",
   "unityVersion": "6000.6.3f1",
-  "candidateCommit": "95e2d1af0e9de182acb2dac8aeace1d1c9b0ce0c",
+  "candidateCommit": "893ab6a4064dee5d73ae31dc306e14fc366eb381",
   "sourceKind": "git",
-  "resolvedPackageHash": "95e2d1af0e9de182acb2dac8aeace1d1c9b0ce0c",
-  "testedPackagePins": {
-    "com.geurts.gameforge.gitflow": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#a74071830b7aab17c47a10dbdb8eddc482625ddd",
-    "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#eb291ef5e6d2a1e9b16104d04f8b97f6dac9cc53",
-    "com.geurts.gameforge.saveload": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#027437e3239cd0506b4abd8ce713b94a43b59b3b",
-    "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#95e2d1af0e9de182acb2dac8aeace1d1c9b0ce0c",
-    "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#317867819006339b502d4abbbe19a9d3042915b5",
-    "com.geurts.gameforge.audio": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#199666d1fcb7ce688d111da07b40e6ae72f52b8d",
-    "com.geurts.gameforge.sceneloading": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#771f4fdeddb7334af1f8a34721148016d402ad27",
-    "com.geurts.gameforge.objectpooling": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#605dcfd5909032f667032ec5e2d4c2a243faac67",
-    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#2d8b0fcd290f2843643f8fc8f79467b376b4de51",
-    "com.geurts.gameforge.diagnostics": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#a8d7a850654be6c438aebe0881ff95e1bbf23957",
-    "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#9863219766d79e4eadd9be2122082616f2a974b8",
-    "com.geurts.gameforge.steam": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#44e5b61c6d9130682163d9536d91be67ed7d9a8d",
-    "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#705d00078f8b5bad797dd297f99296fd59476451"
-  },
-  "publicationReady": true,
-  "examplesCompiled": true,
-  "passed": 10,
+  "resolvedPackageHash": null,
+  "recordedUtc": "2026-11-09T07:33:21.169390+00:00",
+  "publicationReady": false,
+  "passed": 0,
   "failed": 0,
   "skipped": 0,
+  "examplesCompiled": true,
+  "currentCandidateExecution": "Not completed: strict native dependency compilation blocked before final tests.",
+  "strictOwnedSourceCompilation": {
+    "assemblies": [
+      {
+        "assembly": "Geurts.GameForge.God",
+        "exitCode": 0,
+        "diagnostics": [],
+        "warningFlags": [
+          "-warn:4",
+          "-warnaserror+"
+        ],
+        "addedExclusions": false,
+        "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor",
+        "exitCode": 0,
+        "diagnostics": [],
+        "warningFlags": [
+          "-warn:4",
+          "-warnaserror+"
+        ],
+        "addedExclusions": false,
+        "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
+      },
+      {
+        "assembly": "Geurts.GameForge.Angels.Editor",
+        "exitCode": 0,
+        "diagnostics": [],
+        "warningFlags": [
+          "-warn:4",
+          "-warnaserror+"
+        ],
+        "addedExclusions": false,
+        "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor.Tests",
+        "exitCode": 0,
+        "diagnostics": [],
+        "warningFlags": [
+          "-warn:4",
+          "-warnaserror+"
+        ],
+        "addedExclusions": false,
+        "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
+      },
+      {
+        "assembly": "Geurts.GameForge.Angels.Editor.Tests",
+        "exitCode": 0,
+        "diagnostics": [],
+        "warningFlags": [
+          "-warn:4",
+          "-warnaserror+"
+        ],
+        "addedExclusions": false,
+        "basis": "Diagnostic-only replay of actual Unity response inputs remapped to current owned source; existing dependency binaries are not independent upstream acceptance."
+      }
+    ],
+    "coverage": "Current package source and test assemblies, actual Unity compiler/response inputs, warn:4/warnaserror, no added exclusions. Existing dependency binaries are diagnostic inputs, not upstream acceptance."
+  },
+  "observedEarlierBehavior": {
+    "godCandidate": "0730047af3ddb2bac04820c41eeda5dfef0d6a89",
+    "angelsCandidate": "c9c3fd311db49ac475b2cdfd9932f933993709e4",
+    "total": 171,
+    "passed": 165,
+    "failed": 6,
+    "skipped": 0,
+    "limitation": "Six existing native confirmation focus tests fail with no graphic device under nographics. These earlier source results are not current final acceptance.",
+    "resultPath": "C:/gfe68/entry3-results.xml"
+  },
+  "blockers": [
+    "Native warnings enabled through PlayerSettings.suppressCommonWarnings=false.",
+    "Default .NETStandard graph exposes Unity shipped BCL CS1701; .NETFramework profile exposes uGUI/TMP CS0169 and optional Quantum Console exec UAC0005/UAC0007.",
+    "No vendor edits, added filters, lower warning level or publication-gate waiver applied."
+  ],
+  "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.10.1.json",
+  "localEvidenceHashes": "C:/gfe68/Evidence/SingleEntryEvidenceHashes.json",
   "integrationRecipes": [
     {
       "source": "Tools~/Examples/GameIntegrationRecipe.cs",
-      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
       "compiled": true,
-      "compiledSourceSha256": "31ea804d50a33a65548be4a5086642530e5d0b347c815aad63d4a05c71742ce0",
-      "passedTests": [
-        "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
-      ],
       "failed": 0,
-      "skipped": 0
+      "skipped": 0,
+      "passedTests": [],
+      "execution": "Earlier source recipe passed; final source execution awaits dependency gate."
     }
-  ],
-  "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.10.0.json",
-  "hostSmoke": {
-    "featureProbes": [
-      {
-        "version": "codex-cli 0.146.0-alpha.9.2",
-        "exitCode": 0,
-        "enabledRestrictedFeatures": 0
-      },
-      {
-        "version": "codex-cli 0.149.1",
-        "exitCode": 0,
-        "enabledRestrictedFeatures": 0
-      },
-      {
-        "version": "codex-cli 0.166.0-alpha.5.1",
-        "exitCode": 0,
-        "enabledRestrictedFeatures": 0
-      }
-    ],
-    "diagnosticCases": 3,
-    "boundedDrainPassed": true,
-    "realConnectionPassed": true,
-    "realConnectionVersion": "codex-cli 0.146.0-alpha.9.2",
-    "unityValidation": "blocked by six stock Quantum Console compiler errors",
-    "scope": "Exact production Arguments, ProcessFailure and Drain methods compiled in host .NET; real structured-output CLI request. Not Unity compilation or asset naming acceptance."
-  },
-  "unityAttempt": {
-    "fixture": "C:/gf-ac-qa",
-    "log": "C:/gf-ac-qa/editor.log",
-    "warningsAsErrors": true,
-    "result": "Compilation blocked before test execution",
-    "blockingDependency": "Stock Quantum Console",
-    "compilerErrors": [
-      "InvocationTargetFactory.cs:31 CS0618 FindFirstObjectByType",
-      "InvocationTargetFactory.cs:48 CS0618 FindObjectsSortMode",
-      "InvocationTargetFactory.cs:48 CS0618 FindObjectsByType",
-      "Parsing/QuantumParser.cs:173 UAC0005 AppDomain.GetAssemblies",
-      "QuantumConsoleProcessor.cs:49 UAC0005 AppDomain.GetAssemblies",
-      "QuantumConsole.cs:1079 UAC0009 DEVELOPMENT_BUILD"
-    ]
-  },
-  "unverified": [
-    "Validation uses the existing separately published private Quantum Console repair, not stock Quantum Console 2.6.7. Licensed vendor source is not redistributed by Angels.",
-    "Editor-only change; no new player/backend, physical-input, visual-layout, audible listening, audio API or native Steam acceptance.",
-    "No consumer package installation or live Unity/project content changes. Consumer adoption remains explicit."
-  ],
-  "passedTests": [
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexArgumentsRetainReadOnlyBoundaries",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexFailureProvidesSafeRemedy(\"Error: Unknown feature flag: view_image PRIVATE_DATA\",\"Update Codex\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexFailureProvidesSafeRemedy(\"Error: authentication failed PRIVATE_DATA\",\"Sign in again\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexFailureProvidesSafeRemedy(\"unclassified failure PRIVATE_DATA\",\"Test the connection\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexProcessCancellationStopsOwnedChild",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexProcessTimeoutStopsOwnedChild",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ConnectionOperationChecksWithoutEnablingNaming",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.FailedCodexRequestPausesWithoutRetry",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.RealCodexUsesPrimaryGameVocabulary",
-    "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
-  ],
-  "unityValidation": {
-    "unityVersion": "6000.6.3f1",
-    "fixture": "C:/gf-ac-qa",
-    "sourceFingerprint": "75a40938c2711f8a8808e1e71a68813994a28e33f949dcceb561346673e98720",
-    "gitResolvedCandidate": "95e2d1af0e9de182acb2dac8aeace1d1c9b0ce0c",
-    "result": "Passed",
-    "exitCode": 0,
-    "passed": 10,
-    "failed": 0,
-    "skipped": 0,
-    "compilerWarnings": 0,
-    "compilerErrors": 0,
-    "warningsAsErrors": true,
-    "compilerResponseFilesWithWarningsAsErrors": 68,
-    "artifacts": [
-      {
-        "path": "C:/gf-ac-qa/final-results.xml",
-        "sha256": "a2b7e460b7bb2153cc082820f985b1951593be16c9a6b6139c56c7b25951e144"
-      },
-      {
-        "path": "C:/gf-ac-qa/final.log",
-        "sha256": "a94d91147340835985fc05fa0220b75cf0c8e97805bd0615c83fabad610ef813"
-      }
-    ],
-    "licensedDependency": {
-      "name": "Quantum Console",
-      "vendorVersion": "2.6.7",
-      "profile": "Private project-local Unity 6000.6 compatibility repair",
-      "sourceRepository": "Geurtsy/Dreadvault (private licensed source)",
-      "sourceBranch": "GeurtsGameForgeIntegration",
-      "sourceCommit": "adf27643807633516b6a2b54cf5b57346837b700",
-      "remoteCommitVerified": true,
-      "repairedSourceFilesMatchingPublishedCommit": 8,
-      "distribution": "Vendor source is neither included nor redistributed with Angels. This is not an official vendor release."
-    },
-    "fixtureCorrections": [
-      "Use the documented Recipe.asmref to compile exact recipe bytes in the owning test assembly.",
-      "Create only the missing Assets/_Project/Scenes/Test recipe scene parent through AssetDatabase in the disposable fixture.",
-      "Retain original failed logs; no assertions or warning policy changed."
-    ]
-  }
+  ]
 }
