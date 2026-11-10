@@ -1,5 +1,10 @@
 # 0.10.1 - 2026-11-03
 
+## [0.11.1] - 2026-11-11
+
+- Ship Unity-generated `AGENTS.md.meta` so installed Git packages import their AI instructions without immutable-folder errors.
+- Reject missing or invalid instruction metadata during release validation. Runtime behavior and existing asset GUIDs are retained.
+
 ## 0.11.0
 
 - Support Commandments 0.68.0 single AGENTS.md startup authority while retaining validated historical package formats.
