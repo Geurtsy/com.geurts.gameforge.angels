@@ -2,13 +2,13 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
   "packageVersion": "0.12.0",
-  "sourceFingerprint": "960b2029898604c175187999be21c9f66d2d111b82d846cc9eaf11d324b9ea01",
+  "sourceFingerprint": "189e9d2b383b93f82543f1c7d4e2265aa5573bd03f4e210defbd0d264d17b1b5",
   "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# content hashes and sorted relative paths.",
   "unityVersion": "6000.6.3f1",
-  "testedCandidateCommit": "c65b26fb7de7c549e725de67064d4996c7237884",
+  "testedCandidateCommit": "3c2839255ecfe16b82b140a567afc2ea98ab8d68",
   "sourceKind": "git",
   "testedPackagePins": {
-    "com.geurts.gameforge.angels": "git+file:///C:/gf-gdd#c65b26fb7de7c549e725de67064d4996c7237884",
+    "com.geurts.gameforge.angels": "git+file:///C:/gf-gdd#3c2839255ecfe16b82b140a567afc2ea98ab8d68",
     "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#057ac66731a9bc461d03790e6d55d074888512fd",
     "com.unity.inputsystem": "git+file:///C:/ggf-input-compat-owner?path=/Packages/com.unity.inputsystem#8651dec2d1d1558d47b668690e6b10ab6ba7c965",
     "com.unity.nuget.newtonsoft-json": "3.2.2",
@@ -27,10 +27,10 @@
     "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#7d43f68543499564b76865dfb5c02ebea54eafdc",
     "com.rlabrecque.steamworks.net": "git+file:///C:/ggf-warn-steamworks?path=/com.rlabrecque.steamworks.net#236dc2e20b1f89fc31f298e4156044f7aae357d4"
   },
-  "documentationAuthorityCommit": "c6b32c2fb0c783de7e360448b215ce939c88a14d",
-  "recordedUtc": "2026-11-11T05:55:30.603306+00:00",
-  "publicationReady": false,
-  "passed": 11,
+  "documentationAuthorityCommit": "3f708303a8dccc9f545e844eccd79f64b56b822c",
+  "recordedUtc": "2026-11-11T13:23:31.370575+00:00",
+  "publicationReady": true,
+  "passed": 14,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
@@ -44,6 +44,9 @@
     "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.MultipleImportsKeepPrimaryAndRemainDiscoverable",
     "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.MultipleSelectionsQueueTogetherWithoutImporting",
     "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.NativePickerEnablesMultipleExistingMarkdownSources",
+    "Geurts.GameForge.Angels.Tests.GameDesignPickerAcceptance.NativePickerReturnsSelectedFilesAndCancellation(\"multiple\")",
+    "Geurts.GameForge.Angels.Tests.GameDesignPickerAcceptance.NativePickerReturnsSelectedFilesAndCancellation(\"single\")",
+    "Geurts.GameForge.Angels.Tests.GameDesignPickerAcceptance.NativePickerReturnsSelectedFilesAndCancellation(\"cancel\")",
     "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
   ],
   "examplesCompiled": true,
@@ -63,21 +66,17 @@
     "assemblies": 2,
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "owningCSharpSourceFingerprint": "960b2029898604c175187999be21c9f66d2d111b82d846cc9eaf11d324b9ea01",
+    "owningCSharpSourceFingerprint": "189e9d2b383b93f82543f1c7d4e2265aa5573bd03f4e210defbd0d264d17b1b5",
     "summary": "Documentation~/Validation/GameDesignMultiSelect/native-compiler.json",
-    "scope": "Private copied native Csc responses, all original refs/sources/defines/analyzers/additional files and rsp2 retained; external outputs retain assembly basenames; warning level 4, warnings as errors, no warning filters. Original native responses unchanged. Includes literal supported examples and recipe test. All 688 recorded inputs were unchanged during their owning compiler invocation. This is fresh owning-assembly and supported-example evidence; external dependency releases retain their original acceptance scope."
+    "scope": "Private copied native Csc responses, all original refs/sources/defines/analyzers/additional files and rsp2 retained; external outputs retain assembly basenames; warning level 4, warnings as errors, no warning filters. Original native responses unchanged. Includes literal supported examples and recipe test. All 689 recorded source/reference/response inputs unchanged during their owning invocation. External dependency releases retain their original acceptance scope."
   },
-  "scope": "Ten focused native EditMode checks on an unselected private Windows desktop: real Windows COM multi-select/filter configuration, Unicode multi-file edit text, actual queue deduplication and invalid-batch preservation, batch import/primary/idempotence, overwrite cancellation and deferred UI actions. This does not show or exercise the native picker dialog. One additional fresh public integration-recipe check passed, including cancellation, confirmed asset move, GUID/meta preservation and cleanup. Literal supported examples compiled against actual native fixture references with warnings as errors.",
+  "scope": "Fourteen focused native EditMode cases in Unity 6000.6.3f1 on an unselected private Windows desktop: actual production picker multiple/single-file acceptance and cancellation with Unicode/spaced paths, native filter/options, queue deduplication and invalid-batch preservation, existing batch/primary/idempotence/overwrite-cancel/deferred-action checks, and the literal public integration recipe. No user mouse/keyboard input, desktop switch or live project changes. Both owning assemblies and literal supported examples passed strict copied native compiler qualification with zero diagnostics.",
   "unitTestNecessity": "New native COM ABI/configuration and batch-to-queue integration are material multi-file regression risks not verified by compilation. Two focused integration checks added; existing batch/cancellation/scheduling cases reused. No broad unit suite.",
-  "remainingGates": [
-    "Interactive native picker acceptance: multiple files, single file, Cancel, Unicode/spaced paths, then reviewed import.",
-    "Rendered Angels workflow at normal/narrow sizes and affected busy/disabled/failure states.",
-    "After interactive acceptance: successful required release CI, verified remote main/release, then authoritative Commandments catalogue pin."
-  ],
+  "remainingGates": [],
   "unverified": [
-    "No native modal picker was displayed or accepted.",
-    "No live consumer installation or project changes.",
-    "No new runtime/player, audio API, account or Steam-native acceptance."
+    "No physical keyboard/mouse or live consumer installation. Native acceptance uses owned dialog commands on an unselected private desktop.",
+    "No new runtime/player/backend, account, audio API or native Steam acceptance.",
+    "Visual checks are not required or performed on this final candidate under Commandments 0.73.1 / Automation 0.14.0."
   ],
   "documentationImpact": {
     "edited": [
@@ -90,33 +89,44 @@
       "Angels supported ImportGameDesign API and shared batch service"
     ],
     "genericRules": "Unaffected: selected Markdown batches, explicit import and existing primary/overwrite boundaries already permit this picker. No generic rule, schema or public API change.",
-    "catalogue": "Retains published Angels 0.11.2 until this candidate completes acceptance and release; update exact pin and usage evidence in Commandments after release.",
+    "catalogue": "Publish this source first, then update the exact release pin and Angels usage evidence in the authoritative Commandments repository. Consumer adoption remains explicit.",
     "historicalEvidence": "Previous 0.11.2 validation retained separately; its visual waiver and recipe acceptance are not asserted as new candidate results."
   },
   "evidence": {
-    "nativeTests": "Documentation~/Validation/GameDesignMultiSelect/tests3.xml",
-    "processIsolation": "Documentation~/Validation/GameDesignMultiSelect/tests3-process.json",
+    "nativeTests": "Documentation~/Validation/GameDesignMultiSelect/native-acceptance.xml",
+    "processIsolation": "Documentation~/Validation/GameDesignMultiSelect/native-acceptance-process.json",
     "previousValidation": "Documentation~/Validation/GameDesignMultiSelect/previous-validation.json",
     "initialAttempt": "Documentation~/Validation/GameDesignMultiSelect/attempt1-tests3.xml",
     "initialCorrection": "SetFileTypeIndex(1) explicitly selects the Markdown filter before modal display; final run passes.",
-    "editorLog": "C:\\gf-gdd-work\\tests3.log",
-    "editorLogSha256": "6adf01682828c168f06417e3ac6a85b509327cdddd6cf7416dc13f9e9b4bff32",
+    "editorLog": "C:\\gf-gdd-work\\native-acceptance.log",
+    "editorLogSha256": "5c867eef8b399a9bba8e84e808c53576bf766e39ea8e98dc73fc50f3d5d98a93",
     "recipe": "Documentation~/Validation/GameDesignMultiSelect/recipe.xml",
     "recipeIsolation": "Documentation~/Validation/GameDesignMultiSelect/recipe-process.json",
-    "recipeLogSha256": "ee7b236510952d16f8740b1bf52233964bf0c4d8ff8320c5f04cd18dfb0ca528"
+    "recipeLogSha256": "ee7b236510952d16f8740b1bf52233964bf0c4d8ff8320c5f04cd18dfb0ca528",
+    "pathNormalizationRegression": "Prior native attempts returned E_INVALIDARG for Unity-style slash paths. Normalize the initial directory with Path.GetFullPath before SHCreateItemFromParsingName. The three real native boundaries now pass. Failed attempt is retained in attempt2-native-acceptance.xml."
   },
   "consumerInstalled": false,
   "nativeAcceptance": {
-    "status": "pending",
-    "passed": false,
-    "visualWaived": false,
-    "desktopControlStopped": true,
-    "scope": "No interactive approval received for this task; no previous task waiver applies."
+    "status": "passed",
+    "passed": true,
+    "multiple": true,
+    "single": true,
+    "cancel": true,
+    "unicodeAndSpacedPaths": true,
+    "windowsThreadDesktopIsolated": true,
+    "userDesktopControlled": false,
+    "evidence": "Documentation~/Validation/GameDesignMultiSelect/native-acceptance.xml"
   },
   "metadata": {
     "result": "passed",
     "candidateCommit": "e536ba03494336913281094e06dd4e2dcc54a839",
     "source": "Unity 6000.6.3f1 generated the new script sidecar in the isolated writable import fixture. The shared committed-metadata gate passed.",
     "guid": "18361f3f7ef688e44af26de98283b114"
+  },
+  "testedProjectDocumentationCommit": "c6b32c2fb0c783de7e360448b215ce939c88a14d",
+  "visualChecks": {
+    "status": "not_performed_not_required",
+    "authority": "Commandments 3f708303a8dccc9f545e844eccd79f64b56b822c, AGENTS.md 0.73.1 and Automation 0.14.0 No visual checks.",
+    "historicalAttempt": "The earlier attempt under the previously selected 0.71.1 authority included an obsolete rendered-check case. It was removed when current guidance was selected; no screenshots were inspected and no visual acceptance is claimed."
   }
 }

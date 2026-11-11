@@ -10,16 +10,16 @@
       "diagnostics": [],
       "inputs": 354,
       "inputsUnchanged": true,
-      "originalResponseSha256": "b900bec1e38761e3f0efead455cd27f42974bc40bb39469a6c83b65a2a85ddbe",
+      "originalResponseSha256": "65c067b02ce04e55574261701b028496c7d90eb1aab02966dbfdab6c65588b47",
       "compilerLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "assembly": "Geurts.GameForge.Angels.Editor.Tests",
       "exitCode": 0,
       "diagnostics": [],
-      "inputs": 334,
+      "inputs": 335,
       "inputsUnchanged": true,
-      "originalResponseSha256": "125c87e814496ec534a0287a3d3cc5821719f3d8dc358a969f7ef11afba3469a",
+      "originalResponseSha256": "818ec4f33f5dcee5415e479d6c4fecaf58ca1cb1363ecb49f1f8b5e3ac55e30f",
       "compilerLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   ]

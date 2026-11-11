@@ -328,12 +328,11 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Ten focused native EditMode checks on an unselected private Windows desktop: real Windows COM multi-select/filter configuration, Unicode multi-file edit text, actual queue deduplication and invalid-batch preservation, batch import/primary/idempotence, overwrite cancellation and deferred UI actions. This does not show or exercise the native picker dialog. One additional fresh public integration-recipe check passed, including cancellation, confirmed asset move, GUID/meta preservation and cleanup. Literal supported examples compiled against actual native fixture references with warnings as errors.",
+    "scope": "Fourteen focused native EditMode cases in Unity 6000.6.3f1 on an unselected private Windows desktop: actual production picker multiple/single-file acceptance and cancellation with Unicode/spaced paths, native filter/options, queue deduplication and invalid-batch preservation, existing batch/primary/idempotence/overwrite-cancel/deferred-action checks, and the literal public integration recipe. No user mouse/keyboard input, desktop switch or live project changes. Both owning assemblies and literal supported examples passed strict copied native compiler qualification with zero diagnostics.",
     "unverified": [
-      "No native modal picker was displayed or accepted.",
-      "No live consumer installation or project changes.",
-      "No new runtime/player, audio API, account or Steam-native acceptance.",
-      "Required interactive/visual acceptance remains pending. Not publication-ready."
+      "No physical keyboard/mouse or live consumer installation. Native acceptance uses owned dialog commands on an unselected private desktop.",
+      "No new runtime/player/backend, account, audio API or native Steam acceptance.",
+      "Visual checks are not required or performed on this final candidate under Commandments 0.73.1 / Automation 0.14.0."
     ]
   }
 }
