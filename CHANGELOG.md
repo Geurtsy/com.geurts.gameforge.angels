@@ -1,3 +1,9 @@
+# Changelog
+
+## 0.11.2 - 2026-11-11
+
+- Queue user-requested confirmation workflows after UI event dispatch, retain cancel-default review and reject duplicate queued actions.
+
 # 0.10.1 - 2026-11-03
 
 ## [0.11.1] - 2026-11-11

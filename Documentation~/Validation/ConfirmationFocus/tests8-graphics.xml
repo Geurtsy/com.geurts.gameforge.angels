@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="9" result="Passed" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-11 02:01:43Z" end-time="2026-11-11 02:01:49Z" duration="6.2921447">
+  <test-suite type="TestSuite" id="1000" name="gfrv" fullname="gfrv" runstate="Runnable" testcasecount="476" result="Passed" start-time="2026-11-11 02:01:43Z" end-time="2026-11-11 02:01:49Z" duration="6.292145" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1459" name="Geurts.GameForge.Angels.Editor.Tests.dll" fullname="C:/gffocus3/Library/ScriptAssemblies/Geurts.GameForge.Angels.Editor.Tests.dll" runstate="Runnable" testcasecount="392" result="Passed" start-time="2026-11-11 02:01:43Z" end-time="2026-11-11 02:01:49Z" duration="5.715312" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="72868" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1460" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="392" result="Passed" start-time="2026-11-11 02:01:43Z" end-time="2026-11-11 02:01:49Z" duration="5.712855" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1461" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="392" result="Passed" start-time="2026-11-11 02:01:43Z" end-time="2026-11-11 02:01:49Z" duration="5.710992" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1462" name="Angels" fullname="Geurts.GameForge.Angels" runstate="Runnable" testcasecount="392" result="Passed" start-time="2026-11-11 02:01:43Z" end-time="2026-11-11 02:01:49Z" duration="5.709415" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1463" name="Editor" fullname="Geurts.GameForge.Angels.Editor" runstate="Runnable" testcasecount="82" result="Passed" start-time="2026-11-11 02:01:43Z" end-time="2026-11-11 02:01:49Z" duration="5.658609" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestSuite" id="1464" name="Tests" fullname="Geurts.GameForge.Angels.Editor.Tests" runstate="Runnable" testcasecount="82" result="Passed" start-time="2026-11-11 02:01:43Z" end-time="2026-11-11 02:01:49Z" duration="5.656865" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="TestFixture" id="1001" name="CodexGuideInstallerTests" fullname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests" classname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-11-11 02:01:43Z" end-time="2026-11-11 02:01:49Z" duration="5.629610" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-suite type="ParameterizedMethod" id="1032" name="RealConfirmationHonorsCancelAndExplicitInstall" fullname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall" classname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-11 02:01:43Z" end-time="2026-11-11 02:01:47Z" duration="3.469991" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+                    <properties />
+                    <test-case id="1026" name="RealConfirmationHonorsCancelAndExplicitInstall(&quot;cancel&quot;)" fullname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(&quot;cancel&quot;)" methodname="RealConfirmationHonorsCancelAndExplicitInstall" classname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests" runstate="Runnable" seed="1469026499" result="Passed" start-time="2026-11-11 02:01:43Z" end-time="2026-11-11 02:01:45Z" duration="2.029501" asserts="0">
+                      <properties>
+                        <property name="retryIteration" value="0" />
+                        <property name="repeatIteration" value="0" />
+                      </properties>
+                    </test-case>
+                    <test-case id="1027" name="RealConfirmationHonorsCancelAndExplicitInstall(&quot;close&quot;)" fullname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(&quot;close&quot;)" methodname="RealConfirmationHonorsCancelAndExplicitInstall" classname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests" runstate="Runnable" seed="1250180405" result="Passed" start-time="2026-11-11 02:01:45Z" end-time="2026-11-11 02:01:45Z" duration="0.258281" asserts="0">
+                      <properties>
+                        <property name="retryIteration" value="0" />
+                        <property name="repeatIteration" value="0" />
+                      </properties>
+                    </test-case>
+                    <test-case id="1028" name="RealConfirmationHonorsCancelAndExplicitInstall(&quot;Return&quot;)" fullname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(&quot;Return&quot;)" methodname="RealConfirmationHonorsCancelAndExplicitInstall" classname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests" runstate="Runnable" seed="1952967617" result="Passed" start-time="2026-11-11 02:01:45Z" end-time="2026-11-11 02:01:46Z" duration="0.273931" asserts="0">
+                      <properties>
+                        <property name="retryIteration" value="0" />
+                        <property name="repeatIteration" value="0" />
+                      </properties>
+                    </test-case>
+                    <test-case id="1029" name="RealConfirmationHonorsCancelAndExplicitInstall(&quot;KeypadEnter&quot;)" fullname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(&quot;KeypadEnter&quot;)" methodname="RealConfirmationHonorsCancelAndExplicitInstall" classname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests" runstate="Runnable" seed="1929871865" result="Passed" start-time="2026-11-11 02:01:46Z" end-time="2026-11-11 02:01:46Z" duration="0.247365" asserts="0">
+                      <properties>
+                        <property name="retryIteration" value="0" />
+                        <property name="repeatIteration" value="0" />
+                      </properties>
+                    </test-case>
+                    <test-case id="1030" name="RealConfirmationHonorsCancelAndExplicitInstall(&quot;Escape&quot;)" fullname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(&quot;Escape&quot;)" methodname="RealConfirmationHonorsCancelAndExplicitInstall" classname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests" runstate="Runnable" seed="1029861116" result="Passed" start-time="2026-11-11 02:01:46Z" end-time="2026-11-11 02:01:46Z" duration="0.228610" asserts="0">
+                      <properties>
+                        <property name="retryIteration" value="0" />
+                        <property name="repeatIteration" value="0" />
+                      </properties>
+                    </test-case>
+                    <test-case id="1031" name="RealConfirmationHonorsCancelAndExplicitInstall(&quot;install&quot;)" fullname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(&quot;install&quot;)" methodname="RealConfirmationHonorsCancelAndExplicitInstall" classname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests" runstate="Runnable" seed="521936099" result="Passed" start-time="2026-11-11 02:01:46Z" end-time="2026-11-11 02:01:47Z" duration="0.410402" asserts="0">
+                      <properties>
+                        <property name="retryIteration" value="0" />
+                        <property name="repeatIteration" value="0" />
+                      </properties>
+                    </test-case>
+                  </test-suite>
+                  <test-case id="1033" name="WindowActionsAreDeferredCoalescedAndCancelledOnClose" fullname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.WindowActionsAreDeferredCoalescedAndCancelledOnClose" methodname="WindowActionsAreDeferredCoalescedAndCancelledOnClose" classname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests" runstate="Runnable" seed="350800916" result="Passed" start-time="2026-11-11 02:01:47Z" end-time="2026-11-11 02:01:49Z" duration="2.129909" asserts="0">
+                    <properties>
+                      <property name="_JOINTYPE" value="UnityCombinatorial" />
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1567" name="Geurts.GameForge.Diagnostics.EditModeTests.dll" fullname="C:/gffocus3/Library/ScriptAssemblies/Geurts.GameForge.Diagnostics.EditModeTests.dll" runstate="Runnable" testcasecount="84" result="Passed" start-time="2026-11-11 02:01:49Z" end-time="2026-11-11 02:01:49Z" duration="0.544399" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="72868" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1568" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="84" result="Passed" start-time="2026-11-11 02:01:49Z" end-time="2026-11-11 02:01:49Z" duration="0.525937" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1569" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="84" result="Passed" start-time="2026-11-11 02:01:49Z" end-time="2026-11-11 02:01:49Z" duration="0.518648" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1570" name="Diagnostics" fullname="Geurts.GameForge.Diagnostics" runstate="Runnable" testcasecount="84" result="Passed" start-time="2026-11-11 02:01:49Z" end-time="2026-11-11 02:01:49Z" duration="0.513496" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1571" name="Tests" fullname="Geurts.GameForge.Diagnostics.Tests" runstate="Runnable" testcasecount="84" result="Passed" start-time="2026-11-11 02:01:49Z" end-time="2026-11-11 02:01:49Z" duration="0.508500" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1485" name="DiagnosticsConsoleInstallerTests" fullname="Geurts.GameForge.Diagnostics.Tests.DiagnosticsConsoleInstallerTests" classname="Geurts.GameForge.Diagnostics.Tests.DiagnosticsConsoleInstallerTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-11 02:01:49Z" end-time="2026-11-11 02:01:49Z" duration="0.484502" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1489" name="ConsoleReviewDefaultsToCancelOnClose" fullname="Geurts.GameForge.Diagnostics.Tests.DiagnosticsConsoleInstallerTests.ConsoleReviewDefaultsToCancelOnClose" methodname="ConsoleReviewDefaultsToCancelOnClose" classname="Geurts.GameForge.Diagnostics.Tests.DiagnosticsConsoleInstallerTests" runstate="Runnable" seed="2116772674" result="Passed" start-time="2026-11-11 02:01:49Z" end-time="2026-11-11 02:01:49Z" duration="0.191123" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1490" name="ConsoleReviewWaitsForEventDispatchAndRejectsDuplicates" fullname="Geurts.GameForge.Diagnostics.Tests.DiagnosticsConsoleInstallerTests.ConsoleReviewWaitsForEventDispatchAndRejectsDuplicates" methodname="ConsoleReviewWaitsForEventDispatchAndRejectsDuplicates" classname="Geurts.GameForge.Diagnostics.Tests.DiagnosticsConsoleInstallerTests" runstate="Runnable" seed="1344171409" result="Passed" start-time="2026-11-11 02:01:49Z" end-time="2026-11-11 02:01:49Z" duration="0.286651" asserts="0">
+                  <properties>
+                    <property name="_JOINTYPE" value="UnityCombinatorial" />
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: C:\ggf-focus-work\tests8-graphics.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
