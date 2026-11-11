@@ -32,8 +32,9 @@ namespace Geurts.GameForge.Angels.Editor
         private string _gitDetail = "Inspect Git to determine executable and repository state.";
         private string _branch = "main";
         private bool _gitInspecting;
+        private Func<string> _pendingAction;
         private static string ProjectRoot => AngelsOperations.ProjectRoot;
-        private bool Busy => AngelsOperations.UnavailableReason != null || _gitInspecting;
+        private bool Busy => AngelsOperations.UnavailableReason != null || _gitInspecting || _pendingAction != null;
         private string GuideKey => "GeurtsGameForge.Angels.GuideTarget." + Hash128.Compute(ProjectRoot);
         private string GuideTarget => EditorPrefs.GetString(GuideKey, "");
         internal static bool FmodSelected => EditorPrefs.GetBool("GeurtsGameForge.Angels.FmodSelected." + Hash128.Compute(ProjectRoot), false);
@@ -59,8 +60,11 @@ namespace Geurts.GameForge.Angels.Editor
             AngelsOperations.Changed += ScheduleRefresh; CommandmentsIntegration.Changed += ScheduleRefresh; AngelsAutoSort.Changed += ScheduleRefresh; AngelsAssetBatch.Changed += ScheduleRefresh;
             EditorApplication.projectChanged += ScheduleRefresh;
         }
+        /// <summary>Releases this view's subscriptions, queued actions and temporary authoring resources.</summary>
         private void OnDisable()
         {
+            EditorApplication.delayCall -= ExecutePendingAction;
+            _pendingAction = null;
             AngelsOperations.Changed -= ScheduleRefresh; CommandmentsIntegration.Changed -= ScheduleRefresh; AngelsAutoSort.Changed -= ScheduleRefresh; AngelsAssetBatch.Changed -= ScheduleRefresh;
             EditorApplication.projectChanged -= ScheduleRefresh; EditorApplication.delayCall -= Refresh;
             if (_registry != null) _registry.Changed -= ScheduleRefresh; _registry = null;
@@ -157,9 +161,24 @@ namespace Geurts.GameForge.Angels.Editor
         }
         private Button ActionButton(string text, string name, Action action)
         { var button = new Button(action) { text = text, name = name }; button.AddToClassList("angels-mutation"); _content.Add(button); return button; }
+        /// <summary>Queues one explicit action after UI Toolkit has finished dispatching the current click.</summary>
+        /// <param name="action">The reviewed workflow to invoke once, if the view remains available.</param>
         private void Action(Func<string> action)
         {
             if (Busy) return;
+            _pendingAction = action;
+            EditorApplication.delayCall += ExecutePendingAction;
+            UpdateControls();
+        }
+        /// <summary>Runs a queued workflow outside event dispatch, preserving confirmation and availability guards.</summary>
+        private void ExecutePendingAction()
+        {
+            var action = _pendingAction;
+            _pendingAction = null;
+            if (action == null || this == null || _lifetime == null || _lifetime.IsCancellationRequested) return;
+            // A modal event loop must not start inside the pointer event that requested it.
+            // Recheck availability after deferral; a closed or disabled view never runs queued work.
+            if (Busy) { Refresh(); return; }
             try { ShowResult(action(), false); }
             catch (Exception error) { ShowResult(error.Message, true); }
             finally { Refresh(); }

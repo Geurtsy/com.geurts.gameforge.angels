@@ -1,10 +1,14 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 
 using System;
+using System.Collections;
 using System.IO;
+using System.Reflection;
 using System.Text;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.Angels.Editor.Tests
@@ -251,6 +255,31 @@ namespace Geurts.GameForge.Angels.Editor.Tests
                     Assert.That(File.ReadAllText(_destination), Is.EqualTo("original guide"));
             }
             finally { CodexGuideConfirmation.OpenedForTests = null; }
+        }
+
+        /// <summary>Queues only one workflow outside the requesting event and drops work when its owner closes.</summary>
+        [UnityTest]
+        public IEnumerator WindowActionsAreDeferredCoalescedAndCancelledOnClose()
+        {
+            var window = ScriptableObject.CreateInstance<AngelsWindow>();
+            var actionMethod = typeof(AngelsWindow).GetMethod("Action", BindingFlags.Instance | BindingFlags.NonPublic);
+            int invocations = 0;
+            try
+            {
+                window.CreateGUI();
+                Func<string> action = () => { invocations++; return "Fixture action completed."; };
+                actionMethod.Invoke(window, new object[] { action });
+                actionMethod.Invoke(window, new object[] { action });
+                Assert.That(invocations, Is.Zero, "Actions must not execute within the requesting UI event.");
+                yield return null;
+                yield return null;
+                Assert.That(invocations, Is.EqualTo(1), "Repeated clicks must not queue duplicate reviews.");
+                actionMethod.Invoke(window, new object[] { action });
+                UnityEngine.Object.DestroyImmediate(window);
+                yield return null;
+                Assert.That(invocations, Is.EqualTo(1), "Closing the owner must cancel its queued work.");
+            }
+            finally { if (window != null) UnityEngine.Object.DestroyImmediate(window); }
         }
     }
 }
