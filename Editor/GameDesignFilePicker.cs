@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.IO;
 using System.Runtime.InteropServices;
 
 namespace Geurts.GameForge.Angels.Editor
@@ -27,7 +28,9 @@ namespace Geurts.GameForge.Angels.Editor
             {
                 Configure(dialog);
                 Guid identity = typeof(IShellItem).GUID;
-                Marshal.ThrowExceptionForHR(CreateShellItem(initialDirectory, IntPtr.Zero, ref identity, out folder));
+                // Unity supplies forward-slash paths; the Windows Shell parser expects its native form.
+                string directory = Path.GetFullPath(initialDirectory);
+                Marshal.ThrowExceptionForHR(CreateShellItem(directory, IntPtr.Zero, ref identity, out folder));
                 dialog.SetFolder(folder);
                 BeforeShowForTests?.Invoke(dialog);
                 int outcome = dialog.Show(GetActiveWindow());
