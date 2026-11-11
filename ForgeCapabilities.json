@@ -328,11 +328,12 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Ten focused EditMode checks passed in Git-resolved Unity 6000.6.3f1 with zero compiler diagnostics and warnings as errors. Includes actual older-CLI image naming, safe failures, cancellation/120-second timeout, no automatic retry, and the compiled GUID/meta-preserving recipe. Exact source fingerprint, pins and private licensed dependency repair are in current validation.",
+    "scope": "Ten focused native EditMode checks on an unselected private Windows desktop: real Windows COM multi-select/filter configuration, Unicode multi-file edit text, actual queue deduplication and invalid-batch preservation, batch import/primary/idempotence, overwrite cancellation and deferred UI actions. This does not show or exercise the native picker dialog.",
     "unverified": [
-      "Validation uses the existing separately published private Quantum Console repair, not stock Quantum Console 2.6.7. Licensed vendor source is not redistributed by Angels.",
-      "Editor-only change; no new player/backend, physical-input, visual-layout, audible listening, audio API or native Steam acceptance.",
-      "No consumer package installation or live Unity/project content changes. Consumer adoption remains explicit."
+      "No native modal picker was displayed or accepted.",
+      "No live consumer installation or project changes.",
+      "No new runtime/player, audio API, account or Steam-native acceptance.",
+      "Required interactive/visual acceptance remains pending. Not publication-ready."
     ]
   }
 }
