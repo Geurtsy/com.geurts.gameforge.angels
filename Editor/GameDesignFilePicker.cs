@@ -57,6 +57,7 @@ namespace Geurts.GameForge.Angels.Editor
             dialog.GetOptions(out uint options);
             dialog.SetOptions(options | RequiredOptions);
             dialog.SetFileTypes(1, new[] { new FileFilter { Name = "Markdown documents (*.md)", Pattern = "*.md" } });
+            dialog.SetFileTypeIndex(1);
             dialog.SetTitle("Add Game Design Documents (.md)");
             dialog.SetOkButtonLabel("Add to queue");
         }
