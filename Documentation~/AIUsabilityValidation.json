@@ -30,7 +30,7 @@
   "documentationAuthorityCommit": "c6b32c2fb0c783de7e360448b215ce939c88a14d",
   "recordedUtc": "2026-11-11T05:55:30.603306+00:00",
   "publicationReady": false,
-  "passed": 10,
+  "passed": 11,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
@@ -43,33 +43,37 @@
     "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.CancellingOverwriteLeavesEntireBatchUnchanged",
     "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.MultipleImportsKeepPrimaryAndRemainDiscoverable",
     "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.MultipleSelectionsQueueTogetherWithoutImporting",
-    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.NativePickerEnablesMultipleExistingMarkdownSources"
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.NativePickerEnablesMultipleExistingMarkdownSources",
+    "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
   ],
-  "examplesCompiled": false,
-  "integrationRecipes": [],
+  "examplesCompiled": true,
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "failed": 0,
+      "skipped": 0,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
+      ]
+    }
+  ],
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
     "assemblies": 2,
     "diagnostics": 0,
     "inputsUnchanged": true,
     "owningCSharpSourceFingerprint": "960b2029898604c175187999be21c9f66d2d111b82d846cc9eaf11d324b9ea01",
-    "summary": "Documentation~/Validation/GameDesignMultiSelect/compiler.json",
-    "scope": "Both owning assemblies replayed with Unity 6000.6.3f1 Roslyn, warn:4 and warnings as errors, no warning exclusions. All 684 recorded source/reference/response inputs unchanged during their owning invocations. Native fixture also compiled and ran the exact Git candidate; no compiler diagnostics in its Editor log. This is scoped owning-assembly evidence, not fresh qualification of all external dependency sources."
+    "summary": "Documentation~/Validation/GameDesignMultiSelect/native-compiler.json",
+    "scope": "Private copied native Csc responses, all original refs/sources/defines/analyzers/additional files and rsp2 retained; external outputs retain assembly basenames; warning level 4, warnings as errors, no warning filters. Original native responses unchanged. Includes literal supported examples and recipe test. All 688 recorded inputs were unchanged during their owning compiler invocation. This is fresh owning-assembly and supported-example evidence; external dependency releases retain their original acceptance scope."
   },
-  "scope": "Ten focused native EditMode checks on an unselected private Windows desktop: real Windows COM multi-select/filter configuration, Unicode multi-file edit text, actual queue deduplication and invalid-batch preservation, batch import/primary/idempotence, overwrite cancellation and deferred UI actions. This does not show or exercise the native picker dialog.",
+  "scope": "Ten focused native EditMode checks on an unselected private Windows desktop: real Windows COM multi-select/filter configuration, Unicode multi-file edit text, actual queue deduplication and invalid-batch preservation, batch import/primary/idempotence, overwrite cancellation and deferred UI actions. This does not show or exercise the native picker dialog. One additional fresh public integration-recipe check passed, including cancellation, confirmed asset move, GUID/meta preservation and cleanup. Literal supported examples compiled against actual native fixture references with warnings as errors.",
   "unitTestNecessity": "New native COM ABI/configuration and batch-to-queue integration are material multi-file regression risks not verified by compilation. Two focused integration checks added; existing batch/cancellation/scheduling cases reused. No broad unit suite.",
   "remainingGates": [
     "Interactive native picker acceptance: multiple files, single file, Cancel, Unicode/spaced paths, then reviewed import.",
     "Rendered Angels workflow at normal/narrow sizes and affected busy/disabled/failure states.",
-    "Final supported-example and dependency qualification/reuse review, successful required release CI, remote main/release, then authoritative Commandments catalogue pin."
+    "After interactive acceptance: successful required release CI, verified remote main/release, then authoritative Commandments catalogue pin."
   ],
-  "visualAcceptance": {
-    "status": "pending",
-    "passed": false,
-    "visualWaived": false,
-    "desktopControlStopped": true,
-    "scope": "No interactive approval received for this task; no previous task waiver applies."
-  },
   "unverified": [
     "No native modal picker was displayed or accepted.",
     "No live consumer installation or project changes.",
@@ -96,7 +100,23 @@
     "initialAttempt": "Documentation~/Validation/GameDesignMultiSelect/attempt1-tests3.xml",
     "initialCorrection": "SetFileTypeIndex(1) explicitly selects the Markdown filter before modal display; final run passes.",
     "editorLog": "C:\\gf-gdd-work\\tests3.log",
-    "editorLogSha256": "6adf01682828c168f06417e3ac6a85b509327cdddd6cf7416dc13f9e9b4bff32"
+    "editorLogSha256": "6adf01682828c168f06417e3ac6a85b509327cdddd6cf7416dc13f9e9b4bff32",
+    "recipe": "Documentation~/Validation/GameDesignMultiSelect/recipe.xml",
+    "recipeIsolation": "Documentation~/Validation/GameDesignMultiSelect/recipe-process.json",
+    "recipeLogSha256": "ee7b236510952d16f8740b1bf52233964bf0c4d8ff8320c5f04cd18dfb0ca528"
   },
-  "consumerInstalled": false
+  "consumerInstalled": false,
+  "nativeAcceptance": {
+    "status": "pending",
+    "passed": false,
+    "visualWaived": false,
+    "desktopControlStopped": true,
+    "scope": "No interactive approval received for this task; no previous task waiver applies."
+  },
+  "metadata": {
+    "result": "passed",
+    "candidateCommit": "e536ba03494336913281094e06dd4e2dcc54a839",
+    "source": "Unity 6000.6.3f1 generated the new script sidecar in the isolated writable import fixture. The shared committed-metadata gate passed.",
+    "guid": "18361f3f7ef688e44af26de98283b114"
+  }
 }

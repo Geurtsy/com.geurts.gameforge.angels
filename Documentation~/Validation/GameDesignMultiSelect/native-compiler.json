@@ -1,0 +1,26 @@
+{
+  "unityVersion": "6000.6.3f1",
+  "compiler": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.3f1\\Editor\\Data\\DotNetSdk\\sdk\\8.0.318\\Roslyn\\bincore\\csc.dll",
+  "passed": true,
+  "scope": "Private copied native Csc responses, all original refs/sources/defines/analyzers/additional files and rsp2 retained; external outputs retain assembly basenames; warning level 4, warnings as errors, no warning filters. Original native responses unchanged. Includes literal supported examples and recipe test.",
+  "results": [
+    {
+      "assembly": "Geurts.GameForge.Angels.Editor",
+      "exitCode": 0,
+      "diagnostics": [],
+      "inputs": 354,
+      "inputsUnchanged": true,
+      "originalResponseSha256": "b900bec1e38761e3f0efead455cd27f42974bc40bb39469a6c83b65a2a85ddbe",
+      "compilerLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "assembly": "Geurts.GameForge.Angels.Editor.Tests",
+      "exitCode": 0,
+      "diagnostics": [],
+      "inputs": 334,
+      "inputsUnchanged": true,
+      "originalResponseSha256": "125c87e814496ec534a0287a3d3cc5821719f3d8dc358a969f7ef11afba3469a",
+      "compilerLogSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

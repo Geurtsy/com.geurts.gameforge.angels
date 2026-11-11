@@ -328,7 +328,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Ten focused native EditMode checks on an unselected private Windows desktop: real Windows COM multi-select/filter configuration, Unicode multi-file edit text, actual queue deduplication and invalid-batch preservation, batch import/primary/idempotence, overwrite cancellation and deferred UI actions. This does not show or exercise the native picker dialog.",
+    "scope": "Ten focused native EditMode checks on an unselected private Windows desktop: real Windows COM multi-select/filter configuration, Unicode multi-file edit text, actual queue deduplication and invalid-batch preservation, batch import/primary/idempotence, overwrite cancellation and deferred UI actions. This does not show or exercise the native picker dialog. One additional fresh public integration-recipe check passed, including cancellation, confirmed asset move, GUID/meta preservation and cleanup. Literal supported examples compiled against actual native fixture references with warnings as errors.",
     "unverified": [
       "No native modal picker was displayed or accepted.",
       "No live consumer installation or project changes.",
