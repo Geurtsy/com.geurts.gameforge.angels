@@ -1,4 +1,4 @@
-# Steam preparation 0.12.0
+# Steam preparation 0.12.1
 GDD imports retry only transient Windows error 1175, at most five replacements with fresh expected-byte and path checks. Persistent/other errors remain visible; concurrent edits are preserved. The complete import is not retried.
 
 This release is prepared for Steam development on Windows x64. God remains the shared foundation; the Steam provider and concrete peer integrations retain optional lifetimes. BigBang, Angels and the passive compatibility adapter remain Editor-only.
