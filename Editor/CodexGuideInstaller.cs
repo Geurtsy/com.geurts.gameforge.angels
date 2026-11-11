@@ -122,17 +122,17 @@ namespace Geurts.GameForge.Angels.Editor
             string technique = Read(projectRoot, TechniquePath);
             if (string.IsNullOrWhiteSpace(entry)) throw new InvalidDataException("The documentation entry point is empty.");
             string registeredVersion = CommandmentsPackageRegistry.Read(projectRoot).GetVersion(TechniquePath);
-            if (registeredVersion == "1.4.0" && CommandmentsPackageRegistry.GetEntryPath(projectRoot) != CommandmentsPackageRegistry.EntryPath)
+            if ((registeredVersion == "1.4.0" || registeredVersion == "1.5.0") && CommandmentsPackageRegistry.GetEntryPath(projectRoot) != CommandmentsPackageRegistry.EntryPath)
                 throw new InvalidDataException("The current guide requires the complete AGENTS.md documentation authority.");
-            string templateVersion = registeredVersion == "1.4.0" ? "1.2.0" : "1.1.0";
+            string templateVersion = (registeredVersion == "1.4.0" || registeredVersion == "1.5.0") ? "1.2.0" : "1.1.0";
             MatchCollection templates = Regex.Matches(technique,
                 @"(?m)^<!-- GEURTS-CODEX-GUIDE-BEGIN version=""" + Regex.Escape(templateVersion) + @""" -->\n```markdown\n(?<body>[\s\S]*?)^```\n<!-- GEURTS-CODEX-GUIDE-END -->$");
-            Match techniqueVersion = Regex.Match(technique, @"(?m)^\*\*Version:\*\* (?<version>(?:1\.1\.[01]|1\.2\.0|1\.3\.[01]|1\.4\.0))$");
+            Match techniqueVersion = Regex.Match(technique, @"(?m)^\*\*Version:\*\* (?<version>(?:1\.1\.[01]|1\.2\.0|1\.3\.[01]|1\.[45]\.0))$");
             if (templates.Count != 1 ||
                 Regex.Matches(technique, "GEURTS-CODEX-GUIDE-BEGIN").Count != 1 ||
                 Regex.Matches(technique, "GEURTS-CODEX-GUIDE-END").Count != 1 ||
                 !techniqueVersion.Success || registeredVersion != techniqueVersion.Groups["version"].Value)
-                throw new InvalidDataException("The installed documentation must contain a supported registered Codex guide technique through v1.4.0 and its exact supported template. Update documentation and try again.");
+                throw new InvalidDataException("The installed documentation must contain a supported registered Codex guide technique through v1.5.0 and its exact supported template. Update documentation and try again.");
             string body = templates[0].Groups["body"].Value;
             if (Regex.Matches(body, Regex.Escape(EntryPlaceholder)).Count != 1)
                 throw new InvalidDataException("The Codex guide template must contain exactly one documentation entry point placeholder.");

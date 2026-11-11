@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.1
+
+- Support the schema-4 Commandments portable-root template and preserve existing project instructions when the optional separate guide action is used.
+
 ## 0.12.0 - 2026-11-11
 
 - Select multiple Markdown sources in one Windows file-picker action in Game design context, then review and import the existing queue together.

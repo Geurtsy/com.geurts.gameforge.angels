@@ -12,7 +12,7 @@ No game AppID or partner account is available for this delivery. Real native/ove
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
-  "packageVersion": "0.12.0",
+  "packageVersion": "0.12.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.0",
     "com.unity.modules.audio": "1.0.0",
