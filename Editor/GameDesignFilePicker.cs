@@ -13,6 +13,7 @@ namespace Geurts.GameForge.Angels.Editor
         // Preserve the working directory, require existing filesystem files and allow multiple selection.
         // Do not dereference shortcuts or add selected design sources to Windows Recent.
         internal const uint RequiredOptions = 0x8 | 0x40 | 0x200 | 0x800 | 0x1000 | 0x100000 | 0x2000000;
+        internal static Action<IFileOpenDialog> BeforeShowForTests = null;
 
         /// <summary>Returns all explicitly selected filesystem paths, or an empty array on cancellation; changes no files.</summary>
         /// <param name="initialDirectory">The existing project directory shown initially.</param>
@@ -28,6 +29,7 @@ namespace Geurts.GameForge.Angels.Editor
                 Guid identity = typeof(IShellItem).GUID;
                 Marshal.ThrowExceptionForHR(CreateShellItem(initialDirectory, IntPtr.Zero, ref identity, out folder));
                 dialog.SetFolder(folder);
+                BeforeShowForTests?.Invoke(dialog);
                 int outcome = dialog.Show(GetActiveWindow());
                 if (outcome == Cancelled) return Array.Empty<string>();
                 Marshal.ThrowExceptionForHR(outcome);
