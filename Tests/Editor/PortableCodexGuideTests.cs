@@ -102,7 +102,8 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             string result = File.ReadAllText(guide, new UTF8Encoding(false));
             Assert.That(result, Does.StartWith(prefix.TrimStart('\uFEFF')).And.EndWith(suffix));
             Assert.That(File.ReadAllBytes(guide).Take(3), Is.EqualTo(new byte[] { 0xef, 0xbb, 0xbf }));
-            Assert.That(result, Does.Contain("version=\"1.1.0\"").And.Contain("GeurtsGameForgeCommandments/AGENTS.md").And.Not.Contain("AI_READ_FIRST.md"));
+            string templateVersion = CommandmentsPackageRegistry.Read(_root).GetVersion(CodexGuideInstaller.TechniquePath) == "1.5.0" ? "1.2.0" : "1.1.0";
+            Assert.That(result, Does.Contain("version=\"" + templateVersion + "\"").And.Contain("GeurtsGameForgeCommandments/AGENTS.md").And.Not.Contain("AI_READ_FIRST.md"));
         }
         /// <summary>Verifies missing Documentation And Missing Guide Remain Separate States.</summary>
         [Test]

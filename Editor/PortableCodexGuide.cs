@@ -55,13 +55,15 @@ namespace Geurts.GameForge.Angels.Editor
                 return _utf8.GetBytes(text + (text.Length == 0 || text == "\uFEFF" ? "" : text.EndsWith(newline, StringComparison.Ordinal) ? newline : newline + newline) + block + newline);
             }
             if (starts != 1 || ends != 1) throw new InvalidDataException("Duplicate or incomplete portable guide markers; existing guide preserved.");
-            var match = Regex.Match(text, @"(?m)^<!-- GEURTS-CODEX-ROOT:BEGIN version=""(?<version>1\.[01]\.0)"" -->\r?\n(?<body>[\s\S]*?)^" + Regex.Escape(End) + @"(?=\r?$)");
+            var match = Regex.Match(text, @"(?m)(?<![^\n\uFEFF])<!-- GEURTS-CODEX-ROOT:BEGIN version=""(?<version>1\.[012]\.0)"" -->\r?\n(?<body>[\s\S]*?)^" + Regex.Escape(End) + @"(?=\r?$)");
             if (!match.Success) throw new InvalidDataException("Unsupported or malformed portable guide block; existing guide preserved.");
             if (match.Groups["version"].Value != templateVersion)
             {
                 string technique = _utf8.GetString(CommandmentsIntegration.ReadLocalBytes(root, CodexGuideInstaller.TechniquePath)).Replace("\r\n", "\n");
-                var legacy = Regex.Matches(technique, @"(?m)^<!-- GEURTS-CODEX-LEGACY-ROOT-TEMPLATE:BEGIN version=""1\.0\.0"" -->\n```markdown\n(?<body>[\s\S]*?)^```\n<!-- GEURTS-CODEX-LEGACY-ROOT-TEMPLATE:END -->$");
-                if (templateVersion != "1.1.0" || legacy.Count != 1 || match.Groups["body"].Value.Replace("\r\n", "\n").TrimEnd('\n') != legacy[0].Groups["body"].Value.TrimEnd('\n'))
+                string previousVersion = match.Groups["version"].Value;
+                string marker = previousVersion == "1.1.0" ? "GEURTS-CODEX-LEGACY-SINGLE-ROOT-TEMPLATE" : "GEURTS-CODEX-LEGACY-ROOT-TEMPLATE";
+                var legacy = Regex.Matches(technique, @"(?m)^<!-- " + marker + @":BEGIN version=""" + Regex.Escape(previousVersion) + @""" -->\n```markdown\n(?<body>[\s\S]*?)^```\n<!-- " + marker + @":END -->$");
+                if ((templateVersion != "1.1.0" && templateVersion != "1.2.0") || legacy.Count != 1 || match.Groups["body"].Value.Replace("\r\n", "\n").TrimEnd('\n') != legacy[0].Groups["body"].Value.TrimEnd('\n'))
                     throw new InvalidDataException("Modified or unsupported historical portable guide; existing instructions preserved.");
             }
             string outside = text.Substring(0, match.Index) + text.Substring(match.Index + match.Length);
@@ -78,7 +80,7 @@ namespace Geurts.GameForge.Angels.Editor
             if (payload.Length > 4 * 1024 * 1024) throw new IOException("Merged guide would exceed 4 MiB; existing instructions preserved.");
             if (expected != null && expected.SequenceEqual(payload)) return true;
             string entry = CommandmentsPackageRegistry.GetEntryPath(root) == CommandmentsPackageRegistry.EntryPath ? CommandmentsPackageRegistry.EntryPath : "AI_READ_FIRST.md";
-            if (!confirm("Install the portable managed Codex block at:\n" + target + "\n\nRoute: ./GeurtsGameForgeCommandments/" + entry + "\nUser instructions outside the managed block are preserved. An exact old generated guide may be migrated. Moving the complete project preserves this route.\n\nThis is a separate explicit action; documentation Update never installs it.")) return false;
+            if (!confirm("Install the portable managed Codex block at:\n" + target + "\n\nRoute: ./GeurtsGameForgeCommandments/" + entry + "\nUser instructions outside the managed block are preserved. An exact old generated guide may be migrated. Moving the complete project preserves this route.\n\nThis separate action can repair root routing; schema-4 documentation Update also installs this portable block.")) return false;
             void Recheck()
             {
                 CodexGuideInstaller.ValidateDestination(root, target);
@@ -116,14 +118,14 @@ namespace Geurts.GameForge.Angels.Editor
             if (string.IsNullOrWhiteSpace(sources[1])) throw new InvalidDataException("The local documentation entry is empty.");
             string technique = sources[0];
             string registeredVersion = CommandmentsPackageRegistry.Read(root).GetVersion("GeurtsTechniques/GeurtsAgentTechnique.md");
-            if (registeredVersion == "1.4.0" && CommandmentsPackageRegistry.GetEntryPath(root) != CommandmentsPackageRegistry.EntryPath)
+            if ((registeredVersion == "1.4.0" || registeredVersion == "1.5.0") && CommandmentsPackageRegistry.GetEntryPath(root) != CommandmentsPackageRegistry.EntryPath)
                 throw new InvalidDataException("Current portable onboarding requires the complete AGENTS.md authority.");
-            templateVersion = registeredVersion == "1.4.0" ? "1.1.0" : "1.0.0";
+            templateVersion = registeredVersion == "1.5.0" ? "1.2.0" : registeredVersion == "1.4.0" ? "1.1.0" : "1.0.0";
             var templates = Regex.Matches(technique, @"(?m)^<!-- GEURTS-CODEX-ROOT-TEMPLATE:BEGIN version=""" + Regex.Escape(templateVersion) + @""" -->\n```markdown\n(?<body>[\s\S]*?)^```\n<!-- GEURTS-CODEX-ROOT-TEMPLATE:END -->$");
-            if ((registeredVersion != "1.3.0" && registeredVersion != "1.3.1" && registeredVersion != "1.4.0") || !Regex.IsMatch(technique, @"(?m)^\*\*Version:\*\* " + Regex.Escape(registeredVersion) + "$") || templates.Count != 1 || Regex.Matches(technique, "GEURTS-CODEX-ROOT-TEMPLATE:BEGIN").Count != 1 || Regex.Matches(technique, "GEURTS-CODEX-ROOT-TEMPLATE:END").Count != 1)
+            if ((registeredVersion != "1.3.0" && registeredVersion != "1.3.1" && registeredVersion != "1.4.0" && registeredVersion != "1.5.0") || !Regex.IsMatch(technique, @"(?m)^\*\*Version:\*\* " + Regex.Escape(registeredVersion) + "$") || templates.Count != 1 || Regex.Matches(technique, "GEURTS-CODEX-ROOT-TEMPLATE:BEGIN").Count != 1 || Regex.Matches(technique, "GEURTS-CODEX-ROOT-TEMPLATE:END").Count != 1)
                 throw new InvalidDataException("Portable onboarding requires a supported registered Agent technique and its exact root template. Update the complete Commandments copy manually.");
             string body = templates[0].Groups["body"].Value;
-            string entry = templateVersion == "1.1.0" ? CommandmentsPackageRegistry.EntryPath : "AI_READ_FIRST.md";
+            string entry = templateVersion != "1.0.0" ? CommandmentsPackageRegistry.EntryPath : "AI_READ_FIRST.md";
             if (Regex.Matches(body, Regex.Escape("./GeurtsGameForgeCommandments/" + entry)).Count != 1 || body.Contains("{{")) throw new InvalidDataException("Portable guide route is malformed.");
             return body;
         }

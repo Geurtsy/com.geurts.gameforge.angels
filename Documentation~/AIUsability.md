@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Angels
 
-Release 0.12.0. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.12.1. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -137,7 +137,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.0",
+  "packageVersion": "0.12.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.0",
     "com.unity.modules.audio": "1.0.0",
@@ -164,7 +164,7 @@ Angels 0.11.0 requires God 0.44.0. Setup readers use God’s shared validated pa
 
 ## Single documentation entry compatibility
 
-Commandments 0.68.0 uses AGENTS.md as its sole startup authority. Agent technique 1.4.0 supplies selected-folder guide template 1.2.0 and portable root template 1.1.0. New guides route directly to AGENTS.md. Explicit portable reinstallation recognizes exact historical guides and preserves surrounding user bytes; unsupported or conflicting routes stop without mutation. Historical documentation retains supported legacy templates. God 0.44.0 provides the shared entry-aware registry reader. Reading remains local/offline; package/content/guide updates retain their separate explicit actions and confirmations.
+Commandments 0.68.0 uses AGENTS.md as its sole startup authority. Agent technique 1.5.0 supplies selected-folder guide template 1.2.0 and portable root template 1.2.0. Confirmed schema-4 content installation now installs the root route through God; the separate Angels actions remain available. New guides route directly to AGENTS.md. Explicit portable reinstallation recognizes exact historical guides and preserves surrounding user bytes; unsupported or conflicting routes stop without mutation. Historical documentation retains supported legacy templates. God 0.44.0 provides the shared entry-aware registry reader. Reading remains local/offline; package/content/guide updates retain their separate explicit actions and confirmations.
 
 ## Confirmation scheduling
 
