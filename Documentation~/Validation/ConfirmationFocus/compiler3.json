@@ -1,0 +1,36 @@
+{
+  "unityVersion": "6000.6.3f1",
+  "passed": true,
+  "results": [
+    {
+      "assembly": "Geurts.GameForge.Angels.Editor",
+      "exitCode": 0,
+      "diagnostics": []
+    },
+    {
+      "assembly": "Geurts.GameForge.Angels.Editor.Tests",
+      "exitCode": 0,
+      "diagnostics": []
+    },
+    {
+      "assembly": "Geurts.GameForge.Diagnostics.Runtime",
+      "exitCode": 0,
+      "diagnostics": []
+    },
+    {
+      "assembly": "Geurts.GameForge.Diagnostics.Editor",
+      "exitCode": 0,
+      "diagnostics": []
+    },
+    {
+      "assembly": "Geurts.GameForge.Diagnostics.EditModeTests",
+      "exitCode": 0,
+      "diagnostics": []
+    },
+    {
+      "assembly": "Geurts.GameForge.Diagnostics.PlayModeTests",
+      "exitCode": 0,
+      "diagnostics": []
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "unityVersion": "6000.6.8f1",
+  "scope": "Read-only copied live native response inputs, complete candidate owning source inventories; no live source/cache edits.",
+  "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+  "inputsUnchanged": true,
+  "results": [
+    {
+      "assembly": "Geurts.GameForge.Diagnostics.Runtime",
+      "exitCode": 0,
+      "diagnostics": [],
+      "removedNativeWarningArguments": [
+        "-warn:0"
+      ]
+    },
+    {
+      "assembly": "Geurts.GameForge.Diagnostics.Editor",
+      "exitCode": 0,
+      "diagnostics": [],
+      "removedNativeWarningArguments": [
+        "-warn:0"
+      ]
+    },
+    {
+      "assembly": "Geurts.GameForge.Angels.Editor",
+      "exitCode": 0,
+      "diagnostics": [],
+      "removedNativeWarningArguments": [
+        "-warn:0"
+      ]
+    }
+  ],
+  "passed": true
+}

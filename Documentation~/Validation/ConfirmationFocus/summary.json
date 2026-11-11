@@ -1,0 +1,60 @@
+{
+  "packageId": "com.geurts.gameforge.angels",
+  "packageVersion": "0.11.2",
+  "sourceFingerprint": "d71095211fd6fe38071e34cfef42aaf0d78fa0ddf9e026c17c96f339829d49d0",
+  "testedCandidateCommit": "3e755393f4c92cae0875ea49ab708bdf36d283c9",
+  "documentationAuthorityCommit": "dac8ada749e0b65cc32330f20563d4d4ed771714",
+  "nativeUnityVersions": [
+    "6000.6.3f1",
+    "6000.6.8f1"
+  ],
+  "testsPerEditor": 7,
+  "passedTests": [
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"cancel\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"close\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"Return\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"KeypadEnter\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"Escape\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"install\")",
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.WindowActionsAreDeferredCoalescedAndCancelledOnClose"
+  ],
+  "failed": 0,
+  "skipped": 0,
+  "focusWarnings": 0,
+  "compilerDiagnostics": 0,
+  "isolation": "Separate unselected Windows desktop, no audio from launch, no desktop input injected; process reports verify no window on original desktop.",
+  "checkedBehavior": [
+    "Dispatch returns before the modal opens",
+    "Repeated queued requests are rejected or coalesced",
+    "Closing the Angels owner cancels pending work",
+    "Cancel, close, Enter, KeypadEnter and Escape preserve guide content",
+    "Only explicit confirmation permits guide installation"
+  ],
+  "unchangedRuntimeAndRecipes": [
+    {
+      "path": "Tools~/Examples/AutomationExample.cs",
+      "baselineSha256": "83ad3932875fd74298cc1786365f4ba67a9d4038635d4e68f48cc6771387c65b",
+      "currentSha256": "83ad3932875fd74298cc1786365f4ba67a9d4038635d4e68f48cc6771387c65b",
+      "difference": "Identical source"
+    },
+    {
+      "path": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "baselineSha256": "82a15ae8d839b8b2fb6ea0532db367019b886275558ca58be9d896a49281404d",
+      "currentSha256": "82a15ae8d839b8b2fb6ea0532db367019b886275558ca58be9d896a49281404d",
+      "difference": "Identical source"
+    },
+    {
+      "path": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "baselineSha256": "9c912cf6b0f02801abd94291ed8ccebe91ce24a8524ad06d949a893250170aec",
+      "currentSha256": "9c912cf6b0f02801abd94291ed8ccebe91ce24a8524ad06d949a893250170aec",
+      "difference": "Identical source"
+    }
+  ],
+  "reusedEvidence": "previous-validation.json retains the original tested revisions, runtime/player and recipe scope. Relevant sources are byte-identical apart from the Diagnostics version string; their original acceptance is reused, not rerun or attributed to this Editor patch.",
+  "limits": [
+    "No new Windows player or physical-input acceptance is claimed.",
+    "No UI geometry or visual styling changes.",
+    "The initial no-graphics run could not render modal windows and is excluded; graphics-enabled reruns passed."
+  ],
+  "consumerInstalled": false
+}
