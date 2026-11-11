@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.11.2",
+  "packageVersion": "0.12.0",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -328,11 +328,11 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Ten focused EditMode checks passed in Git-resolved Unity 6000.6.3f1 with zero compiler diagnostics and warnings as errors. Includes actual older-CLI image naming, safe failures, cancellation/120-second timeout, no automatic retry, and the compiled GUID/meta-preserving recipe. Exact source fingerprint, pins and private licensed dependency repair are in current validation.",
+    "scope": "Fourteen focused native EditMode cases in Unity 6000.6.3f1 on an unselected private Windows desktop: actual production picker multiple/single-file acceptance and cancellation with Unicode/spaced paths, native filter/options, queue deduplication and invalid-batch preservation, existing batch/primary/idempotence/overwrite-cancel/deferred-action checks, and the literal public integration recipe. No user mouse/keyboard input, desktop switch or live project changes. Both owning assemblies and literal supported examples passed strict copied native compiler qualification with zero diagnostics.",
     "unverified": [
-      "Validation uses the existing separately published private Quantum Console repair, not stock Quantum Console 2.6.7. Licensed vendor source is not redistributed by Angels.",
-      "Editor-only change; no new player/backend, physical-input, visual-layout, audible listening, audio API or native Steam acceptance.",
-      "No consumer package installation or live Unity/project content changes. Consumer adoption remains explicit."
+      "No physical keyboard/mouse or live consumer installation. Native acceptance uses owned dialog commands on an unselected private desktop.",
+      "No new runtime/player/backend, account, audio API or native Steam acceptance.",
+      "Visual checks are not required or performed on this final candidate under Commandments 0.73.1 / Automation 0.14.0."
     ]
   }
 }

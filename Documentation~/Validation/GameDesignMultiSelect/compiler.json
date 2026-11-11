@@ -1,0 +1,20 @@
+{
+  "unityVersion": "6000.6.3f1",
+  "passed": true,
+  "results": [
+    {
+      "assembly": "Geurts.GameForge.Angels.Editor",
+      "exitCode": 0,
+      "diagnostics": [],
+      "inputCount": 352,
+      "inputsUnchanged": true
+    },
+    {
+      "assembly": "Geurts.GameForge.Angels.Editor.Tests",
+      "exitCode": 0,
+      "diagnostics": [],
+      "inputCount": 332,
+      "inputsUnchanged": true
+    }
+  ]
+}

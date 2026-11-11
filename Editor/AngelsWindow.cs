@@ -190,7 +190,7 @@ namespace Geurts.GameForge.Angels.Editor
             _content.Add(new HelpBox("Information: Before every run, including reruns: open Commandments in God, choose Update Geurts Game Forge Commandments, accept its fresh confirmation and wait for verified four-target success. Then return and create folders from that complete snapshot. A check, package update or saved automatic consent is insufficient. Cancelled, failed or offline Update means defer folder setup.", HelpBoxMessageType.Info) { name = "angels_folder_update_guidance" });
             _content.Add(new Button(CommandmentsIntegration.OpenWindow) { text = "Open Commandments in God", name = "angels_open_commandments" });
             string[] paths = ForgeProjectLayout.Read(ProjectRoot);
-            foreach (string path in paths) _content.Add(Wrapped((Directory.Exists(ForgeProjectPaths.SafePath(ProjectRoot, path)) ? "Exists · " : "Create · ") + path));
+            foreach (string path in paths) _content.Add(Wrapped((Directory.Exists(ForgeProjectPaths.SafePath(ProjectRoot, path)) ? "Exists Â· " : "Create Â· ") + path));
             _content.Add(Wrapped("Create only the approved missing folders. Existing files, folders, timestamps and obsolete roots are preserved."));
             ActionButton("Create missing project folders", "angels-create-folders", () => Action(_provider.CreateFolders));
         }
@@ -266,15 +266,17 @@ namespace Geurts.GameForge.Angels.Editor
                 return installed ? "Guide verified at " + target : "Guide installation cancelled; no changes made.";
             }));
         }
+        /// <summary>Offers explicit multi-file selection and the existing reviewed design import queue.</summary>
         private void DrawGameDesign()
         {
             _content.Add(Wrapped("Game design context is optional for foundation readiness. Only selected Markdown documents and the supported primary/import sections are changed."));
-            ActionButton("Add Markdown file to queue", "import-game-design", () =>
+            ActionButton("Add Markdown files to queue", "import-game-design", () => Action(() =>
             {
-                if (Busy) return;
-                string source = EditorUtility.OpenFilePanel("Add Game Design Document (.md)", ProjectRoot, "md");
-                if (!string.IsNullOrEmpty(source)) QueueGameDesignFiles(new[] { source });
-            });
+                string[] sources = GameDesignFilePicker.Open(ProjectRoot);
+                if (sources.Length == 0) return "File selection cancelled. The queue is unchanged.";
+                if (!QueueGameDesignFiles(sources)) throw new InvalidOperationException("Choose existing Markdown (.md) files. The queue is unchanged.");
+                return "Selected for import: " + _pendingDesignFiles.Count + ". Review the queue, then import selected documents.";
+            }));
             CreateGameDesignControls(_content);
         }
         private void DrawAttributes()

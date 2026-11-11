@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.0 - 2026-11-11
+
+- Select multiple Markdown sources in one Windows file-picker action in Game design context, then review and import the existing queue together.
+- Keep single-file selection, multi-file drag and drop, primary selection and overwrite review on the same batch-import workflow. Cancelling selection preserves the queue.
+
 ## 0.11.2 - 2026-11-11
 
 - Queue user-requested confirmation workflows after UI event dispatch, retain cancel-default review and reject duplicate queued actions.

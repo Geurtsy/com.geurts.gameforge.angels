@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Angels
 
-Release 0.11.2. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.12.0. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -137,7 +137,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.11.2",
+  "packageVersion": "0.12.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.0",
     "com.unity.modules.audio": "1.0.0",
@@ -169,3 +169,7 @@ Commandments 0.68.0 uses AGENTS.md as its sole startup authority. Agent techniqu
 ## Confirmation scheduling
 
 Editor button actions open modal reviews after the requesting UI event finishes. Repeated requests cannot open duplicate queued reviews; cancellation retains existing content. Synchronous API callers must invoke modal workflows outside UI Toolkit event dispatch, for example through EditorApplication.delayCall.
+
+## Game design file selection
+
+The Windows **Add Markdown files to queue** picker supports one or several explicit `.md` sources in a single selection. Ctrl/Shift multi-selection and multi-file drag and drop feed the same reviewed queue. Cancel keeps prior selections. Selection never imports or changes design routing; **Import selected documents** remains separate and preserves the existing 32-source limit, primary selection, complete-batch validation and overwrite review. Programmatic callers retain `AngelsProjectTools.ImportGameDesign` with explicit source paths; no native picker or new unattended operation is required. Picker errors leave the queue intact and appear in the owning tool result.

@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="14" result="Passed" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-11 13:20:52Z" end-time="2026-11-11 13:20:58Z" duration="5.5703876">
+  <test-suite type="TestSuite" id="1000" name="gfrv" fullname="gfrv" runstate="Runnable" testcasecount="398" result="Passed" start-time="2026-11-11 13:20:52Z" end-time="2026-11-11 13:20:58Z" duration="5.570388" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1468" name="Geurts.GameForge.Angels.Editor.Tests.dll" fullname="C:/gfgdd3/Library/ScriptAssemblies/Geurts.GameForge.Angels.Editor.Tests.dll" runstate="Runnable" testcasecount="398" result="Passed" start-time="2026-11-11 13:20:52Z" end-time="2026-11-11 13:20:58Z" duration="5.552820" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="27744" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1469" name="Geurts" fullname="Geurts" runstate="Runnable" testcasecount="398" result="Passed" start-time="2026-11-11 13:20:52Z" end-time="2026-11-11 13:20:58Z" duration="5.544854" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1470" name="GameForge" fullname="Geurts.GameForge" runstate="Runnable" testcasecount="398" result="Passed" start-time="2026-11-11 13:20:52Z" end-time="2026-11-11 13:20:58Z" duration="5.535694" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1473" name="Angels" fullname="Geurts.GameForge.Angels" runstate="Runnable" testcasecount="397" result="Passed" start-time="2026-11-11 13:20:52Z" end-time="2026-11-11 13:20:57Z" duration="4.135228" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1474" name="Editor" fullname="Geurts.GameForge.Angels.Editor" runstate="Runnable" testcasecount="82" result="Passed" start-time="2026-11-11 13:20:53Z" end-time="2026-11-11 13:20:54Z" duration="1.588033" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestSuite" id="1475" name="Tests" fullname="Geurts.GameForge.Angels.Editor.Tests" runstate="Runnable" testcasecount="82" result="Passed" start-time="2026-11-11 13:20:53Z" end-time="2026-11-11 13:20:54Z" duration="1.576242" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="TestFixture" id="1003" name="CodexGuideInstallerTests" fullname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests" classname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-11-11 13:20:53Z" end-time="2026-11-11 13:20:54Z" duration="1.556514" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1035" name="WindowActionsAreDeferredCoalescedAndCancelledOnClose" fullname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.WindowActionsAreDeferredCoalescedAndCancelledOnClose" methodname="WindowActionsAreDeferredCoalescedAndCancelledOnClose" classname="Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests" runstate="Runnable" seed="174768185" result="Passed" start-time="2026-11-11 13:20:53Z" end-time="2026-11-11 13:20:54Z" duration="1.522531" asserts="0">
+                    <properties>
+                      <property name="_JOINTYPE" value="UnityCombinatorial" />
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+            <test-suite type="TestSuite" id="1476" name="Tests" fullname="Geurts.GameForge.Angels.Tests" runstate="Runnable" testcasecount="315" result="Passed" start-time="2026-11-11 13:20:54Z" end-time="2026-11-11 13:20:57Z" duration="2.527829" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1353" name="BuildForgeGameDesignTests" fullname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests" classname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests" runstate="Runnable" testcasecount="75" result="Passed" start-time="2026-11-11 13:20:54Z" end-time="2026-11-11 13:20:55Z" duration="1.239729" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1373" name="BatchPreflightRejectsAmbiguityWithoutPartialImports" fullname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchPreflightRejectsAmbiguityWithoutPartialImports" methodname="BatchPreflightRejectsAmbiguityWithoutPartialImports" classname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests" runstate="Runnable" seed="12784413" result="Passed" start-time="2026-11-11 13:20:54Z" end-time="2026-11-11 13:20:54Z" duration="0.068401" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-suite type="ParameterizedMethod" id="1378" name="BatchRegistrationPreservesLegacyManifestAndIsIdempotent" fullname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchRegistrationPreservesLegacyManifestAndIsIdempotent" classname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-11 13:20:54Z" end-time="2026-11-11 13:20:55Z" duration="0.765413" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1374" name="BatchRegistrationPreservesLegacyManifestAndIsIdempotent(&quot;utf8&quot;)" fullname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchRegistrationPreservesLegacyManifestAndIsIdempotent(&quot;utf8&quot;)" methodname="BatchRegistrationPreservesLegacyManifestAndIsIdempotent" classname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests" runstate="Runnable" seed="259430640" result="Passed" start-time="2026-11-11 13:20:54Z" end-time="2026-11-11 13:20:54Z" duration="0.189371" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1375" name="BatchRegistrationPreservesLegacyManifestAndIsIdempotent(&quot;utf8bom&quot;)" fullname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchRegistrationPreservesLegacyManifestAndIsIdempotent(&quot;utf8bom&quot;)" methodname="BatchRegistrationPreservesLegacyManifestAndIsIdempotent" classname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests" runstate="Runnable" seed="1550765905" result="Passed" start-time="2026-11-11 13:20:54Z" end-time="2026-11-11 13:20:55Z" duration="0.181608" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1376" name="BatchRegistrationPreservesLegacyManifestAndIsIdempotent(&quot;utf16le&quot;)" fullname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchRegistrationPreservesLegacyManifestAndIsIdempotent(&quot;utf16le&quot;)" methodname="BatchRegistrationPreservesLegacyManifestAndIsIdempotent" classname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests" runstate="Runnable" seed="1810698551" result="Passed" start-time="2026-11-11 13:20:55Z" end-time="2026-11-11 13:20:55Z" duration="0.202102" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1377" name="BatchRegistrationPreservesLegacyManifestAndIsIdempotent(&quot;utf16be&quot;)" fullname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchRegistrationPreservesLegacyManifestAndIsIdempotent(&quot;utf16be&quot;)" methodname="BatchRegistrationPreservesLegacyManifestAndIsIdempotent" classname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests" runstate="Runnable" seed="331404101" result="Passed" start-time="2026-11-11 13:20:55Z" end-time="2026-11-11 13:20:55Z" duration="0.187630" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-case id="1358" name="CancellingOverwriteLeavesEntireBatchUnchanged" fullname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.CancellingOverwriteLeavesEntireBatchUnchanged" methodname="CancellingOverwriteLeavesEntireBatchUnchanged" classname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests" runstate="Runnable" seed="611073357" result="Passed" start-time="2026-11-11 13:20:55Z" end-time="2026-11-11 13:20:55Z" duration="0.081990" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1372" name="MultipleImportsKeepPrimaryAndRemainDiscoverable" fullname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.MultipleImportsKeepPrimaryAndRemainDiscoverable" methodname="MultipleImportsKeepPrimaryAndRemainDiscoverable" classname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests" runstate="Runnable" seed="883198215" result="Passed" start-time="2026-11-11 13:20:55Z" end-time="2026-11-11 13:20:55Z" duration="0.242678" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1355" name="MultipleSelectionsQueueTogetherWithoutImporting" fullname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.MultipleSelectionsQueueTogetherWithoutImporting" methodname="MultipleSelectionsQueueTogetherWithoutImporting" classname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests" runstate="Runnable" seed="515481214" result="Passed" start-time="2026-11-11 13:20:55Z" end-time="2026-11-11 13:20:55Z" duration="0.011133" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1354" name="NativePickerEnablesMultipleExistingMarkdownSources" fullname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.NativePickerEnablesMultipleExistingMarkdownSources" methodname="NativePickerEnablesMultipleExistingMarkdownSources" classname="Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests" runstate="Runnable" seed="1226537422" result="Passed" start-time="2026-11-11 13:20:55Z" end-time="2026-11-11 13:20:55Z" duration="0.026878" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-suite type="TestFixture" id="1102" name="GameDesignPickerAcceptance" fullname="Geurts.GameForge.Angels.Tests.GameDesignPickerAcceptance" classname="Geurts.GameForge.Angels.Tests.GameDesignPickerAcceptance" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-11 13:20:55Z" end-time="2026-11-11 13:20:57Z" duration="1.229735" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="ParameterizedMethod" id="1106" name="NativePickerReturnsSelectedFilesAndCancellation" fullname="Geurts.GameForge.Angels.Tests.GameDesignPickerAcceptance.NativePickerReturnsSelectedFilesAndCancellation" classname="Geurts.GameForge.Angels.Tests.GameDesignPickerAcceptance" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-11 13:20:55Z" end-time="2026-11-11 13:20:57Z" duration="1.228533" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1103" name="NativePickerReturnsSelectedFilesAndCancellation(&quot;multiple&quot;)" fullname="Geurts.GameForge.Angels.Tests.GameDesignPickerAcceptance.NativePickerReturnsSelectedFilesAndCancellation(&quot;multiple&quot;)" methodname="NativePickerReturnsSelectedFilesAndCancellation" classname="Geurts.GameForge.Angels.Tests.GameDesignPickerAcceptance" runstate="Runnable" seed="313321183" result="Passed" start-time="2026-11-11 13:20:55Z" end-time="2026-11-11 13:20:56Z" duration="0.634652" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1104" name="NativePickerReturnsSelectedFilesAndCancellation(&quot;single&quot;)" fullname="Geurts.GameForge.Angels.Tests.GameDesignPickerAcceptance.NativePickerReturnsSelectedFilesAndCancellation(&quot;single&quot;)" methodname="NativePickerReturnsSelectedFilesAndCancellation" classname="Geurts.GameForge.Angels.Tests.GameDesignPickerAcceptance" runstate="Runnable" seed="898568817" result="Passed" start-time="2026-11-11 13:20:56Z" end-time="2026-11-11 13:20:56Z" duration="0.292862" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1105" name="NativePickerReturnsSelectedFilesAndCancellation(&quot;cancel&quot;)" fullname="Geurts.GameForge.Angels.Tests.GameDesignPickerAcceptance.NativePickerReturnsSelectedFilesAndCancellation(&quot;cancel&quot;)" methodname="NativePickerReturnsSelectedFilesAndCancellation" classname="Geurts.GameForge.Angels.Tests.GameDesignPickerAcceptance" runstate="Runnable" seed="1173699324" result="Passed" start-time="2026-11-11 13:20:56Z" end-time="2026-11-11 13:20:57Z" duration="0.299454" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestSuite" id="1471" name="Examples" fullname="Geurts.GameForge.Examples" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-11 13:20:57Z" end-time="2026-11-11 13:20:58Z" duration="1.392472" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1472" name="Tests" fullname="Geurts.GameForge.Examples.Tests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-11 13:20:57Z" end-time="2026-11-11 13:20:58Z" duration="1.390700" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestFixture" id="1001" name="AngelsIntegrationRecipeTests" fullname="Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests" classname="Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-11 13:20:57Z" end-time="2026-11-11 13:20:58Z" duration="1.389230" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1002" name="ReviewedOrganizationPreservesGuidAndCancellation" fullname="Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation" methodname="ReviewedOrganizationPreservesGuidAndCancellation" classname="Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests" runstate="Runnable" seed="166225544" result="Passed" start-time="2026-11-11 13:20:57Z" end-time="2026-11-11 13:20:58Z" duration="1.387389" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <output><![CDATA[Saving results to: C:\gf-gdd-work\native-acceptance.xml
+]]></output>
+                </test-case>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,48 +1,15 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.11.2",
-  "sourceFingerprint": "d71095211fd6fe38071e34cfef42aaf0d78fa0ddf9e026c17c96f339829d49d0",
+  "packageVersion": "0.12.0",
+  "sourceFingerprint": "189e9d2b383b93f82543f1c7d4e2265aa5573bd03f4e210defbd0d264d17b1b5",
   "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# content hashes and sorted relative paths.",
   "unityVersion": "6000.6.3f1",
-  "candidateCommit": "3e755393f4c92cae0875ea49ab708bdf36d283c9",
-  "testedCandidateCommit": "3e755393f4c92cae0875ea49ab708bdf36d283c9",
+  "testedCandidateCommit": "3c2839255ecfe16b82b140a567afc2ea98ab8d68",
   "sourceKind": "git",
-  "resolvedPackageHash": "3e755393f4c92cae0875ea49ab708bdf36d283c9",
-  "recordedUtc": "2026-11-11T02:03:06.861728+00:00",
-  "documentationAuthorityCommit": "dac8ada749e0b65cc32330f20563d4d4ed771714",
-  "publicationReady": true,
-  "passed": 7,
-  "failed": 0,
-  "skipped": 0,
-  "passedTests": [
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"cancel\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"close\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"Return\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"KeypadEnter\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"Escape\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.RealConfirmationHonorsCancelAndExplicitInstall(\"install\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.WindowActionsAreDeferredCoalescedAndCancelledOnClose"
-  ],
-  "examplesCompiled": true,
-  "exampleSources": [
-    "Tools~/Examples/AutomationExample.cs",
-    "Tools~/Examples/GameIntegrationRecipe.cs"
-  ],
-  "integrationRecipes": [
-    {
-      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
-      "compiled": true,
-      "failed": 0,
-      "skipped": 0,
-      "passedTests": [
-        "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
-      ]
-    }
-  ],
   "testedPackagePins": {
-    "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#625976377768a6a611b8f6e6c0f6b191740ed978",
-    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#8ccc172d1a057ffe78a6bfadd8460c1f25954b14",
+    "com.geurts.gameforge.angels": "git+file:///C:/gf-gdd#3c2839255ecfe16b82b140a567afc2ea98ab8d68",
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#057ac66731a9bc461d03790e6d55d074888512fd",
     "com.unity.inputsystem": "git+file:///C:/ggf-input-compat-owner?path=/Packages/com.unity.inputsystem#8651dec2d1d1558d47b668690e6b10ab6ba7c965",
     "com.unity.nuget.newtonsoft-json": "3.2.2",
     "com.unity.test-framework": "git+file:///C:/ggf-testframework-compat-owner?path=/package#8d26b912206f12dc6638f5d85df6ae3e2d070466",
@@ -57,118 +24,109 @@
     "com.unity.modules.ui": "1.0.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0",
-    "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#559860b632e226ff80567d48fdad8f79b31ea42f",
-    "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#642beacc5f3e647b77b68cc211aa054f3247dd3c",
-    "com.geurts.gameforge.archangels": "https://github.com/Geurtsy/com.geurts.gameforge.archangels.git#44a88053e44c74389f9777a660cf64082af15bab"
+    "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#7d43f68543499564b76865dfb5c02ebea54eafdc",
+    "com.rlabrecque.steamworks.net": "git+file:///C:/ggf-warn-steamworks?path=/com.rlabrecque.steamworks.net#236dc2e20b1f89fc31f298e4156044f7aae357d4"
   },
-  "sourceMatchedQualification": {
-    "file": "C:\\gfe68-evidence\\FinalForge37-8ccc\\qualification.json",
-    "sha256": "c2665b3adbdebce514a7f1966842c85b4414e1d561ea4e6aacb2fa3c328888f5",
-    "passed": true,
-    "sourceBearingNativeAssemblies": 37,
-    "compilerDiagnostics": 0,
-    "recordedInputs": 2010,
-    "inputsUnchanged": true,
-    "nativeWarn0Assemblies": 17,
-    "nativeNoWarnAssemblies": 0,
-    "qualification": "Independent copied-response replay of every actual source-bearing Csc invocation including rsp2, with actual compiler, all sources/references/defines/analyzers/additionalfiles retained; fresh outside-project outputs preserve original assembly basenames; final warn4/warnaserror, no warning filters. Original native responses unchanged."
-  },
-  "behavioralCoverage": {
-    "uniquePassed": 473,
-    "unresolvedFailed": 0,
-    "skipped": 0,
-    "runs": [
-      {
-        "file": "C:\\gfe68\\final-cohort-arch-results.xml",
-        "sha256": "08d18e936de4f23488437ba32fe85d6c894c3eee9af0cda7bbba0c14c323ff2d",
-        "total": 473,
-        "passed": 472,
-        "failed": 1,
-        "skipped": 0
-      },
-      {
-        "file": "C:\\gfe68\\targeted-final-results.xml",
-        "sha256": "019f8576805ef42614b63a3ad6e6f06126b39fdd813cb5cd925194bb7b0157fc",
-        "total": 3,
-        "passed": 3,
-        "failed": 0,
-        "skipped": 0
-      }
-    ],
-    "earlierFailedCase": [
-      "Geurts.GameForge.God.Tests.UpdateStatusTests.GitMetadataFetchAndLazyManifestReadStayWithinPathBudget"
-    ],
-    "correction": "Test-only cache-root correction uses actual default scoped repository cache; production max259 guard and full SHA identity unchanged. Corrected case plus both new Core revalidation tests passed targeted native run. Do not describe this as a single 473/0 execution."
-  },
-  "firstInstallQualification": {
-    "file": "C:\\gfe68-evidence\\Bootstrap3-559\\qualification.json",
-    "sha256": "2a6e4cf89a5edf65d438d228192b1ef1168e966665b704b18341c9ac265cf2fb",
-    "passed": true,
-    "sourceBearingNativeAssemblies": 3,
-    "compilerDiagnostics": 0,
-    "recordedInputs": 339,
-    "inputsUnchanged": true,
-    "nativeWarn0Assemblies": 3,
-    "nativeNoWarnAssemblies": 3,
-    "qualification": "Independent copied-response replay of every actual source-bearing Csc invocation including rsp2, with actual compiler, all sources/references/defines/analyzers/additionalfiles retained; fresh outside-project outputs preserve original assembly basenames; final warn4/warnaserror, no warning filters. Original native responses unchanged."
-  },
-  "firstInstallBehavior": {
-    "passed": true,
-    "error": "",
-    "unityVersion": "6000.6.3f1",
-    "checks": [
-      "Host selected direct immutable candidate Core then BigBang sources in the marked empty fixture before any Editor launch",
-      "Native compilation retained the real BigBang-to-Core edge with God/Odin/QC entirely absent",
-      "Both supported menus and the actual first-step compatibility action work after first installation",
-      "Read-only window/preflight action preserved exact manifest and native project setting bytes; no vendor/profile changes"
-    ]
-  },
-  "warningPolicy": "No exception, new NoWarn, compiler exclusion, warning-level reduction, feature disablement, vendor-cache modification, or changes to live projects. Actual immutable-package native warn0/default NoWarn are disclosed separately and removed only from private copied compiler responses. Native execution itself is not labeled strict.",
-  "remainingGates": [
-    "Verify ordered prerequisite immutable publication, required CI and final main/tag/assets identity. Visual acceptance is user-waived, not passed."
+  "documentationAuthorityCommit": "3f708303a8dccc9f545e844eccd79f64b56b822c",
+  "recordedUtc": "2026-11-11T13:23:31.370575+00:00",
+  "publicationReady": true,
+  "passed": 14,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.WindowActionsAreDeferredCoalescedAndCancelledOnClose",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchPreflightRejectsAmbiguityWithoutPartialImports",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchRegistrationPreservesLegacyManifestAndIsIdempotent(\"utf8\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchRegistrationPreservesLegacyManifestAndIsIdempotent(\"utf8bom\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchRegistrationPreservesLegacyManifestAndIsIdempotent(\"utf16le\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchRegistrationPreservesLegacyManifestAndIsIdempotent(\"utf16be\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.CancellingOverwriteLeavesEntireBatchUnchanged",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.MultipleImportsKeepPrimaryAndRemainDiscoverable",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.MultipleSelectionsQueueTogetherWithoutImporting",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.NativePickerEnablesMultipleExistingMarkdownSources",
+    "Geurts.GameForge.Angels.Tests.GameDesignPickerAcceptance.NativePickerReturnsSelectedFilesAndCancellation(\"multiple\")",
+    "Geurts.GameForge.Angels.Tests.GameDesignPickerAcceptance.NativePickerReturnsSelectedFilesAndCancellation(\"single\")",
+    "Geurts.GameForge.Angels.Tests.GameDesignPickerAcceptance.NativePickerReturnsSelectedFilesAndCancellation(\"cancel\")",
+    "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
   ],
-  "sourceMatchScope": "Full37-assembly replay uses actual final native sources and input hashes. Native473-case run used Goded03(productC#same as8ccc), Angels6259, BigBang7db(productC#same642/de087), Arch44a/Coref8(productC#same559). Current8ccc changes only one test cache-root; all3 targeted regressions passed. BigBang literalAutomationExample additionally compiled and executed headlessly at642, returning0.9.0. This record is evidence-only and does not authorize publication or consumer updates.",
-  "exactCurrentDocumentationCandidateAcquisition": {
-    "commit": "da5b8192370eefc288aaf95a30e8c07870709aa8",
-    "file": "C:\\gfe68\\final-docs-da5-results.xml",
-    "sha256": "8dee95a16d8c50fa7a82d061c8b0bcaaaccd701e46a21212f998765df3dca580",
-    "passed": 1,
-    "failed": 0,
-    "skipped": 0,
-    "scope": "Actual remote immutable Git archive acquisition, current setup contract/version/registry/entry inventory parsing, installation and all three AI routes direct AGENTS, unlisted rootguide/designdoc/legacycontent byte preservation in isolated fixture."
-  },
+  "examplesCompiled": true,
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "failed": 0,
+      "skipped": 0,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
+      ]
+    }
+  ],
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
     "assemblies": 2,
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "diagnosticPolicyCopiesUnchanged": true,
-    "owningCSharpSourceFingerprint": "d71095211fd6fe38071e34cfef42aaf0d78fa0ddf9e026c17c96f339829d49d0",
-    "summary": "Documentation~/Validation/ConfirmationFocus/summary.json",
-    "qualificationSha256": "184d4a91c3e2d94c4dbdd62cfcb806a5cba7fc4898e5637d1fcac0286002579f",
-    "unityVersion": "6000.6.3f1"
+    "owningCSharpSourceFingerprint": "189e9d2b383b93f82543f1c7d4e2265aa5573bd03f4e210defbd0d264d17b1b5",
+    "summary": "Documentation~/Validation/GameDesignMultiSelect/native-compiler.json",
+    "scope": "Private copied native Csc responses, all original refs/sources/defines/analyzers/additional files and rsp2 retained; external outputs retain assembly basenames; warning level 4, warnings as errors, no warning filters. Original native responses unchanged. Includes literal supported examples and recipe test. All 689 recorded source/reference/response inputs unchanged during their owning invocation. External dependency releases retain their original acceptance scope."
   },
-  "releasePrerequisites": {
-    "status": "owner acceptance complete; ordered prerequisite publication must be verified before merging/publishing",
-    "requirement": "Publish only after verified immutable God0.44.0 and its Compatibility0.1.0 prerequisite.",
-    "consumerUpdates": "Explicit only; this source change does not update a game."
+  "scope": "Fourteen focused native EditMode cases in Unity 6000.6.3f1 on an unselected private Windows desktop: actual production picker multiple/single-file acceptance and cancellation with Unicode/spaced paths, native filter/options, queue deduplication and invalid-batch preservation, existing batch/primary/idempotence/overwrite-cancel/deferred-action checks, and the literal public integration recipe. No user mouse/keyboard input, desktop switch or live project changes. Both owning assemblies and literal supported examples passed strict copied native compiler qualification with zero diagnostics.",
+  "unitTestNecessity": "New native COM ABI/configuration and batch-to-queue integration are material multi-file regression risks not verified by compilation. Two focused integration checks added; existing batch/cancellation/scheduling cases reused. No broad unit suite.",
+  "remainingGates": [],
+  "unverified": [
+    "No physical keyboard/mouse or live consumer installation. Native acceptance uses owned dialog commands on an unselected private desktop.",
+    "No new runtime/player/backend, account, audio API or native Steam acceptance.",
+    "Visual checks are not required or performed on this final candidate under Commandments 0.73.1 / Automation 0.14.0."
+  ],
+  "documentationImpact": {
+    "edited": [
+      "Angels README.md",
+      "Angels Documentation~/AIUsability.md",
+      "Angels current release contexts, capability metadata and changelog"
+    ],
+    "checked": [
+      "Commandments GDD explicit import owner, Forge Setup owner, Brick Usage Guide and Catalogue",
+      "Angels supported ImportGameDesign API and shared batch service"
+    ],
+    "genericRules": "Unaffected: selected Markdown batches, explicit import and existing primary/overwrite boundaries already permit this picker. No generic rule, schema or public API change.",
+    "catalogue": "Publish this source first, then update the exact release pin and Angels usage evidence in the authoritative Commandments repository. Consumer adoption remains explicit.",
+    "historicalEvidence": "Previous 0.11.2 validation retained separately; its visual waiver and recipe acceptance are not asserted as new candidate results."
   },
-  "assetMetadataPatch": {
-    "summary": "Documentation~/Validation/AssetMetadata/summary.json",
-    "previousEvidence": "Documentation~/Validation/AssetMetadata/previous-validation.json",
-    "functionalEvidenceReused": true,
-    "freshCompilerAssemblies": 2,
-    "freshCompilerDiagnostics": 0,
-    "consumerInstalled": false
+  "evidence": {
+    "nativeTests": "Documentation~/Validation/GameDesignMultiSelect/native-acceptance.xml",
+    "processIsolation": "Documentation~/Validation/GameDesignMultiSelect/native-acceptance-process.json",
+    "previousValidation": "Documentation~/Validation/GameDesignMultiSelect/previous-validation.json",
+    "initialAttempt": "Documentation~/Validation/GameDesignMultiSelect/attempt1-tests3.xml",
+    "initialCorrection": "SetFileTypeIndex(1) explicitly selects the Markdown filter before modal display; final run passes.",
+    "editorLog": "C:\\gf-gdd-work\\native-acceptance.log",
+    "editorLogSha256": "5c867eef8b399a9bba8e84e808c53576bf766e39ea8e98dc73fc50f3d5d98a93",
+    "recipe": "Documentation~/Validation/GameDesignMultiSelect/recipe.xml",
+    "recipeIsolation": "Documentation~/Validation/GameDesignMultiSelect/recipe-process.json",
+    "recipeLogSha256": "ee7b236510952d16f8740b1bf52233964bf0c4d8ff8320c5f04cd18dfb0ca528",
+    "pathNormalizationRegression": "Prior native attempts returned E_INVALIDARG for Unity-style slash paths. Normalize the initial directory with Path.GetFullPath before SHCreateItemFromParsingName. The three real native boundaries now pass. Failed attempt is retained in attempt2-native-acceptance.xml."
   },
-  "scope": "Focused confirmation scheduling and cancellation checks in Unity 6000.6.3f1 and 6000.6.8f1. Unchanged runtime, player and integration-recipe acceptance is retained at its original source revision; see confirmationFocusPatch summary.",
-  "confirmationFocusPatch": {
-    "summary": "Documentation~/Validation/ConfirmationFocus/summary.json",
-    "previousEvidence": "Documentation~/Validation/ConfirmationFocus/previous-validation.json",
-    "runtimeEvidenceReused": true,
-    "compilerDiagnostics": 0,
-    "nativeTestsPerEditor": 7,
-    "focusWarnings": 0,
-    "consumerInstalled": false
+  "consumerInstalled": false,
+  "nativeAcceptance": {
+    "status": "passed",
+    "passed": true,
+    "multiple": true,
+    "single": true,
+    "cancel": true,
+    "unicodeAndSpacedPaths": true,
+    "windowsThreadDesktopIsolated": true,
+    "userDesktopControlled": false,
+    "evidence": "Documentation~/Validation/GameDesignMultiSelect/native-acceptance.xml"
+  },
+  "metadata": {
+    "result": "passed",
+    "candidateCommit": "e536ba03494336913281094e06dd4e2dcc54a839",
+    "source": "Unity 6000.6.3f1 generated the new script sidecar in the isolated writable import fixture. The shared committed-metadata gate passed.",
+    "guid": "18361f3f7ef688e44af26de98283b114"
+  },
+  "testedProjectDocumentationCommit": "c6b32c2fb0c783de7e360448b215ce939c88a14d",
+  "visualChecks": {
+    "status": "not_performed_not_required",
+    "authority": "Commandments 3f708303a8dccc9f545e844eccd79f64b56b822c, AGENTS.md 0.73.1 and Automation 0.14.0 No visual checks.",
+    "historicalAttempt": "The earlier attempt under the previously selected 0.71.1 authority included an obsolete rendered-check case. It was removed when current guidance was selected; no screenshots were inspected and no visual acceptance is claimed."
   }
 }

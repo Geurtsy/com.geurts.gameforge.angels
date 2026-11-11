@@ -22,9 +22,11 @@ namespace Geurts.GameForge.Angels.Editor
         private VisualElement _designControls;
         private Button _importBatch;
 
+        /// <summary>Builds the reviewed batch import controls and explicit drag-and-drop selection.</summary>
+        /// <param name="card">The current design workflow container.</param>
         private void CreateGameDesignControls(VisualElement card)
         {
-            card.Add(Wrapped("Add files one at a time, or drag several Markdown files here. Review the queue, then import them together. Replacing changed documents requires your confirmation."));
+            card.Add(Wrapped("Select several Markdown files at once with Ctrl or Shift in the file picker, or drag them here. Review the queue, then import them together. Replacing changed documents requires your confirmation."));
             _designControls = new VisualElement();
             _designQueue = new VisualElement { name = "game-design-queue" };
             _designControls.Add(_designQueue);
@@ -53,17 +55,21 @@ namespace Geurts.GameForge.Angels.Editor
             RefreshGameDesignDocuments();
         }
 
-        private void QueueGameDesignFiles(IEnumerable<string> paths)
+        /// <summary>Queues an explicit batch once, rejecting invalid selections without changing the existing queue.</summary>
+        /// <param name="paths">Explicit file-picker or drag-and-drop sources.</param>
+        /// <returns>Whether the complete selection was accepted.</returns>
+        private bool QueueGameDesignFiles(IEnumerable<string> paths)
         {
             var selected = paths.ToArray();
             if (selected.Any(path => !Path.IsPathRooted(path) || !File.Exists(path) || !string.Equals(Path.GetExtension(path), ".md", StringComparison.OrdinalIgnoreCase)))
             {
                 ShowResult("Choose existing Markdown (.md) files. Folders and other file types were not added.", true);
-                return;
+                return false;
             }
             foreach (string path in selected)
                 if (!_pendingDesignFiles.Contains(path, StringComparer.OrdinalIgnoreCase)) _pendingDesignFiles.Add(path);
             RefreshGameDesignQueue();
+            return true;
         }
 
         private void RefreshGameDesignQueue()
