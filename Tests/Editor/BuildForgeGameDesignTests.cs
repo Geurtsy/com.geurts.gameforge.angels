@@ -13,6 +13,50 @@ namespace Geurts.GameForge.Angels.Tests
     /// <summary>Exercises Build Forge Game Design behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class BuildForgeGameDesignTests
     {
+        /// <summary>Exercises the real Windows COM configuration without opening or focusing a desktop window.</summary>
+        [Test]
+        public void NativePickerEnablesMultipleExistingMarkdownSources()
+        {
+#if UNITY_EDITOR_WIN
+            var dialog = (GameDesignFilePicker.IFileOpenDialog)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7")));
+            try
+            {
+                GameDesignFilePicker.Configure(dialog);
+                dialog.GetOptions(out uint options);
+                Assert.That(options & GameDesignFilePicker.RequiredOptions, Is.EqualTo(GameDesignFilePicker.RequiredOptions));
+                dialog.GetFileTypeIndex(out uint filter);
+                Assert.That(filter, Is.EqualTo(1));
+                dialog.SetFileName("\"Overview.md\" \"世界 Mechanics.md\"");
+                dialog.GetFileName(out string names);
+                Assert.That(names, Is.EqualTo("\"Overview.md\" \"世界 Mechanics.md\""));
+            }
+            finally { Marshal.ReleaseComObject(dialog); }
+#else
+            Assert.Ignore("The supported picker host is Windows.");
+#endif
+        }
+
+        /// <summary>Verifies multi-file selection feeds the real queue once and rejects an invalid batch without importing.</summary>
+        [Test]
+        public void MultipleSelectionsQueueTogetherWithoutImporting()
+        {
+            string other = NewSource("Supporting.md", Encoding.UTF8.GetBytes("# Supporting"));
+            var window = UnityEngine.ScriptableObject.CreateInstance<AngelsWindow>();
+            try
+            {
+                var enqueue = typeof(AngelsWindow).GetMethod("QueueGameDesignFiles", BindingFlags.Instance | BindingFlags.NonPublic);
+                var field = typeof(AngelsWindow).GetField("_pendingDesignFiles", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.That(enqueue.Invoke(window, new object[] { new[] { _source, other, _source } }), Is.True);
+                var queue = (System.Collections.Generic.List<string>)field.GetValue(window);
+                Assert.That(queue, Is.EqualTo(new[] { _source, other }));
+                Assert.That(enqueue.Invoke(window, new object[] { new[] { other, Path.Combine(_fixture, "Missing.md") } }), Is.False);
+                Assert.That(queue, Is.EqualTo(new[] { _source, other }));
+                Assert.That(File.Exists(ProjectPath(BuildForgeGameDesign.ManifestPath)), Is.False);
+                Assert.That(Directory.Exists(ProjectPath("Docs/GameDesign")), Is.False);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(window); }
+        }
+
         private const string TemplatePath = "GeurtsGameForgeCommandments/Tools/AIAgentInstructionTemplates/GameDesign/GameDesignManifest.md";
         private const string PrimaryBegin = "<!-- GEURTS-GDD-PRIMARY-BEGIN version=\"1.0.0\" -->";
         private const string PrimaryEnd = "<!-- GEURTS-GDD-PRIMARY-END -->";

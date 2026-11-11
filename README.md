@@ -72,6 +72,8 @@ Install the catalogue's immutable Angels Git source, enable Angels in God, then 
 
 Seven tools are available: create-only project folders; opt-in automatic new-import sorting/renaming and selected reviewed asset organization; local Git inspection/initialization; approved create-only Unity ignore rules; an explicitly selected existing-folder AGENTS.md guide; selected Markdown GDD import/primary; applicable append-only FMOD attributes. Bootstrap stays in God and the optional console stays in Diagnostics.
 
+In **Game design context**, choose **Add Markdown files to queue** and select several `.md` files with Ctrl or Shift in the Windows picker, or drag a batch into the queue. Review the files and initial primary, then choose **Import selected documents**. Selection alone changes no project files; cancelling preserves the queue. Existing batch limits, collision checks and overwrite confirmation still apply.
+
 Before **every** full-folder setup run, including reruns with compatible guidance, open Commandments in God and choose **Update Geurts Game Forge Commandments**. Accept the fresh cancel-default confirmation and wait for verified success for the complete documentation folder and all three AI routes. A metadata check, package update or saved automatic consent is insufficient. If Update is cancelled, fails or is unavailable offline, defer setup. Then return to Angels and separately choose **Create missing project folders**, using that complete installed snapshot. Folder creation never starts Update automatically. The public `AngelsProjectTools.CreateFolders` and supported `create_folders` operation use the same caller workflow; preview is read-only.
 
 FMOD attributes apply when explicitly selected, when the supported conventional vendor folder exists, or when the installed optional integration is `com.geurts.gameforge.audio.fmod`, including relocated vendor installations. The approved attributes cover the conventional vendor path; relocated vendor patterns still require manual project-specific review. Angels acquires no mandatory Audio/FMOD dependency.
@@ -95,7 +97,7 @@ Portable onboarding: use the explicit **Install portable project-root AGENTS.md*
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.11.2",
+  "packageVersion": "0.12.0",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.0",
     "com.unity.modules.audio": "1.0.0",
