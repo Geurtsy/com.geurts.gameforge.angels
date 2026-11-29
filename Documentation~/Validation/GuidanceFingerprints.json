@@ -1,0 +1,31 @@
+{
+  "unityVersion": "6000.6.10f1",
+  "releasedVersion": "0.12.4",
+  "releasedCommit": "eb1890650ddac3c5ff6592a88ede3bf600989556",
+  "testedSourceCommit": "4d2744e1b381634085309f643c332083f472ea30",
+  "commandmentsVersion": "0.81.48",
+  "commandmentsCommit": "aac43427dceb61c6453d048841c484ff47681432",
+  "comparison": "Replays the released SHA-256 expressions using the common document reader. Both move-only and move-plus-naming digests match exactly. Each measured naming digest matches the released value.",
+  "measurement": "Unity ProfilerRecorder GC.Alloc event counts on the Editor main thread. Warmed samples in released/candidate and candidate/released order. Positive allocation control and no saturation.",
+  "passesPerSample": 16,
+  "documentCount": 7,
+  "bytesPerFingerprint": 200252,
+  "positiveControlEvents": 1,
+  "released": [
+    {
+      "events": 148128
+    },
+    {
+      "events": 148128
+    }
+  ],
+  "candidate": [
+    {
+      "events": 147696
+    },
+    {
+      "events": 147699
+    }
+  ],
+  "scopeLimit": "Includes live file reads and registry resolution within the fingerprint. Excludes managed byte totals, the rest of the consent check, runtime timing, Unity asset moves and network requests. The combined-buffer payload is the sum of the exact document sizes, not a total managed-byte measurement."
+}
