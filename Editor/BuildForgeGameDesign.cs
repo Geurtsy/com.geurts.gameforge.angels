@@ -15,6 +15,8 @@ namespace Geurts.GameForge.Angels.Editor
     {
         internal const string ManifestPath = "Docs/GameDesign/GameDesignManifest.md";
         private const string DesignFolder = "Docs/GameDesign";
+        private const int MaximumImportDocumentBytes = 4 * 1024 * 1024;
+        private const int ComparisonBufferBytes = 8192;
         private const string TemplatePath = "GeurtsGameForgeCommandments/Tools/AIAgentInstructionTemplates/GameDesign/GameDesignManifest.md";
         private const string PrimaryBegin = "<!-- GEURTS-GDD-PRIMARY-BEGIN version=\"1.0.0\" -->";
         private const string PrimaryEnd = "<!-- GEURTS-GDD-PRIMARY-END -->";
@@ -26,12 +28,17 @@ namespace Geurts.GameForge.Angels.Editor
         private const string ImportsEnd = "<!-- GEURTS-GDD-IMPORTS-END -->";
 
         // Retain the explicit single-primary operation for existing callers.
+        /// <summary>Imports one explicitly selected Markdown file and makes it the primary route.</summary>
+        /// <param name="root">The selected Unity project root.</param>
+        /// <param name="sourcePath">The absolute Markdown file path.</param>
+        /// <returns>The resulting project-relative primary document path.</returns>
         internal static string Import(string root, string sourcePath) => ImportBatch(root, new[] { sourcePath }, sourcePath, false)[0];
 
         /// <summary>Imports an explicitly selected batch, preserving the primary unless a selected source is supplied. Returns null when replacement is cancelled.</summary>
         internal static string[] ImportDocuments(string root, string[] sources, string primarySource = null, Func<string[], bool> confirmOverwrite = null) =>
             ImportBatch(root, sources, primarySource, true, confirmOverwrite);
 
+        /// <summary>Retains the source bytes and expected destination content for one reviewed import.</summary>
         private sealed class PendingDocument
         {
             internal string Source;
@@ -41,11 +48,44 @@ namespace Geurts.GameForge.Angels.Editor
             internal bool NeedsWrite => Expected == null || !Expected.SequenceEqual(Bytes);
         }
 
-        private static byte[] ReadBounded(string path)
+        /// <summary>Reads a selected document or manifest within the import size bound.</summary>
+        /// <param name="path">The validated absolute file path.</param>
+        /// <returns>A fresh snapshot of the file bytes.</returns>
+        private static byte[] ReadBounded(string path) => ReadBounded(path, MaximumImportDocumentBytes);
+
+        /// <summary>Caps the snapshot on the opened file before allocating or reading its contents.</summary>
+        /// <param name="path">The validated absolute file path.</param>
+        /// <param name="maximumBytes">The byte limit for the consuming operation.</param>
+        /// <param name="overLimit">The context-specific error for an oversized file, when required.</param>
+        /// <returns>The exact file bytes in their original order.</returns>
+        private static byte[] ReadBounded(string path, int maximumBytes, string overLimit = null)
         {
-            if (new FileInfo(path).Length > 4 * 1024 * 1024) throw new IOException("A selected GDD or manifest exceeds 4 MiB: " + path);
-            return File.ReadAllBytes(path);
+            using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            long length = input.Length;
+            if (length > maximumBytes)
+            {
+                if (overLimit != null) throw new InvalidOperationException(overLimit);
+                throw new IOException("A selected GDD or manifest exceeds 4 MiB: " + path);
+            }
+
+            var bytes = new byte[(int)length];
+            int offset = 0;
+            while (offset < bytes.Length)
+            {
+                int count = input.Read(bytes, offset, bytes.Length - offset);
+                if (count == 0) throw new EndOfStreamException("The Game Design file became shorter during the read: " + path);
+                offset += count;
+            }
+            if (input.ReadByte() != -1) throw new IOException("The Game Design file grew during the read: " + path);
+            return bytes;
         }
+        /// <summary>Preflights selected files and their exact routes before committing verified imports.</summary>
+        /// <param name="root">The selected Unity project root.</param>
+        /// <param name="sources">The explicit absolute Markdown source paths.</param>
+        /// <param name="primarySource">The source selected as primary, when provided.</param>
+        /// <param name="registerImports">Whether to include the imported-document list.</param>
+        /// <param name="confirmOverwrite">The optional callback authorizing displayed replacements.</param>
+        /// <returns>The admitted relative document paths, or null on cancellation.</returns>
         private static string[] ImportBatch(string root, string[] sources, string primarySource, bool registerImports, Func<string[], bool> confirmOverwrite = null)
         {
             root = ValidateRoot(root);
@@ -170,6 +210,10 @@ namespace Geurts.GameForge.Angels.Editor
             }
         }
 
+        /// <summary>Rejects a changed or newly occupied destination after import review.</summary>
+        /// <param name="root">The selected Unity project root.</param>
+        /// <param name="relative">The reviewed project-relative target.</param>
+        /// <param name="expected">The expected existing bytes, or null for a new file.</param>
         private static void RequireExpectedFile(string root, string relative, byte[] expected)
         {
             CheckAbsolutePath(root);
@@ -202,6 +246,9 @@ namespace Geurts.GameForge.Angels.Editor
             return path;
         }
 
+        /// <summary>Reads the supported imported-document section and rejects ambiguous or modified routing.</summary>
+        /// <param name="text">The full decoded manifest.</param>
+        /// <returns>The section bounds and admitted registered paths.</returns>
         private static Section ReadImports(string text)
         {
             var imports = FindBlock(text, "GEURTS-GDD-IMPORTS", ImportsBegin, ImportsEnd);
@@ -217,6 +264,10 @@ namespace Geurts.GameForge.Angels.Editor
             return imports;
         }
 
+        /// <summary>Renders the managed imported-document list without assigning design authority.</summary>
+        /// <param name="paths">The ordered registered project-relative paths.</param>
+        /// <param name="newline">The selected document newline sequence.</param>
+        /// <returns>The complete managed block.</returns>
         private static string RenderImports(string[] paths, string newline) => string.Join(newline, new[]
         {
             ImportsBegin, "## Imported Game Design Documents", "",
@@ -266,6 +317,9 @@ namespace Geurts.GameForge.Angels.Editor
             }
         }
 
+        /// <summary>Admits a Unity project root only if its required folders exist and its path is unlinked.</summary>
+        /// <param name="root">The absolute project path to check.</param>
+        /// <returns>The normalized project root.</returns>
         private static string ValidateRoot(string root)
         {
             if (string.IsNullOrWhiteSpace(root) || !Path.IsPathRooted(root)) throw new InvalidOperationException("Select a valid absolute Unity project root.");
@@ -277,6 +331,9 @@ namespace Geurts.GameForge.Angels.Editor
             return root;
         }
 
+        /// <summary>Rejects hidden, linked, replaceable-guidance or missing inputs before import.</summary>
+        /// <param name="path">The selected absolute Markdown source.</param>
+        /// <returns>The validated absolute source path.</returns>
         private static string ValidateSourcePath(string path)
         {
             if (string.IsNullOrWhiteSpace(path) || !Path.IsPathRooted(path)) throw new InvalidOperationException("Select an existing Markdown (.md) Game Design Document.");
@@ -290,6 +347,10 @@ namespace Geurts.GameForge.Angels.Editor
             return full;
         }
 
+        /// <summary>Checks a registered design path for containment, existence-independent visibility and reparse points.</summary>
+        /// <param name="root">The selected Unity project root.</param>
+        /// <param name="relative">The registered project-relative document path.</param>
+        /// <returns>The validated absolute document path.</returns>
         private static string ValidateDocumentPath(string root, string relative)
         {
             ValidateDocumentReference(relative);
@@ -305,6 +366,8 @@ namespace Geurts.GameForge.Angels.Editor
 
         // This lexical check is deliberately independent of disk state. Full containment, link and
         // visibility checks still run in ValidateDocumentPath before reading or importing a document.
+        /// <summary>Checks the supported manifest path syntax independently of the current file state.</summary>
+        /// <param name="relative">The proposed project-relative document path.</param>
         private static void ValidateDocumentReference(string relative)
         {
             if (relative == null || !relative.StartsWith(DesignFolder + "/", StringComparison.Ordinal) ||
@@ -316,6 +379,8 @@ namespace Geurts.GameForge.Angels.Editor
             ValidateFileName(Path.GetFileName(relative));
         }
 
+        /// <summary>Rejects invalid Markdown file names, routing-index aliases and reserved Windows names.</summary>
+        /// <param name="name">The exact selected filename.</param>
         private static void ValidateFileName(string name)
         {
             if (!string.Equals(Path.GetExtension(name), ".md", StringComparison.OrdinalIgnoreCase) || name.IndexOf('`') >= 0 || name.Any(char.IsControl))
@@ -326,28 +391,67 @@ namespace Geurts.GameForge.Angels.Editor
                 throw new InvalidOperationException("The selected filename is reserved by Windows. Rename it before importing.");
         }
 
+        /// <summary>Tests a folder boundary without matching a neighboring name prefix.</summary>
+        /// <param name="path">The absolute path to inspect.</param>
+        /// <param name="folder">The absolute containing folder.</param>
+        /// <returns>Whether the path is below the folder.</returns>
         private static bool IsWithin(string path, string folder) => path.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
 
-        // Read exactly the routing index and declared primary; do not enumerate supporting or unrelated documents.
+        /// <summary>Reads and rechecks only the routing manifest and its explicitly declared primary document.</summary>
+        /// <param name="root">The selected Unity project root.</param>
+        /// <param name="maximumBytes">The per-file naming context bound.</param>
+        /// <returns>The approved relative path, full decoded texts and exact raw-byte identity.</returns>
         internal static (string Path, string ManifestText, string Text, string Identity) ReadPrimaryContext(string root, int maximumBytes)
         {
             root = ValidateRoot(root);
             string manifestPath = ForgeProjectLayout.SafePath(root, ManifestPath);
             if (!File.Exists(manifestPath)) throw new InvalidOperationException("Project-aware Codex naming needs a primary Game Design Document. In Angels, import a Markdown document and choose its primary; " + ManifestPath + " is missing.");
-            byte[] manifestBytes = ReadBounded(manifestPath);
-            if (manifestBytes.Length > maximumBytes) throw new InvalidOperationException("The Game Design manifest exceeds the 256 KiB naming-context bound.");
+            byte[] manifestBytes = ReadBounded(manifestPath, maximumBytes, "The Game Design manifest exceeds the 256 KiB naming-context bound.");
             string manifest = ReadText(manifestBytes, "The Game Design manifest").Text;
             var primary = ReadSection(root, manifest, true); ReadImports(manifest);
             if (primary.Path == null) throw new InvalidOperationException("Choose the primary Game Design Document in Angels before enabling project-aware Codex naming.");
             string document = ValidateDocumentPath(root, primary.Path);
-            byte[] bytes = ReadBounded(document);
-            if (bytes.Length > maximumBytes) throw new InvalidOperationException("The primary Game Design Document exceeds 256 KiB. Reduce its size before reviewing naming; context is never truncated.");
+            byte[] bytes = ReadBounded(document, maximumBytes, "The primary Game Design Document exceeds 256 KiB. Reduce its size before reviewing naming; context is never truncated.");
             string text = ReadText(bytes, "The primary Game Design Document").Text;
-            if (!ReadBounded(manifestPath).SequenceEqual(manifestBytes) || !ReadBounded(ValidateDocumentPath(root, primary.Path)).SequenceEqual(bytes))
+            // Use a single bounded buffer for both exact rechecks. Hash only the original admitted snapshots.
+            var buffer = new byte[Math.Min(ComparisonBufferBytes, Math.Max(manifestBytes.Length, bytes.Length))];
+            if (!FileMatches(ForgeProjectLayout.SafePath(root, ManifestPath), manifestBytes, buffer) ||
+                !FileMatches(ValidateDocumentPath(root, primary.Path), bytes, buffer))
                 throw new InvalidOperationException("The primary game-design context changed while it was being read. Review a fresh baseline.");
             return (primary.Path, manifest, text, ManifestPath + ":" + AngelsCodexNaming.BytesHash(manifestBytes) + "\n" + primary.Path + ":" + AngelsCodexNaming.BytesHash(bytes));
         }
 
+        /// <summary>Opens a validated regular file for a fresh expected-byte comparison.</summary>
+        /// <param name="path">The validated absolute file path.</param>
+        /// <param name="expected">The complete previously read file bytes.</param>
+        /// <param name="buffer">Reusable comparison storage.</param>
+        /// <returns>Whether the file still contains exactly the expected bytes.</returns>
+        private static bool FileMatches(string path, byte[] expected, byte[] buffer)
+        {
+            using var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            return MatchesExpectedBytes(input, expected, buffer);
+        }
+
+        /// <summary>Compares every expected byte from the start of an open file without copying the entire file.</summary>
+        /// <param name="input">The seekable file stream positioned at its start.</param>
+        /// <param name="expected">The complete previously read file bytes.</param>
+        /// <param name="buffer">Nonempty reusable storage when the file is nonempty.</param>
+        /// <returns>Whether the stream ended immediately after the expected bytes.</returns>
+        internal static bool MatchesExpectedBytes(Stream input, byte[] expected, byte[] buffer)
+        {
+            if (input.Length != expected.Length) return false;
+            int offset = 0;
+            while (offset < expected.Length)
+            {
+                int count = input.Read(buffer, 0, Math.Min(buffer.Length, expected.Length - offset));
+                if (count == 0 || !buffer.AsSpan(0, count).SequenceEqual(expected.AsSpan(offset, count))) return false;
+                offset += count;
+            }
+            return input.ReadByte() == -1;
+        }
+
+        /// <summary>Rejects a hidden file or folder even if it has a supported name.</summary>
+        /// <param name="path">The absolute file or directory path.</param>
         private static void CheckVisible(string path)
         {
             if (Path.GetFileName(path).StartsWith(".", StringComparison.Ordinal))
@@ -361,6 +465,8 @@ namespace Geurts.GameForge.Angels.Editor
             catch (DirectoryNotFoundException) { }
         }
 
+        /// <summary>Rejects link and reparse attributes on a selected absolute path and its parents.</summary>
+        /// <param name="path">The absolute path to validate.</param>
         private static void CheckAbsolutePath(string path)
         {
             for (string current = path; !string.IsNullOrEmpty(current); current = Path.GetDirectoryName(current))
@@ -375,6 +481,9 @@ namespace Geurts.GameForge.Angels.Editor
             }
         }
 
+        /// <summary>Creates a contained import directory after rejecting a linked root or a blocking file.</summary>
+        /// <param name="root">The selected Unity project root.</param>
+        /// <param name="relative">The exact project-relative directory.</param>
         private static void EnsureDirectory(string root, string relative)
         {
             CheckAbsolutePath(root);
@@ -384,12 +493,18 @@ namespace Geurts.GameForge.Angels.Editor
         }
 
         // Preserve bytes outside our own section, including BOM and mixed newline conventions.
+        /// <summary>Retains the encoding, preamble and raw bytes needed to edit only the owned text ranges.</summary>
         private sealed class TextFile
         {
             internal byte[] Bytes;
             internal Encoding Encoding;
             internal int Preamble;
             internal string Text;
+            /// <summary>Replaces a character range while copying all other original bytes exactly.</summary>
+            /// <param name="start">The character offset of the managed range.</param>
+            /// <param name="length">The length of that range in characters.</param>
+            /// <param name="replacement">The replacement text in the retained encoding.</param>
+            /// <returns>A new complete byte snapshot.</returns>
             internal byte[] Replace(int start, int length, string replacement)
             {
                 int prefix = Preamble + Encoding.GetByteCount(Text.Substring(0, start));
@@ -403,6 +518,10 @@ namespace Geurts.GameForge.Angels.Editor
             }
         }
 
+        /// <summary>Decodes supported UTF-8 or BOM-marked UTF-16 Markdown and rejects binary or unreadable content.</summary>
+        /// <param name="bytes">The exact source bytes.</param>
+        /// <param name="label">The file role used to identify a validation error.</param>
+        /// <returns>The decoded text and original encoding information.</returns>
         private static TextFile ReadText(byte[] bytes, string label)
         {
             if (bytes.Length >= 4 && ((bytes[0] == 0xff && bytes[1] == 0xfe && bytes[2] == 0 && bytes[3] == 0) ||
@@ -421,6 +540,7 @@ namespace Geurts.GameForge.Angels.Editor
             return new TextFile { Bytes = bytes, Encoding = encoding, Preamble = preamble, Text = text };
         }
 
+        /// <summary>Carries the character range and admitted paths of a managed manifest section.</summary>
         private sealed class Section
         {
             internal int Start;
@@ -429,6 +549,11 @@ namespace Geurts.GameForge.Angels.Editor
             internal string[] Paths = Array.Empty<string>();
         }
 
+        /// <summary>Checks the primary routing block, its exact supported payload and optional target path.</summary>
+        /// <param name="root">The selected Unity project root.</param>
+        /// <param name="text">The decoded routing manifest.</param>
+        /// <param name="checkDocument">Whether to validate the referenced target on disk.</param>
+        /// <returns>The managed block and its single declared route, when present.</returns>
         private static Section ReadSection(string root, string text, bool checkDocument = true)
         {
             var index = FindBlock(text, "GEURTS-GDD-MANIFEST", IndexBegin, IndexEnd);
@@ -454,6 +579,12 @@ namespace Geurts.GameForge.Angels.Editor
             return primary;
         }
 
+        /// <summary>Finds one complete managed marker pair outside Markdown fences and rejects ambiguous copies.</summary>
+        /// <param name="text">The full decoded manifest.</param>
+        /// <param name="token">The marker family used to detect malformed copies.</param>
+        /// <param name="begin">The exact supported opening marker.</param>
+        /// <param name="end">The exact supported closing marker.</param>
+        /// <returns>The managed character range, or an empty range when absent.</returns>
         private static Section FindBlock(string text, string token, string begin, string end)
         {
             int occurrences = Regex.Matches(text, Regex.Escape(token), RegexOptions.IgnoreCase).Count;
@@ -466,6 +597,10 @@ namespace Geurts.GameForge.Angels.Editor
             return new Section { Start = match.Index, Length = match.Length };
         }
 
+        /// <summary>Tracks Markdown fence state up to a potential routing marker.</summary>
+        /// <param name="text">The decoded manifest.</param>
+        /// <param name="position">The exclusive character offset to inspect.</param>
+        /// <returns>Whether the inspected prefix ends within a fence.</returns>
         private static bool IsInsideFence(string text, int position)
         {
             char fence = '\0';
@@ -491,10 +626,23 @@ namespace Geurts.GameForge.Angels.Editor
             PrimaryEnd
         });
 
+        /// <summary>Normalizes newline conventions for exact managed block comparisons.</summary>
+        /// <param name="text">The text to compare.</param>
+        /// <returns>Equivalent text with line-feed separators.</returns>
         private static string NormalizeNewlines(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n');
+        /// <summary>Uses the first authored newline style for managed text inserted into the manifest.</summary>
+        /// <param name="text">The original decoded manifest.</param>
+        /// <returns>Its first newline sequence, or a line feed for single-line content.</returns>
         private static string FindNewline(string text) => Regex.Match(text, "\\r\\n|\\n|\\r") is Match match && match.Success ? match.Value : "\n";
 
         // An adjacent-volume staging file enables atomic promotion. No backup or rollback is performed.
+        /// <summary>Stages owned replacement bytes and promotes them only after an exact destination recheck.</summary>
+        /// <param name="root">The selected Unity root.</param>
+        /// <param name="relative">The reviewed project-relative destination.</param>
+        /// <param name="bytes">The full replacement bytes.</param>
+        /// <param name="expected">The expected existing bytes, or null if the destination must be absent.</param>
+        /// <param name="replace">Optional isolated promotion seam.</param>
+        /// <param name="pause">Optional isolated retry delay seam.</param>
         internal static void AtomicWrite(string root, string relative, byte[] bytes, byte[] expected,
             Action<string, string> replace = null, Action<int> pause = null)
         {
@@ -522,6 +670,7 @@ namespace Geurts.GameForge.Angels.Editor
                 {
                     // Retry only Windows 1175 while both complete files remain. Each retry opens
                     // a fresh expected-byte guard; another writer or changed path stops promotion.
+                    var buffer = new byte[Math.Min(ComparisonBufferBytes, expected.Length)];
                     for (int attempt = 0; ; attempt++)
                     {
                         CheckAbsolutePath(root);
@@ -532,15 +681,7 @@ namespace Geurts.GameForge.Angels.Editor
                             // Disallow in-place writers during the final byte check and replacement.
                             using (var current = new FileStream(destination, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete))
                             {
-                                var actual = new byte[current.Length];
-                                int read = 0;
-                                while (read < actual.Length)
-                                {
-                                    int count = current.Read(actual, read, actual.Length - read);
-                                    if (count == 0) break;
-                                    read += count;
-                                }
-                                if (read != actual.Length || !actual.SequenceEqual(expected))
+                                if (!MatchesExpectedBytes(current, expected, buffer))
                                     throw new InvalidOperationException("The file changed during import: " + relative + ". Its current content was preserved; try again.");
                                 ForgeProjectLayout.SafePath(root, relative);
                                 if (replace == null) File.Replace(temporary, destination, null);

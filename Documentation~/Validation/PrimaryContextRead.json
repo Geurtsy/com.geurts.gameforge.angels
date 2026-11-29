@@ -1,0 +1,27 @@
+{
+  "unityVersion": "6000.6.10f1",
+  "releasedVersion": "0.12.5",
+  "releasedCommit": "1d4937b89fc9aa9a54a762d369b24b2de50568dc",
+  "testedSourceCommit": "601ac83dbfdcff6ea5bfc885fa4422e81ca861fc",
+  "commandmentsVersion": "0.81.50",
+  "commandmentsCommit": "7ab95a1cca47249b0ab37d7af7da1e2a6e3dc669",
+  "comparison": "Rechecks the same two already validated synthetic design files on disk. Replays the released full-array checks and calls the candidate comparison helper with a shared bounded buffer. All comparisons must accept the exact admitted bytes.",
+  "measurement": "Unity ProfilerRecorder GC.Alloc event counts on the Editor main thread. Warmed samples in released/candidate and candidate/released order. Positive allocation control and no saturation.",
+  "removedDuplicateArrayPayloadBytes": 230575,
+  "passesPerSample": 32,
+  "positiveControlEvents": 1,
+  "comparisonBufferBytes": 8192,
+  "initialFileBytes": [
+    1170,
+    237597
+  ],
+  "releasedAllocationEvents": [
+    4480,
+    4480
+  ],
+  "candidateAllocationEvents": [
+    3488,
+    3488
+  ],
+  "scopeLimit": "Includes the two expected-byte rechecks after path resolution. The live full read and exact context identity are covered by functional tests. Event counts are not byte totals. Candidate scratch payload is capped at 8192 bytes; the released duplicate arrays contained exactly the two measured file sizes."
+}

@@ -623,6 +623,63 @@ namespace Geurts.GameForge.Angels.Tests
             else Assert.That(File.ReadAllText(ProjectPath(relative)), Is.EqualTo("keep"));
         }
 
+        /// <summary>Reads the full BOM-marked primary across comparison chunks and preserves exact content identity.</summary>
+        [Test]
+        public void PrimaryContextKeepsFullTextAndDetectsSameSizeTailChanges()
+        {
+            var encoding = GetEncoding("utf16le");
+            const string limitText = "# Primary";
+            string original = limitText + "\r\n" + new string('a', 16384) + "x";
+            string updated = original.Substring(0, original.Length - 1) + "y";
+            File.WriteAllBytes(_source, Encode(encoding, original));
+            string primary = BuildForgeGameDesign.Import(_root, _source);
+            var first = BuildForgeGameDesign.ReadPrimaryContext(_root, 256 * 1024);
+            Assert.That(first.Path, Is.EqualTo(primary));
+            Assert.That(first.Text, Is.EqualTo(original));
+
+            string destination = ProjectPath(primary);
+            DateTime timestamp = File.GetLastWriteTimeUtc(destination);
+            WriteProject(primary, Encode(encoding, updated));
+            File.SetLastWriteTimeUtc(destination, timestamp);
+
+            var second = BuildForgeGameDesign.ReadPrimaryContext(_root, 256 * 1024);
+            Assert.That(second.Text, Is.EqualTo(updated));
+            Assert.That(second.Identity, Is.Not.EqualTo(first.Identity));
+            Assert.That(second.ManifestText, Is.EqualTo(first.ManifestText));
+            Assert.That(File.ReadAllBytes(destination), Is.EqualTo(Encode(encoding, updated)));
+        }
+
+        /// <summary>Rejects an over-limit open file at either of the two permitted naming-context paths.</summary>
+        /// <param name="manifest">Whether to make the routing manifest oversized instead of the primary document.</param>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PrimaryContextRejectsOversizedAdmittedFile(bool manifest)
+        {
+            string primary = BuildForgeGameDesign.Import(_root, _source);
+            string selected = manifest ? BuildForgeGameDesign.ManifestPath : primary;
+            using (var file = File.OpenWrite(ProjectPath(selected))) file.SetLength(256 * 1024 + 1);
+            var error = Assert.Throws<InvalidOperationException>(() => BuildForgeGameDesign.ReadPrimaryContext(_root, 256 * 1024));
+            Assert.That(error.Message, Does.Contain(manifest ? "manifest exceeds" : "primary Game Design Document exceeds").And.Contain("256 KiB"));
+        }
+
+        /// <summary>Rejects length and final-byte mismatches while reusing the same comparison buffer.</summary>
+        [Test]
+        public void ChunkComparisonChecksLastByteAndLength()
+        {
+            var expected = new byte[8192 * 2 + 3];
+            new Random(608).NextBytes(expected);
+            var buffer = new byte[8192];
+            using (var exact = new MemoryStream(expected, false))
+                Assert.That(BuildForgeGameDesign.MatchesExpectedBytes(exact, expected, buffer), Is.True);
+
+            var changed = (byte[])expected.Clone();
+            changed[changed.Length - 1] ^= 1;
+            using (var edited = new MemoryStream(changed, false))
+                Assert.That(BuildForgeGameDesign.MatchesExpectedBytes(edited, expected, buffer), Is.False);
+            using (var shorter = new MemoryStream(expected, 0, expected.Length - 1, false))
+                Assert.That(BuildForgeGameDesign.MatchesExpectedBytes(shorter, expected, buffer), Is.False);
+        }
+
         /// <summary>Checks the expected raw bytes immediately before promotion and preserves a concurrently edited manifest.</summary>
         [Test]
         public void AtomicPromotionRejectsConcurrentManifestEdits()
@@ -666,12 +723,23 @@ namespace Geurts.GameForge.Angels.Tests
             }
         }
 
+        /// <summary>Creates a Windows reparse-point fixture for the path rejection tests.</summary>
+        /// <param name="link">The owned link path.</param>
+        /// <param name="target">The test-owned target.</param>
+        /// <param name="flags">The link-type and creation flags.</param>
+        /// <returns>Whether Windows created the requested link.</returns>
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "CreateSymbolicLinkW")]
         [return: MarshalAs(UnmanagedType.I1)]
         private static extern bool CreateSymbolicLink(string link, string target, int flags);
 
+        /// <summary>Resolves a fixture-relative path against the disposable Unity project.</summary>
+        /// <param name="relative">The slash-delimited fixture path.</param>
+        /// <returns>The absolute fixture path.</returns>
         private string ProjectPath(string relative) => Path.Combine(_root, relative.Replace('/', Path.DirectorySeparatorChar));
 
+        /// <summary>Creates the owned parent directory and writes exact test bytes.</summary>
+        /// <param name="relative">The fixture-relative destination.</param>
+        /// <param name="bytes">The exact fixture payload.</param>
         private void WriteProject(string relative, byte[] bytes)
         {
             string path = ProjectPath(relative);
@@ -679,6 +747,10 @@ namespace Geurts.GameForge.Angels.Tests
             File.WriteAllBytes(path, bytes);
         }
 
+        /// <summary>Creates a source document outside the disposable Unity root.</summary>
+        /// <param name="name">The explicit fixture filename.</param>
+        /// <param name="bytes">Its exact raw bytes.</param>
+        /// <returns>The absolute external fixture source path.</returns>
         private string NewSource(string name, byte[] bytes)
         {
             string path = Path.Combine(_fixture, name);
@@ -686,6 +758,9 @@ namespace Geurts.GameForge.Angels.Tests
             return path;
         }
 
+        /// <summary>Selects the strict encoding and preamble used by the test format.</summary>
+        /// <param name="format">The fixture encoding name.</param>
+        /// <returns>The encoding for the fixture document.</returns>
         private static Encoding GetEncoding(string format)
         {
             switch (format)
@@ -697,6 +772,10 @@ namespace Geurts.GameForge.Angels.Tests
             }
         }
 
+        /// <summary>Encodes the fixture text with its complete original-format preamble.</summary>
+        /// <param name="encoding">The test format.</param>
+        /// <param name="text">The already formatted fixture text.</param>
+        /// <returns>The encoded file bytes.</returns>
         private static byte[] Encode(Encoding encoding, string text) => encoding.GetPreamble().Concat(encoding.GetBytes(text)).ToArray();
     }
 }
