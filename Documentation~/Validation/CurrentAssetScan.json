@@ -1,0 +1,24 @@
+{
+  "unityVersion": "6000.6.10f1",
+  "releasedVersion": "0.12.3",
+  "releasedCommit": "cae18f7693575e91741e88514e5cf38c622b3943",
+  "testedSourceCommit": "9f1d138bfb0e0b8aea3f92a9052fbbfe7cddf1fe",
+  "workload": "Warmed read-only scan with real Unity asset paths: 48 candidate text assets, 12 saved folder exclusions, 12 individual exclusions and 24 admitted assets.",
+  "comparison": "Replays the exact 0.12.3 scan expression and its live eligibility predicate over the same ordered GUID input used by CollectCurrentAssets. Both return the identical ordered set of 24 expected GUIDs.",
+  "measurement": "Unity ProfilerRecorder GC.Alloc current-thread event count. Two 16-scan samples per implementation, run released/candidate and candidate/released after warmup. One positive allocation control with no recorder saturation.",
+  "candidateCount": 48,
+  "exclusions": 24,
+  "folderExclusions": 12,
+  "eligibleCount": 24,
+  "passesPerSample": 16,
+  "positiveControlEvents": 1,
+  "releasedAllocationEvents": [
+    37024,
+    37024
+  ],
+  "candidateAllocationEvents": [
+    11552,
+    11552
+  ],
+  "scopeLimit": "Managed allocations within the scan helper. The measurement excludes asset discovery, interactive confirmation, later guards, asset moves, import timing and external naming requests."
+}

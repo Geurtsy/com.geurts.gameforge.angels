@@ -1,17 +1,17 @@
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.3",
+  "packageVersion": "0.12.4",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "3de1b36ef35c006c4a8caf1921c573602eab21fe",
-  "commandmentsVersion": "0.81.34",
-  "commandmentsCommit": "5fc85a93d6d1aaa2cddfe17c01eb009c5aab9ddc",
+  "testedSourceCommit": "9f1d138bfb0e0b8aea3f92a9052fbbfe7cddf1fe",
+  "commandmentsVersion": "0.81.45",
+  "commandmentsCommit": "4d5161adc348dd70faab7ebb1e6e743d488cddab",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.angels",
-      "version": "0.12.3",
+      "version": "0.12.4",
       "source": "git",
-      "commit": "3de1b36ef35c006c4a8caf1921c573602eab21fe",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#3de1b36ef35c006c4a8caf1921c573602eab21fe"
+      "commit": "9f1d138bfb0e0b8aea3f92a9052fbbfe7cddf1fe",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#9f1d138bfb0e0b8aea3f92a9052fbbfe7cddf1fe"
     },
     {
       "packageId": "com.geurts.gameforge.god",
@@ -28,7 +28,7 @@
       "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
     }
   ],
-  "passed": 20,
+  "passed": 19,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
@@ -37,20 +37,19 @@
     "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.NonCodeTypesAndOccupiedDestinationsStayVisibleWithoutWrites",
     "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.PreviewIsReadOnlyAndApplyRetainsGuidAndMeta",
     "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.SourceDriftIsBlockedWithoutMoving",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexCollisionsAllocateVersionNumbers",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.DuplicatesAcrossBatchBoundaryNeverSelectAWinner",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ExistingAssetAndReimportStayInPlace",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.GuidanceDriftPausesNewImports",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MovingAssetCancelsItsCodexRequest",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NewImportAutomaticallyMovesAndRetainsGuidAndMeta",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NormalizationCollisionsNeverChooseAWinner",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.OccupiedDestinationIsNeverOverwritten",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.OffByDefaultDoesNotMoveOrQueueImports",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.PendingImportsSurviveReloadAndDoNotLoop",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.PrefabReferenceStillResolvesAfterAutomaticMoves",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.SameNameNewImportsAreAllSkipped",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.SubfolderOptionControlsImportScope",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.UserMoveIntoSourceIsQueued",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentDuplicateNumbersRetainOriginalAndRepeatScanNames",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentRenameCancellationDropsLateReply",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentReorganisationPreservesAuthoredDomains",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentReorganisationRetainsNamesAndHasIndependentProgress",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanNamesLargeAssetAndDetectsTailDrift",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanPreservesAdditionalScriptFormats(\".lua\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanPreservesAdditionalScriptFormats(\".py\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanPreservesAdditionalScriptFormats(\".ps1\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanRenamesInPlaceAndMeasuresCompletion",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanRetainsOrderAndExclusionIdentity",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanStreamsBeyondImportQueueLimit",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.IgnoreApiPersistsDetachedAssetIdentities",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.IgnoreIdentitiesFollowMovesAndRespectFolderBoundaries",
     "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
   ],
   "examplesCompiled": true,
@@ -70,10 +69,10 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "3de1b36ef35c006c4a8caf1921c573602eab21fe",
+    "testedSourceCommit": "9f1d138bfb0e0b8aea3f92a9052fbbfe7cddf1fe",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1843,
+    "verifiedInputCount": 1841,
     "sourceCount": 1471,
     "assemblies": [
       {
@@ -326,15 +325,8 @@
         "diagnostics": 0
       },
       {
-        "assembly": "Assembly-CSharp",
-        "sourceCount": 1,
-        "ownerSources": [],
-        "nativeWarningOverridesOmitted": [],
-        "diagnostics": 0
-      },
-      {
         "assembly": "Geurts.GameForge.Angels.Editor.Tests",
-        "sourceCount": 21,
+        "sourceCount": 22,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -366,27 +358,37 @@
     ]
   },
   "publicationReady": true,
-  "scope": "Disposable Windows batch-mode Editor. Exercises default-off, deferred imports, scoped processing, reload recovery, collisions across batch boundaries, GUID/meta preservation, affected Codex naming behavior with controlled replies, drift and the organization recipe. Local licensed tools remain in the fixture.",
-  "importPathBenchmark": {
-    "source": "Documentation~/Validation/ImportPathPlanning.json",
-    "scope": "Resolution and ordinal sorting of 64 real imported GUIDs and selection of the same 32-asset prefix. Includes no hashing, asset moves, import setup, full batch time or player performance.",
-    "medianMicrosecondsPerPass": {
-      "before": 397.095,
-      "after": 122.316
-    },
-    "allocationPasses": 16,
-    "baselineAllocationEvents": 3840,
-    "candidateAllocationEvents": 1296
-  },
-  "declarationCoverage": {
-    "files": [
-      "Editor/AngelsAutoSort.cs",
-      "Tests/Editor/AngelsAutoSortTests.cs"
+  "currentAssetsScan": {
+    "unityVersion": "6000.6.10f1",
+    "releasedVersion": "0.12.3",
+    "releasedCommit": "cae18f7693575e91741e88514e5cf38c622b3943",
+    "testedSourceCommit": "9f1d138bfb0e0b8aea3f92a9052fbbfe7cddf1fe",
+    "workload": "Warmed read-only scan with real Unity asset paths: 48 candidate text assets, 12 saved folder exclusions, 12 individual exclusions and 24 admitted assets.",
+    "comparison": "Replays the exact 0.12.3 scan expression and its live eligibility predicate over the same ordered GUID input used by CollectCurrentAssets. Both return the identical ordered set of 24 expected GUIDs.",
+    "measurement": "Unity ProfilerRecorder GC.Alloc current-thread event count. Two 16-scan samples per implementation, run released/candidate and candidate/released after warmup. One positive allocation control with no recorder saturation.",
+    "candidateCount": 48,
+    "exclusions": 24,
+    "folderExclusions": 12,
+    "eligibleCount": 24,
+    "passesPerSample": 16,
+    "positiveControlEvents": 1,
+    "releasedAllocationEvents": [
+      37024,
+      37024
     ],
-    "existingDeclarationsDocumented": 59,
-    "missingSummaries": 0
+    "candidateAllocationEvents": [
+      11552,
+      11552
+    ],
+    "scopeLimit": "Managed allocations within the scan helper. The measurement excludes asset discovery, interactive confirmation, later guards, asset moves, import timing and external naming requests."
   },
+  "codeSummaryAudit": {
+    "closed": 44,
+    "remainingAngelsSummaries": 294,
+    "scope": "First-party Editor and Tests files using Windows Editor defines."
+  },
+  "scope": "Disposable Windows batch-mode Editor. Exercises current-assets rename and reorganise, moved and recursive exclusions, stable order, large and protected inputs, GUID/meta preservation, late cancellation, duplicate names and the supported asset organization recipe. The fixture retains licensed dependency sources locally.",
   "unverified": [
-    "Interactive Windows file-picker acceptance, physical input and live consumer installation were outside this validation. Historical results retain their original scope."
+    "Interactive Windows dialogs, external Codex/audio requests and live consumer installation were outside this validation."
   ]
 }

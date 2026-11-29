@@ -68,7 +68,7 @@ See [the setup-first workflow, data sharing and safeguards](../README.md#automat
 
 ## Current-assets scan cost
 
-Explicit current-assets scans resolve each candidate and saved exclusion GUID once for the read-only review. The scan preserves ordinal path order, exact individual-file exclusions and recursive folder exclusions. Working batches recheck live paths, exclusions and consent before applying changes.
+Explicit current-assets scans resolve each candidate and saved exclusion GUID once for the read-only review. The scan preserves ordinal path order, exact individual-file exclusions and recursive folder exclusions. Working batches recheck live paths, exclusions and consent before applying changes. See the [scan-cost record](Validation/CurrentAssetScan.json).
 
 ## Duplicate names
 
