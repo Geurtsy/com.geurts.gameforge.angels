@@ -1,0 +1,27 @@
+{
+  "baselineSourceCommit": "25f51a86e4667cc8518728401b190df9d5e33a50",
+  "testedSourceCommit": "3de1b36ef35c006c4a8caf1921c573602eab21fe",
+  "assets": 64,
+  "batchSize": 32,
+  "controlEvents": 1,
+  "recorderCapacity": 262144,
+  "allocationPasses": 16,
+  "timingPasses": 64,
+  "beforeEvents": 3840,
+  "afterEvents": 1296,
+  "frequency": 10000000,
+  "beforeTicks": [
+    254141,
+    285881,
+    286393,
+    223102,
+    232737
+  ],
+  "afterTicks": [
+    74506,
+    90422,
+    89893,
+    72652,
+    78282
+  ]
+}

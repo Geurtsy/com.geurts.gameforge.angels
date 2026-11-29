@@ -1,24 +1,24 @@
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.2",
+  "packageVersion": "0.12.3",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "c101aba2a0fceec9a3892898b4068b43893a7e8a",
-  "commandmentsVersion": "0.81.21",
-  "commandmentsCommit": "86115001ef0bd7f9ce5c57ccda16e699b25c6cb8",
+  "testedSourceCommit": "3de1b36ef35c006c4a8caf1921c573602eab21fe",
+  "commandmentsVersion": "0.81.34",
+  "commandmentsCommit": "5fc85a93d6d1aaa2cddfe17c01eb009c5aab9ddc",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.angels",
-      "version": "0.12.2",
+      "version": "0.12.3",
       "source": "git",
-      "commit": "c101aba2a0fceec9a3892898b4068b43893a7e8a",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#c101aba2a0fceec9a3892898b4068b43893a7e8a"
+      "commit": "3de1b36ef35c006c4a8caf1921c573602eab21fe",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#3de1b36ef35c006c4a8caf1921c573602eab21fe"
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.2",
+      "version": "0.48.6",
       "source": "git",
-      "commit": "4af362a990f66b431184805f4e3715afa6b32ea6",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#4af362a990f66b431184805f4e3715afa6b32ea6"
+      "commit": "b0511f09c7a174bd1ab3344a95ece52ab4df9047",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b0511f09c7a174bd1ab3344a95ece52ab4df9047"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -28,30 +28,29 @@
       "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
     }
   ],
-  "passed": 21,
+  "passed": 20,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.CancelAndConcurrentTargetEditCauseNoReplacement",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.CompleteProjectRelocationKeepsRoutingReady",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.ConcurrentGuidanceEditCausesNoGuideReplacement",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.ExactHistoricalPortableBlockUpgradesAndPreservesSurroundings",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.ExactLegacyGeneratedGuideMigratesWithoutAbsolutePath",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.HistoricalSelectedGuideMigratesToDirectSingleEntry",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.InvalidUtf8AndDirectoryTargetArePreserved",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"<!-- GEURTS-CODEX-ROOT:BEGIN version=\\\"9.0.0\\\" -->\\nChanged\\n<!-- GEURTS-CODEX-ROOT:END -->\")",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"<!-- GEURTS-CODEX-ROOT:BEGIN version=\\\"1.0.0\\\" -->\")",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"Read C:/Old/GeurtsGameForgeCommandments/AI_READ_FIRST.md\")",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"Read C:/Old/GeurtsGameForgeCommandments/AGENTS.md\")",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MissingDocumentationAndMissingGuideRemainSeparateStates",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.SuffixInstructionsOutsideManagedBlockRemainByteIdentical",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.UserBytesAndBomSurviveInstallAndIdempotentRepeat(\"\\r\\n\")",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.UserBytesAndBomSurviveInstallAndIdempotentRepeat(\"\\n\")",
     "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.CancelDefaultLeavesAllSourcesAndPartialCancellationReportsCompletedMoves",
     "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.GuidanceChangedDuringReviewBlocksEveryMove",
     "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.NonCodeTypesAndOccupiedDestinationsStayVisibleWithoutWrites",
     "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.PreviewIsReadOnlyAndApplyRetainsGuidAndMeta",
     "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.SourceDriftIsBlockedWithoutMoving",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexCollisionsAllocateVersionNumbers",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.DuplicatesAcrossBatchBoundaryNeverSelectAWinner",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ExistingAssetAndReimportStayInPlace",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.GuidanceDriftPausesNewImports",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MovingAssetCancelsItsCodexRequest",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NewImportAutomaticallyMovesAndRetainsGuidAndMeta",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NormalizationCollisionsNeverChooseAWinner",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.OccupiedDestinationIsNeverOverwritten",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.OffByDefaultDoesNotMoveOrQueueImports",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.PendingImportsSurviveReloadAndDoNotLoop",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.PrefabReferenceStillResolvesAfterAutomaticMoves",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.SameNameNewImportsAreAllSkipped",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.SubfolderOptionControlsImportScope",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.UserMoveIntoSourceIsQueued",
     "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
   ],
   "examplesCompiled": true,
@@ -71,11 +70,11 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "c101aba2a0fceec9a3892898b4068b43893a7e8a",
+    "testedSourceCommit": "3de1b36ef35c006c4a8caf1921c573602eab21fe",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1840,
-    "sourceCount": 1470,
+    "verifiedInputCount": 1843,
+    "sourceCount": 1471,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -327,6 +326,13 @@
         "diagnostics": 0
       },
       {
+        "assembly": "Assembly-CSharp",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
         "assembly": "Geurts.GameForge.Angels.Editor.Tests",
         "sourceCount": 21,
         "ownerSources": [
@@ -360,7 +366,26 @@
     ]
   },
   "publicationReady": true,
-  "scope": "Disposable Windows batch-mode Editor. Exercises the portable guide, reviewed first-party asset movement, GUID/meta preservation, cancel and changed-input refusal, semantic placement and supported organization recipe. The fixture retains local licensed Odin Inspector and Quantum Console.",
+  "scope": "Disposable Windows batch-mode Editor. Exercises default-off, deferred imports, scoped processing, reload recovery, collisions across batch boundaries, GUID/meta preservation, affected Codex naming behavior with controlled replies, drift and the organization recipe. Local licensed tools remain in the fixture.",
+  "importPathBenchmark": {
+    "source": "Documentation~/Validation/ImportPathPlanning.json",
+    "scope": "Resolution and ordinal sorting of 64 real imported GUIDs and selection of the same 32-asset prefix. Includes no hashing, asset moves, import setup, full batch time or player performance.",
+    "medianMicrosecondsPerPass": {
+      "before": 397.095,
+      "after": 122.316
+    },
+    "allocationPasses": 16,
+    "baselineAllocationEvents": 3840,
+    "candidateAllocationEvents": 1296
+  },
+  "declarationCoverage": {
+    "files": [
+      "Editor/AngelsAutoSort.cs",
+      "Tests/Editor/AngelsAutoSortTests.cs"
+    ],
+    "existingDeclarationsDocumented": 59,
+    "missingSummaries": 0
+  },
   "unverified": [
     "Interactive Windows file-picker acceptance, physical input and live consumer installation were outside this validation. Historical results retain their original scope."
   ]

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.3
+
+- Reuse paths for each pending asset throughout import planning and avoid temporary source-prefix strings.
+- Keep every colliding import at its original path across processing batches.
+- Document the automatic import lifecycle and its policy, history and scheduling helpers.
+
 ## 0.12.2
 
 - Verify Git-resolved Windows Editor tests and the supported examples on Unity 6000.6.10f1. Bind evidence to exact Git source, compiler output and executable results.
