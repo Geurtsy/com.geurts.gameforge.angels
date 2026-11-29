@@ -64,20 +64,26 @@ namespace Geurts.GameForge.Angels.Tests
             AngelsAssetBatch.Cancel(); CleanupNamingContext();
             Restore(_settingsPath, _oldSettings); Restore(_cachePath, _oldCache); BrickHost.Initialize();
         }
+        /// <summary>Restores the original fixture file bytes or removes a file created by the test.</summary>
         private static void Restore(string path, byte[] bytes) { if (bytes != null) File.WriteAllBytes(path, bytes); else if (File.Exists(path)) File.Delete(path); }
+        /// <summary>Creates an owned test folder after ensuring its parent exists.</summary>
         private static void CreateFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path)) return;
             string parent = path.Substring(0, path.LastIndexOf('/')); CreateFolder(parent);
             Assert.That(AssetDatabase.GUIDToAssetPath(AssetDatabase.CreateFolder(parent, Path.GetFileName(path))), Is.EqualTo(path));
         }
+        /// <summary>Accepts and dismisses the owner confirmation through the fixture hook.</summary>
         private static void Accept(AngelsConfirmation window) { typeof(AngelsConfirmation).GetField("_confirmed", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, true); window.DismissForTests(); }
+        /// <summary>Creates a disposable material in the selected fixture directory and tracks its GUID.</summary>
         private string Material(string directory = null, string name = null)
         {
             string path = (directory ?? _source) + "/" + (name ?? "MAT_AutoSort_" + _suffix) + ".mat";
             AssetDatabase.CreateAsset(new Material(Shader.Find("Hidden/InternalErrorShader")), path); AssetDatabase.SaveAssets(); Track(path); return path;
         }
+        /// <summary>Records the imported GUID for cleanup even if the asset moves.</summary>
         private void Track(string path) { string guid = AssetDatabase.AssetPathToGUID(path); Assert.That(guid, Has.Length.EqualTo(32)); _guids.Add(guid); }
+        /// <summary>Enables reviewed automatic sorting for the fixture scope.</summary>
         private void Enable(bool recursive = true) => Assert.That(AngelsAutoSort.Enable(_source, recursive, true, true), Is.True);
 
         /// <summary>Imports remain unchanged while the saved policy is off.</summary>
@@ -183,6 +189,26 @@ namespace Geurts.GameForge.Angels.Tests
             CreateFolder(_source + "/A"); CreateFolder(_source + "/B"); Enable();
             string one = Material(_source + "/A"), two = Material(_source + "/B"); AngelsAutoSort.ProcessPending();
             Assert.That(File.Exists(one) && File.Exists(two), Is.True); Assert.That(AngelsAutoSort.Inspect().RecentResults.Count(result => result.Contains("collide")), Is.EqualTo(2));
+        }
+
+        /// <summary>Settles both colliding sources together even when their ordinal positions span separate batches.</summary>
+        [Test] public void DuplicatesAcrossBatchBoundaryNeverSelectAWinner()
+        {
+            string firstFolder = _source + "/A", middleFolder = _source + "/Middle", lastFolder = _source + "/Z";
+            CreateFolder(firstFolder); CreateFolder(middleFolder); CreateFolder(lastFolder);
+            Enable();
+            string first = Material(firstFolder), last = Material(lastFolder);
+            string firstGuid = AssetDatabase.AssetPathToGUID(first), lastGuid = AssetDatabase.AssetPathToGUID(last);
+            for (int index = 0; index < 31; index++) Material(middleFolder, "MAT_AutoSort_" + _suffix + "_" + index.ToString("D2"));
+
+            Assert.That(AngelsAutoSort.Inspect().Pending, Is.EqualTo(33));
+            AngelsAutoSort.ProcessPending();
+            AngelsAutoSort.ProcessPending();
+
+            Assert.That(AngelsAutoSort.Inspect().Pending, Is.Zero, Status());
+            Assert.That(AssetDatabase.GUIDToAssetPath(firstGuid), Is.EqualTo(first));
+            Assert.That(AssetDatabase.GUIDToAssetPath(lastGuid), Is.EqualTo(last));
+            Assert.That(AngelsAutoSort.Inspect().RecentResults.Count(result => result.Contains("collide")), Is.EqualTo(2));
         }
         /// <summary>Occupied destinations are preserved byte-for-byte and the new source remains in place.</summary>
         [Test] public void OccupiedDestinationIsNeverOverwritten()
@@ -308,9 +334,13 @@ namespace Geurts.GameForge.Angels.Tests
             finally { window.Close(); }
         }
 
+        /// <summary>Creates the naming policy used by the filename test fixtures.</summary>
         private AngelsRenameRules Rules() => new AngelsRenameRules { Category = "Environment", Images = ANGELS_IMAGE_PURPOSE.TEXTURE_OR_SPRITE };
+        /// <summary>Enables reviewed automatic naming for the fixture scope.</summary>
         private void EnableNaming(bool recursive = true) => Assert.That(AngelsAutoRename.Enable(_source, recursive, Rules(), true, true), Is.True);
+        /// <summary>Builds the expected standardized material name for this fixture.</summary>
         private string NamedTarget(string source) => Path.GetDirectoryName(source).Replace('\\', '/') + "/MAT_Environment_BrickWall" + _suffix + ".mat";
+        /// <summary>Creates a material whose unformatted name exercises automatic naming.</summary>
         private string RawMaterial(string directory = null) => Material(directory, "brick wall " + _suffix);
 
         /// <summary>Default-off naming, cancelled consent, category validation and lookup acknowledgements never rename existing content.</summary>
@@ -489,6 +519,7 @@ namespace Geurts.GameForge.Angels.Tests
             }
             finally { window.Close(); }
         }
+        /// <summary>Includes naming status and recent outcomes in assertion diagnostics.</summary>
         private static string NamingStatus() { var state = AngelsAutoRename.Inspect(); return state.Detail + "\n" + string.Join("\n", state.RecentResults); }
 
         /// <summary>Persisted option drift is rejected across reload, and disabling another option cannot approve unreviewed naming rules.</summary>
@@ -568,7 +599,9 @@ namespace Geurts.GameForge.Angels.Tests
             AngelsAutoSort.ProcessPending(); Assert.That(File.Exists(nested), Is.True); Assert.That(File.Exists(target), Is.False); Assert.That(NamingStatus(), Does.Contain("UserChoice"));
         }
 
+        /// <summary>Includes sorting status and recent outcomes in assertion diagnostics.</summary>
         private static string Status() { var state = AngelsAutoSort.Inspect(); return state.Detail + "\n" + string.Join("\n", state.RecentResults); }
+        /// <summary>Delegates the legacy screenshot capture for the existing window fixture.</summary>
         private static void Capture(EditorWindow window, int width, string position)
         {
             string output = Environment.GetEnvironmentVariable("GGF_ANGELS_RENDER"); if (string.IsNullOrEmpty(output)) return;

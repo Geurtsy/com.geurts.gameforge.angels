@@ -97,7 +97,7 @@ Portable onboarding: use the explicit **Install portable project-root AGENTS.md*
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.2",
+  "packageVersion": "0.12.3",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.0",
     "com.unity.modules.audio": "1.0.0",
@@ -120,5 +120,7 @@ Portable onboarding: use the explicit **Install portable project-root AGENTS.md*
 Optional numbered names use `_0`, `_1`, `_2` onward, without leading zeros. Reviewed semantic/folder changes preserve the numeric value; a reviewed legacy `_007` becomes `_7`. Collision allocation starts at zero and retains its 16384-candidate bound. Update local Commandments to 0.59.0 and review naming enablement again; old automatic consent pauses. Existing assets are not migrated on package installation or startup. Explicit current-assets scans remain separately reviewed and preserve GUIDs, metadata and prefab references.
 
 Use [practical game integration](Documentation~/GameIntegration.md) for setup, use, failure handling and cleanup.
+
+Angels resolves pending asset paths once per planning pass and checks collisions across the full pending queue. When two assets target the same destination, both remain at their original paths, including across processing batches.
 
 The [current validation record](Documentation~/AIUsabilityValidation.json) records the Git-resolved Windows Editor tests, compiler qualification and verification limits for this Editor-only package.

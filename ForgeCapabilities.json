@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.2",
+  "packageVersion": "0.12.3",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -328,7 +328,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Windows Editor tests for reviewed asset organization and portable guide preservation with Git-resolved Angels, plus compilation of its supported examples.",
+    "scope": "Git-resolved Unity 6000.6.10f1 Editor import, collision and integration recipe checks, pending-path allocation measurements and compiler qualification.",
     "unverified": [
       "Interactive Windows picker, physical input and live consumer installation in this validation."
     ]
