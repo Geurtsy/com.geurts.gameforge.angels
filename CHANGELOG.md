@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.2
+
+- Verify Git-resolved Windows Editor tests and the supported examples on Unity 6000.6.10f1. Bind evidence to exact Git source, compiler output and executable results.
+- Route current Editor validation to the owning evidence. Keep earlier picker results under their published versions.
+
 ## 0.12.1
 
 - Support the schema-4 Commandments portable-root template and preserve existing project instructions when the optional separate guide action is used.

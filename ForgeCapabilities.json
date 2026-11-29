@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.1",
+  "packageVersion": "0.12.2",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -327,12 +327,10 @@
     }
   ],
   "validation": {
-    "unityVersion": "6000.6.3f1",
-    "scope": "Fourteen focused native EditMode cases in Unity 6000.6.3f1 on an unselected private Windows desktop: actual production picker multiple/single-file acceptance and cancellation with Unicode/spaced paths, native filter/options, queue deduplication and invalid-batch preservation, existing batch/primary/idempotence/overwrite-cancel/deferred-action checks, and the literal public integration recipe. No user mouse/keyboard input, desktop switch or live project changes. Both owning assemblies and literal supported examples passed strict copied native compiler qualification with zero diagnostics.",
+    "unityVersion": "6000.6.10f1",
+    "scope": "Windows Editor tests for reviewed asset organization and portable guide preservation with Git-resolved Angels, plus compilation of its supported examples.",
     "unverified": [
-      "No physical keyboard/mouse or live consumer installation. Native acceptance uses owned dialog commands on an unselected private desktop.",
-      "No new runtime/player/backend, account, audio API or native Steam acceptance.",
-      "Visual checks are not required or performed on this final candidate under Commandments 0.73.1 / Automation 0.14.0."
+      "Interactive Windows picker, physical input and live consumer installation in this validation."
     ]
   }
 }

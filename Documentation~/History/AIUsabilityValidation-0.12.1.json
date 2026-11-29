@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.angels",
+  "packageVersion": "0.12.1",
+  "publicationReady": true,
+  "recordedUtc": "2026-11-11T14:17:25.302894+00:00",
+  "unityVersion": "6000.6.3f1",
+  "documentationAuthorityCommit": "9c603ada1bead4ba0731450c0825bc1e8327592e",
+  "testedSourceCommit": "088893f37eea613b27ec46a7b1b9cfc557124148",
+  "testedPackageSources": {
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a2686868f42a92cec06223607d7f543771cb012f",
+    "com.geurts.gameforge.compatibility": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#972f0fae8db2033b3d5bfd561ce9a0276a327c83",
+    "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#088893f37eea613b27ec46a7b1b9cfc557124148"
+  },
+  "passed": 15,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.CancelAndConcurrentTargetEditCauseNoReplacement",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.CompleteProjectRelocationKeepsRoutingReady",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.ConcurrentGuidanceEditCausesNoGuideReplacement",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.ExactHistoricalPortableBlockUpgradesAndPreservesSurroundings",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.ExactLegacyGeneratedGuideMigratesWithoutAbsolutePath",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.HistoricalSelectedGuideMigratesToDirectSingleEntry",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.InvalidUtf8AndDirectoryTargetArePreserved",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"<!-- GEURTS-CODEX-ROOT:BEGIN version=\\\"9.0.0\\\" -->\\nChanged\\n<!-- GEURTS-CODEX-ROOT:END -->\")",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"<!-- GEURTS-CODEX-ROOT:BEGIN version=\\\"1.0.0\\\" -->\")",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"Read C:/Old/GeurtsGameForgeCommandments/AI_READ_FIRST.md\")",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"Read C:/Old/GeurtsGameForgeCommandments/AGENTS.md\")",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MissingDocumentationAndMissingGuideRemainSeparateStates",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.SuffixInstructionsOutsideManagedBlockRemainByteIdentical",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.UserBytesAndBomSurviveInstallAndIdempotentRepeat(\"\\r\\n\")",
+    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.UserBytesAndBomSurviveInstallAndIdempotentRepeat(\"\\n\")"
+  ],
+  "examplesCompiled": true,
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "failed": 0,
+      "skipped": 0,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
+      ]
+    }
+  ],
+  "compilerQualification": {
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "assemblies": 34,
+    "inputs": 1913,
+    "inputsUnchanged": true,
+    "diagnosticPolicyCopiesUnchanged": true,
+    "diagnostics": 0,
+    "scope": "Every discovered source-bearing native library compiler response, with default warning diagnostics and warnings-as-errors in private response copies. No native inputs or policies changed.",
+    "inputObservation": "file-size-and-mtime; no content-hash validation",
+    "owningCSharpSourceFingerprint": "22ce0ce084c74182015f431cb8390cb7dc1c0f17bb645722fbdd23a75cf9c5d7"
+  },
+  "visualChecks": {
+    "required": false,
+    "performed": false,
+    "policy": "Current Commandments prohibit visual checks."
+  },
+  "testScope": "Focused native root installation and portable guide checks, including the actual pushed exact-commit archive, schema-3 preservation, BOM/newline preservation, idempotence, relocation, cancellation and concurrent changes. Native acquisition passed. Unchanged unrelated workflows were not broadly rerun.",
+  "unverified": [
+    "Live consumer installation remains manual; no user project or installed Forge package was updated.",
+    "Other Editors, operating systems and unrelated gameplay/native services were not tested by this change."
+  ],
+  "sourceFingerprint": "22ce0ce084c74182015f431cb8390cb7dc1c0f17bb645722fbdd23a75cf9c5d7",
+  "integrationRecipeEvidenceReuse": {
+    "reason": "The asset-organization recipe and its implementation were unchanged; existing source-matched 0.12.0 recipe evidence is retained. Supported recipe API examples compiled in the current fixture. The separate internal-access recipe test was not rerun.",
+    "previousRecord": "Validation/RootAgentInstall/previous-validation.json"
+  }
+}
