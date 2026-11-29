@@ -23,8 +23,10 @@ namespace Geurts.GameForge.Examples.Tests
             var scenes = EditorSceneManager.GetSceneManagerSetup();
             var fixtureScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             string scenePath = "Assets/_Project/Scenes/Test/SCN_Recipe_Organization" + suffix + ".unity";
-            EditorSceneManager.SaveScene(fixtureScene, scenePath);
-            System.IO.Directory.CreateDirectory("Assets/_Project/Materials"); AssetDatabase.Refresh();
+            Directory.CreateDirectory(Path.GetDirectoryName(scenePath));
+            Directory.CreateDirectory("Assets/_Project/Materials");
+            AssetDatabase.Refresh();
+            Assert.That(EditorSceneManager.SaveScene(fixtureScene, scenePath), Is.True, scenePath);
             AssetDatabase.CreateFolder("Assets", folder.Substring(7));
             AssetDatabase.CreateAsset(new Material(Shader.Find("Hidden/InternalErrorShader")), source);
             string destination = null;

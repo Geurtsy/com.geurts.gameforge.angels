@@ -97,7 +97,7 @@ Portable onboarding: use the explicit **Install portable project-root AGENTS.md*
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.1",
+  "packageVersion": "0.12.2",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.0",
     "com.unity.modules.audio": "1.0.0",
@@ -121,4 +121,4 @@ Optional numbered names use `_0`, `_1`, `_2` onward, without leading zeros. Revi
 
 Use [practical game integration](Documentation~/GameIntegration.md) for setup, use, failure handling and cleanup.
 
-[Steam preparation and validation](Documentation~/SteamReadiness.md) records current source-bound checks and the remaining game/account boundary.
+The [current validation record](Documentation~/AIUsabilityValidation.json) records the Git-resolved Windows Editor tests, compiler qualification and verification limits for this Editor-only package.
