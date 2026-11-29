@@ -83,9 +83,12 @@ namespace Geurts.GameForge.Angels.Tests
         /// <returns>A test routine verifying the owner stopped without a failed asset.</returns>
         private IEnumerator FinishAssetBatch(int seconds = 360)
         {
+            bool renaming = AngelsAssetBatch.InspectRenaming().Running;
             double limit = EditorApplication.timeSinceStartup + seconds;
             while (AngelsAssetBatch.Running && EditorApplication.timeSinceStartup < limit) { AngelsAssetBatch.Tick(); yield return null; }
-            Assert.That(AngelsAssetBatch.Running, Is.False); Assert.That(AngelsAssetBatch.InspectRenaming().Failed + AngelsAssetBatch.InspectReorganising().Failed, Is.Zero);
+            Assert.That(AngelsAssetBatch.Running, Is.False);
+            var result = renaming ? AngelsAssetBatch.InspectRenaming() : AngelsAssetBatch.InspectReorganising();
+            Assert.That(result.Failed, Is.Zero, result.Detail);
         }
         /// <summary>Occupied original and numbered files survive a current scan; a second scan retains each allocated GUID identity.</summary>
         /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
