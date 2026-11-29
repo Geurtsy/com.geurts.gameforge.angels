@@ -45,8 +45,10 @@ namespace Geurts.GameForge.Angels.Tests
             foreach (string path in _targets ?? Array.Empty<string>()) AssetDatabase.DeleteAsset(path);
             AssetDatabase.DeleteAsset(_sourceRoot); AssetDatabase.DeleteAsset(_scenePath);
         }
+        /// <summary>Accepts the opened move confirmation through its isolated test seam.</summary>
         private static void Accept(AngelsConfirmation window)
         { typeof(AngelsConfirmation).GetField("_confirmed", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(window, true); window.DismissForTests(); }
+        /// <summary>Builds the two admissible move rows shared by the fixture tests.</summary>
         private AngelsAssetMove[] Preview() { var rows = AngelsAssetMoves.Preview(new[] { _sourceRoot + "/MAT_AngelsMoveA_" + _suffix + ".mat", _sourceRoot + "/MAT_AngelsMoveB_" + _suffix + ".mat" }).ToArray(); Assert.That(rows.All(row => !string.IsNullOrEmpty(row.Destination)), Is.True, string.Join("\n", rows.Select(row => row.Outcome))); return rows; }
         /// <summary>Asserts preview Is Read Only And Apply Retains Guid And Meta using isolated fixture state.</summary>
         [Test] public void PreviewIsReadOnlyAndApplyRetainsGuidAndMeta()

@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Geurts.GameForge.Angels.Editor;
 using NUnit.Framework;
@@ -82,9 +83,12 @@ namespace Geurts.GameForge.Angels.Tests
         /// <returns>A test routine verifying the owner stopped without a failed asset.</returns>
         private IEnumerator FinishAssetBatch(int seconds = 360)
         {
+            bool renaming = AngelsAssetBatch.InspectRenaming().Running;
             double limit = EditorApplication.timeSinceStartup + seconds;
             while (AngelsAssetBatch.Running && EditorApplication.timeSinceStartup < limit) { AngelsAssetBatch.Tick(); yield return null; }
-            Assert.That(AngelsAssetBatch.Running, Is.False); Assert.That(AngelsAssetBatch.InspectRenaming().Failed + AngelsAssetBatch.InspectReorganising().Failed, Is.Zero);
+            Assert.That(AngelsAssetBatch.Running, Is.False);
+            var result = renaming ? AngelsAssetBatch.InspectRenaming() : AngelsAssetBatch.InspectReorganising();
+            Assert.That(result.Failed, Is.Zero, result.Detail);
         }
         /// <summary>Occupied original and numbered files survive a current scan; a second scan retains each allocated GUID identity.</summary>
         /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
@@ -180,6 +184,61 @@ namespace Geurts.GameForge.Angels.Tests
             AngelsAssetBatch.Cancel(); reply.SetResult(GoodReply()); yield return null; AngelsAssetBatch.Tick();
             Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(path)); Assert.That(AngelsAssetBatch.InspectRenaming().Completed, Is.Zero); Assert.That(AngelsAssetBatch.InspectRenaming().Detail, Does.Contain("Cancelled"));
         }
+        /// <summary>Stops a pending naming request on a same-size guidance edit even when its write time is restored.</summary>
+        /// <returns>The isolated scan with a held transport reply that must never rename the asset.</returns>
+        [UnityTest]
+        public IEnumerator CurrentRenameRejectsSameSizeGuidanceDriftWhileWaiting()
+        {
+            UsePrimaryScope();
+            string path = Icon();
+            string guid = AssetDatabase.AssetPathToGUID(path);
+            IgnoreOutsideTestScope();
+            string naming = Path.Combine(AngelsOperations.ProjectRoot,
+                "GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsNamingTechnique.md");
+            byte[] original = File.ReadAllBytes(naming);
+            byte[] changed = (byte[])original.Clone();
+            changed[changed.Length - 1] ^= 1;
+            DateTime writeTime = File.GetLastWriteTimeUtc(naming);
+            var started = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var reply = new TaskCompletionSource<AngelsCodexReply>(TaskCreationOptions.RunContinuationsAsynchronously);
+            AngelsCodexNaming.TransportForTests = (_, token) =>
+            {
+                started.TrySetResult(token);
+                return reply.Task;
+            };
+
+            try
+            {
+                Assert.That(AngelsAssetBatch.RenameCurrent(CodexRules(), true), Is.True);
+                AngelsAssetBatch.Tick();
+                double deadline = EditorApplication.timeSinceStartup + 30;
+                while (!started.Task.IsCompleted && EditorApplication.timeSinceStartup < deadline)
+                    yield return null;
+                Assert.That(started.Task.Status, Is.EqualTo(TaskStatus.RanToCompletion));
+
+                File.WriteAllBytes(naming, changed);
+                File.SetLastWriteTimeUtc(naming, writeTime);
+                AngelsAssetBatch.Tick();
+
+                var stopped = AngelsAssetBatch.InspectRenaming();
+                Assert.That(stopped.Running, Is.False);
+                Assert.That(stopped.Completed, Is.Zero);
+                Assert.That(stopped.Failed, Is.EqualTo(1));
+                Assert.That(stopped.Detail, Does.Contain("Guidance, game design or exclusions changed"));
+                Assert.That(started.Task.Result.IsCancellationRequested, Is.True);
+            }
+            finally
+            {
+                File.WriteAllBytes(naming, original);
+                File.SetLastWriteTimeUtc(naming, writeTime);
+                reply.TrySetResult(GoodReply());
+            }
+
+            yield return null;
+            AngelsAssetBatch.Tick();
+            Assert.That(AssetDatabase.GUIDToAssetPath(guid), Is.EqualTo(path));
+        }
+
         /// <summary>A current scan streams more than 128 assets through one request at a time instead of failing the automatic queue bound.</summary>
         /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest, Timeout(600000)] public IEnumerator CurrentScanStreamsBeyondImportQueueLimit()

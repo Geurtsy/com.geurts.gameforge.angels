@@ -1,24 +1,24 @@
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.4",
+  "packageVersion": "0.12.5",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "9f1d138bfb0e0b8aea3f92a9052fbbfe7cddf1fe",
-  "commandmentsVersion": "0.81.45",
-  "commandmentsCommit": "4d5161adc348dd70faab7ebb1e6e743d488cddab",
+  "testedSourceCommit": "4d2744e1b381634085309f643c332083f472ea30",
+  "commandmentsVersion": "0.81.48",
+  "commandmentsCommit": "aac43427dceb61c6453d048841c484ff47681432",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.angels",
-      "version": "0.12.4",
+      "version": "0.12.5",
       "source": "git",
-      "commit": "9f1d138bfb0e0b8aea3f92a9052fbbfe7cddf1fe",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#9f1d138bfb0e0b8aea3f92a9052fbbfe7cddf1fe"
+      "commit": "4d2744e1b381634085309f643c332083f472ea30",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#4d2744e1b381634085309f643c332083f472ea30"
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.6",
+      "version": "0.48.7",
       "source": "git",
-      "commit": "b0511f09c7a174bd1ab3344a95ece52ab4df9047",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b0511f09c7a174bd1ab3344a95ece52ab4df9047"
+      "commit": "49b0247bc7f5e5cb0138afbe4ffeefdd4802a9d0",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#49b0247bc7f5e5cb0138afbe4ffeefdd4802a9d0"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -28,7 +28,7 @@
       "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
     }
   ],
-  "passed": 19,
+  "passed": 14,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
@@ -37,19 +37,14 @@
     "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.NonCodeTypesAndOccupiedDestinationsStayVisibleWithoutWrites",
     "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.PreviewIsReadOnlyAndApplyRetainsGuidAndMeta",
     "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.SourceDriftIsBlockedWithoutMoving",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentDuplicateNumbersRetainOriginalAndRepeatScanNames",
     "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentRenameCancellationDropsLateReply",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentRenameRejectsSameSizeGuidanceDriftWhileWaiting",
     "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentReorganisationPreservesAuthoredDomains",
     "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentReorganisationRetainsNamesAndHasIndependentProgress",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanNamesLargeAssetAndDetectsTailDrift",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanPreservesAdditionalScriptFormats(\".lua\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanPreservesAdditionalScriptFormats(\".py\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanPreservesAdditionalScriptFormats(\".ps1\")",
     "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanRenamesInPlaceAndMeasuresCompletion",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanRetainsOrderAndExclusionIdentity",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CurrentScanStreamsBeyondImportQueueLimit",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.IgnoreApiPersistsDetachedAssetIdentities",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.IgnoreIdentitiesFollowMovesAndRespectFolderBoundaries",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.GuidanceDriftPausesNewImports",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NamingGuidanceOrSettingsDriftPauses(False)",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NamingGuidanceOrSettingsDriftPauses(True)",
     "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
   ],
   "examplesCompiled": true,
@@ -69,7 +64,7 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "9f1d138bfb0e0b8aea3f92a9052fbbfe7cddf1fe",
+    "testedSourceCommit": "4d2744e1b381634085309f643c332083f472ea30",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "verifiedInputCount": 1841,
@@ -358,36 +353,43 @@
     ]
   },
   "publicationReady": true,
-  "currentAssetsScan": {
+  "guidanceFingerprints": {
     "unityVersion": "6000.6.10f1",
-    "releasedVersion": "0.12.3",
-    "releasedCommit": "cae18f7693575e91741e88514e5cf38c622b3943",
-    "testedSourceCommit": "9f1d138bfb0e0b8aea3f92a9052fbbfe7cddf1fe",
-    "workload": "Warmed read-only scan with real Unity asset paths: 48 candidate text assets, 12 saved folder exclusions, 12 individual exclusions and 24 admitted assets.",
-    "comparison": "Replays the exact 0.12.3 scan expression and its live eligibility predicate over the same ordered GUID input used by CollectCurrentAssets. Both return the identical ordered set of 24 expected GUIDs.",
-    "measurement": "Unity ProfilerRecorder GC.Alloc current-thread event count. Two 16-scan samples per implementation, run released/candidate and candidate/released after warmup. One positive allocation control with no recorder saturation.",
-    "candidateCount": 48,
-    "exclusions": 24,
-    "folderExclusions": 12,
-    "eligibleCount": 24,
+    "releasedVersion": "0.12.4",
+    "releasedCommit": "eb1890650ddac3c5ff6592a88ede3bf600989556",
+    "testedSourceCommit": "4d2744e1b381634085309f643c332083f472ea30",
+    "commandmentsVersion": "0.81.48",
+    "commandmentsCommit": "aac43427dceb61c6453d048841c484ff47681432",
+    "comparison": "Replays the released SHA-256 expressions using the common document reader. Both move-only and move-plus-naming digests match exactly. Each measured naming digest matches the released value.",
+    "measurement": "Unity ProfilerRecorder GC.Alloc event counts on the Editor main thread. Warmed samples in released/candidate and candidate/released order. Positive allocation control and no saturation.",
     "passesPerSample": 16,
+    "documentCount": 7,
+    "bytesPerFingerprint": 200252,
     "positiveControlEvents": 1,
-    "releasedAllocationEvents": [
-      37024,
-      37024
+    "released": [
+      {
+        "events": 148128
+      },
+      {
+        "events": 148128
+      }
     ],
-    "candidateAllocationEvents": [
-      11552,
-      11552
+    "candidate": [
+      {
+        "events": 147696
+      },
+      {
+        "events": 147699
+      }
     ],
-    "scopeLimit": "Managed allocations within the scan helper. The measurement excludes asset discovery, interactive confirmation, later guards, asset moves, import timing and external naming requests."
+    "scopeLimit": "Includes live file reads and registry resolution within the fingerprint. Excludes managed byte totals, the rest of the consent check, runtime timing, Unity asset moves and network requests. The combined-buffer payload is the sum of the exact document sizes, not a total managed-byte measurement."
   },
   "codeSummaryAudit": {
-    "closed": 44,
-    "remainingAngelsSummaries": 294,
+    "closed": 2,
+    "remainingAngelsSummaries": 292,
     "scope": "First-party Editor and Tests files using Windows Editor defines."
   },
-  "scope": "Disposable Windows batch-mode Editor. Exercises current-assets rename and reorganise, moved and recursive exclusions, stable order, large and protected inputs, GUID/meta preservation, late cancellation, duplicate names and the supported asset organization recipe. The fixture retains licensed dependency sources locally.",
+  "scope": "Disposable Windows batch-mode Editor. Exercises unchanged saved guidance identities, consent drift while waiting, late cancellation, current naming and reorganisation, ordinary move protection, automatic consent drift and the supported asset organization recipe. Licensed dependency sources are local to the fixture.",
   "unverified": [
     "Interactive Windows dialogs, external Codex/audio requests and live consumer installation were outside this validation."
   ]

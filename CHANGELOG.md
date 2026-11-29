@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.5
+
+- Hash setup, folder, registry and naming guidance incrementally during consent checks. Retain the exact saved SHA-256 identities and reject changed guidance while a naming request is pending.
+
 ## 0.12.4
 
 - Resolve candidate paths and saved exclusions once during explicit current-assets scans, preserving review order and live checks when work begins.
