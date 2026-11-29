@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.6
+
+- Read bounded game-design documents and recheck the manifest and primary context in chunks without duplicate full-file arrays. Use the same bounded comparison in reviewed atomic imports.
+- Document the primary routing, context capture and import guards and report exact GDD identity and allocation checks.
+
 ## 0.12.5
 
 - Hash setup, folder, registry and naming guidance incrementally during consent checks. Retain the exact saved SHA-256 identities and reject changed guidance while a naming request is pending.

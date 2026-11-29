@@ -23,10 +23,12 @@ namespace Geurts.GameForge.Angels.Editor
         public override string ToString() => Detail;
     }
 
+    /// <summary>Carries one explicitly permitted document path and full prompt text.</summary>
     [Serializable] internal sealed class AngelsCodexDocument
     {
         public string Path, Text;
     }
+    /// <summary>Retains the admitted prompt documents, exact content identity and visible readiness.</summary>
     internal sealed class AngelsCodexProjectSnapshot
     {
         internal AngelsCodexDocument[] Commandments, GameDesign;
@@ -35,6 +37,7 @@ namespace Geurts.GameForge.Angels.Editor
     }
 
     // This task selects existing manifest owners, not arbitrary links, scripts or a recursive project scan.
+    /// <summary>Assembles reviewed Commandments and primary design context for detached naming requests.</summary>
     internal static class AngelsCodexProjectContext
     {
         internal const int MaximumContextBytes = 512 * 1024;
@@ -50,10 +53,15 @@ namespace Geurts.GameForge.Angels.Editor
             "GeurtsTechniques/GeurtsFolderStructureTechnique.md",
             "GeurtsTechniques/GeurtsGameDesignDocumentationTechnique.md"
         };
+        /// <summary>Reads a managed JSON document's declared content version.</summary>
         [Serializable] private sealed class PackageVersion { public string packageVersion = null; }
+        /// <summary>Represents the document-only part of the bounded JSON naming prompt.</summary>
         [Serializable] private sealed class SharedDocuments { public AngelsCodexDocument[] Commandments, GameDesignDocuments; }
 
         private static AngelsCodexProjectSnapshot _parsed;
+        /// <summary>Clones mutable prompt and status records before returning the validated snapshot.</summary>
+        /// <param name="source">The cached document snapshot.</param>
+        /// <returns>A detached copy safe for the requesting tool.</returns>
         private static AngelsCodexProjectSnapshot Copy(AngelsCodexProjectSnapshot source) => new AngelsCodexProjectSnapshot
         {
             Identity = source.Identity,
@@ -63,6 +71,8 @@ namespace Geurts.GameForge.Angels.Editor
                 DocumentCount = source.Status.DocumentCount, Utf8Bytes = source.Status.Utf8Bytes, Detail = source.Status.Detail }
         };
 
+        /// <summary>Validates and fingerprints the current local guidance, manifest and selected design document.</summary>
+        /// <returns>A detached snapshot of the exact admitted naming context.</returns>
         internal static AngelsCodexProjectSnapshot Capture()
         {
             var foundation = CommandmentsIntegration.InspectLocalFoundation();
@@ -130,6 +140,9 @@ namespace Geurts.GameForge.Angels.Editor
             return Copy(_parsed);
         }
 
+        /// <summary>Reads the unique supported version declaration from a local Markdown technique.</summary>
+        /// <param name="text">The admitted decoded guidance.</param>
+        /// <returns>The version text when the declaration is unique.</returns>
         private static string VersionOf(string text)
         {
             var matches = Regex.Matches(text, @"(?m)^\*\*Version:\*\* (?<value>\d+\.\d+\.\d+)\r?$");
@@ -138,6 +151,9 @@ namespace Geurts.GameForge.Angels.Editor
 
         // Whole-document GameUse reading preserves fenced examples and excludes human/maintainer sections.
         // Invalid scopes fail closed rather than accidentally sharing content excluded by the manifest.
+        /// <summary>Keeps the selected game-use guidance while preserving literal examples in Markdown fences.</summary>
+        /// <param name="text">The guidance file with its audience markers.</param>
+        /// <returns>The text admitted for the naming prompt.</returns>
         internal static string GameUseText(string text)
         {
             var result = new StringBuilder(); string audience = "AI-READ", section = null;
