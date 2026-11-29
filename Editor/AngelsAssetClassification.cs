@@ -8,9 +8,13 @@ using UnityEngine;
 namespace Geurts.GameForge.Angels.Editor
 {
     // Format admission is separate from semantic classification. Codex chooses among compatible registered kinds.
+    /// <summary>Classifies admissible Unity assets, maps naming kinds to folders and verifies prefab root names.</summary>
     internal static class AngelsAssetClassification
     {
         private static readonly string[] _code = { ".cs", ".js", ".boo", ".dll", ".pdb", ".asmdef", ".asmref", ".shader", ".compute", ".hlsl", ".cginc", ".rsp", ".py", ".sh", ".bat", ".cmd", ".ps1", ".lua", ".cpp", ".c", ".h", ".mm", ".m", ".java", ".ts", ".tsx", ".jsx", ".glsl", ".wgsl", ".metal" };
+        /// <summary>Determines the compatible naming kinds for the imported type and rejects code formats.</summary>
+        /// <param name="path">The Unity asset path being classified.</param>
+        /// <returns>Compatible naming kinds in fallback order.</returns>
         internal static string[] Types(string path)
         {
             string ext = Path.GetExtension(path).ToLowerInvariant();
@@ -76,6 +80,10 @@ namespace Geurts.GameForge.Angels.Editor
             return new[] { "MISC" };
         }
 
+        /// <summary>Maps the chosen naming type or the asset's default kind to an owned folder.</summary>
+        /// <param name="path">The Unity source asset path.</param>
+        /// <param name="name">The semantic asset name, when already selected.</param>
+        /// <returns>The Unity-relative folder for the selected kind.</returns>
         internal static string Folder(string path, string name = null)
         {
             string type = name?.Split('_')[0] ?? Types(path)[0];
@@ -107,6 +115,9 @@ namespace Geurts.GameForge.Angels.Editor
             return root + "Data/Definitions";
         }
 
+        /// <summary>Collects bounded imported evidence for naming without playing the asset.</summary>
+        /// <param name="path">The Unity source asset path.</param>
+        /// <returns>The evidence text admitted by the naming workflow.</returns>
         internal static string Metadata(string path)
         {
             var asset = AssetDatabase.LoadMainAssetAtPath(path);
@@ -128,6 +139,9 @@ namespace Geurts.GameForge.Angels.Editor
         }
 
         // Saving the same prefab root through its owning API retains authored children and their references.
+        /// <summary>Saves and verifies the renamed prefab root through Unity while retaining child objects.</summary>
+        /// <param name="path">The prefab's current Unity asset path.</param>
+        /// <param name="name">The required root name matching the asset filename.</param>
         internal static void MatchPrefabRoot(string path, string name)
         {
             if (!path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase)) return;

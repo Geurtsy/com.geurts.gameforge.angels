@@ -13,11 +13,38 @@ namespace Geurts.GameForge.Angels.Tests
 {
     public sealed partial class AngelsAutoSortTests
     {
+        /// <summary>Moves the isolated source folder into the explicit current-assets scan root.</summary>
         private void UsePrimaryScope()
         {
             string target = "Assets/_Project/AngelsBatch_" + _suffix; Assert.That(AssetDatabase.MoveAsset(_source, target), Is.Empty); _source = target; _scene = _source + "/SCN_AutoSort_Fixture.unity";
         }
+        /// <summary>Excludes other fixture files and the scene so only this test's assets can participate.</summary>
         private void IgnoreOutsideTestScope() => AngelsAutoSort.SaveIgnores(AssetDatabase.FindAssets("", new[] { "Assets/_Project" }).Where(guid => { string p = AssetDatabase.GUIDToAssetPath(guid); return !AssetDatabase.IsValidFolder(p) && (!p.StartsWith(_source + "/", StringComparison.Ordinal) || p == _scene); }).ToArray());
+        /// <summary>Current scans retain stable path order and honor live folder and individual exclusions across moves.</summary>
+        [Test]
+        public void CurrentScanRetainsOrderAndExclusionIdentity()
+        {
+            UsePrimaryScope();
+            string excludedFolder = _source + "/Excluded";
+            string neighboringFolder = _source + "/ExcludedNeighbor";
+            CreateFolder(excludedFolder);
+            CreateFolder(neighboringFolder);
+            string earlier = AssetDatabase.AssetPathToGUID(Material(neighboringFolder, name: "alpha"));
+            string later = AssetDatabase.AssetPathToGUID(Material(name: "zulu"));
+            string excludedChild = AssetDatabase.AssetPathToGUID(Material(excludedFolder));
+            string excludedAsset = AssetDatabase.AssetPathToGUID(Material(name: "hidden"));
+            string excludedFolderGuid = AssetDatabase.AssetPathToGUID(excludedFolder);
+            string missing = Guid.NewGuid().ToString("N");
+            string[] candidates = { later, excludedChild, excludedFolderGuid, earlier, missing, excludedAsset };
+            string[] exclusions = { excludedFolderGuid, excludedAsset, missing };
+
+            Assert.That(AngelsAssetBatch.CollectCurrentAssets(candidates, exclusions), Is.EqualTo(new[] { earlier, later }));
+            string movedFolder = _source + "/MovedExcluded";
+            Assert.That(AssetDatabase.MoveAsset(excludedFolder, movedFolder), Is.Empty);
+            Assert.That(AssetDatabase.GUIDToAssetPath(excludedChild), Does.StartWith(movedFolder + "/"));
+            Assert.That(AngelsAssetBatch.Eligible(AssetDatabase.GUIDToAssetPath(excludedChild), exclusions), Is.False);
+            Assert.That(AngelsAssetBatch.CollectCurrentAssets(candidates, exclusions), Is.EqualTo(new[] { earlier, later }));
+        }
         /// <summary>Additional script formats stay protected even when discovered within primary folders.</summary>
         /// <param name="extension">Caller-supplied string input selecting the extension for this operation.</param>
         [TestCase(".lua"), TestCase(".py"), TestCase(".ps1")]
@@ -50,6 +77,9 @@ namespace Geurts.GameForge.Angels.Tests
             try { Assert.That(AngelsAssetBatch.ReorganisationFolder(path), Is.EqualTo(folder)); }
             finally { AssetDatabase.DeleteAsset(folder); }
         }
+        /// <summary>Drives Editor updates until the reviewed batch finishes or its fixture deadline expires.</summary>
+        /// <param name="seconds">Maximum wait for the selected isolated workload.</param>
+        /// <returns>A test routine verifying the owner stopped without a failed asset.</returns>
         private IEnumerator FinishAssetBatch(int seconds = 360)
         {
             double limit = EditorApplication.timeSinceStartup + seconds;

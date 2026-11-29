@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.4
+
+- Resolve candidate paths and saved exclusions once during explicit current-assets scans, preserving review order and live checks when work begins.
+- Document the asset-move, batch, exclusion and naming helpers and their focused regressions.
+- Record the isolated Unity scan workload and retain earlier import-path evidence.
+
 ## 0.12.3
 
 - Reuse paths for each pending asset throughout import planning and avoid temporary source-prefix strings.

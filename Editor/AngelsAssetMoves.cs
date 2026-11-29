@@ -28,6 +28,7 @@ namespace Geurts.GameForge.Angels.Editor
         internal bool ImportOnly;
         internal AngelsRenameRules RenameRules;
         internal AngelsCodexName CodexName;
+        /// <summary>Requires fresh path-reference review whenever an authored destination changes.</summary>
         private void DestinationChanged() { PathReferencesReviewed = false; }
     }
 
@@ -35,19 +36,36 @@ namespace Geurts.GameForge.Angels.Editor
     public static class AngelsAssetMoves
     {
         internal static Func<string, string, float, bool> CancelProgress;
+        /// <summary>Displays cancelable move progress or delegates to the fixture's progress callback.</summary>
+        /// <param name="source">The current Unity asset path.</param>
+        /// <param name="destination">The reviewed target path.</param>
+        /// <param name="completed">The completed fraction before this move.</param>
+        /// <returns>Whether the caller cancelled the remaining moves.</returns>
         private static bool Progress(string source, string destination, float completed) => CancelProgress?.Invoke(source, destination, completed) ?? EditorUtility.DisplayCancelableProgressBar("Angels asset moves", source + " → " + destination, completed);
         private static readonly string[] _guidancePaths = { "GeurtsTechniques/GeurtsFolderStructureDefinition.json", "GeurtsTechniques/GeurtsFolderStructureTechnique.md", "GeurtsTechniques/GeurtsForgeSetupContract.json", "GeurtsTechniques/GeurtsForgeSetupTechnique.md" };
+        /// <summary>Reads the move policy and active package registry bytes used to detect changed guidance.</summary>
+        /// <returns>The deduplicated guidance in stable read order.</returns>
         private static byte[][] Guidance() => _guidancePaths.Concat(CommandmentsPackageRegistry.Read(AngelsOperations.ProjectRoot).SourcePaths)
             .Distinct(StringComparer.Ordinal).Select(CommandmentsIntegration.ReadLocalBytes).ToArray();
+        /// <summary>Compares current document and registry bytes with the approved snapshot.</summary>
+        /// <param name="expected">The captured guidance contents.</param>
+        /// <returns>Whether every guidance entry remains identical and in the same order.</returns>
         private static bool SameGuidance(byte[][] expected) { var current = Guidance(); return current.Length == expected.Length && Enumerable.Range(0, expected.Length).All(index => current[index].SequenceEqual(expected[index])); }
         private static readonly string[] _protected = { "Assets/Plugins", "Assets/_ThirdParty", "Assets/_Generated", "Assets/_Addressables", "Assets/TextMesh Pro", "Assets/Gizmos" };
         private static readonly string[] _protectedSegments = { "Resources", "StreamingAssets", "Editor", "Plugins", "_ThirdParty", "_Generated", "_Addressables", "TextMesh Pro" };
+        /// <summary>Checks protected roots and individual special-folder segments.</summary>
+        /// <param name="path">The Unity-relative asset or folder path.</param>
+        /// <returns>Whether the location is excluded from moves.</returns>
         internal static bool ProtectedLocation(string path) => _protected.Any(folder => Within(path, folder)) ||
             path.Split('/').Any(part => _protectedSegments.Contains(part, StringComparer.OrdinalIgnoreCase));
+        /// <summary>Fingerprints the active move guidance for saved review identity.</summary>
+        /// <returns>The full SHA-256 digest as hexadecimal text.</returns>
         internal static string GuidanceFingerprint()
         {
             using (var hash = SHA256.Create()) return BitConverter.ToString(hash.ComputeHash(Guidance().SelectMany(bytes => bytes).ToArray())).Replace("-", "");
         }
+        /// <summary>Fingerprints move guidance and the active naming technique for reviewed organization.</summary>
+        /// <returns>The full SHA-256 digest as hexadecimal text.</returns>
         internal static string FingerprintWithNaming()
         {
             using (var hash = SHA256.Create()) return BitConverter.ToString(hash.ComputeHash(Guidance().SelectMany(bytes => bytes).Concat(CommandmentsIntegration.ReadLocalBytes("GeurtsTechniques/GeurtsNamingTechnique.md")).ToArray())).Replace("-", "");
@@ -56,7 +74,18 @@ namespace Geurts.GameForge.Angels.Editor
         /// <param name="selectedPaths">Caller-supplied IEnumerable&lt;string&gt; input selecting the selected paths for this operation.</param>
         /// <returns>The List&lt;AngelsAssetMove&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static List<AngelsAssetMove> Preview(IEnumerable<string> selectedPaths) => PreviewCore(selectedPaths, null, null);
+        /// <summary>Previews an owner-supplied destination plan without modifying assets.</summary>
+        /// <param name="destinations">The proposed destination keyed by Unity source path.</param>
+        /// <param name="rules">Reviewed naming rules, or null for reorganisation only.</param>
+        /// <param name="codex">Captured naming evidence keyed by source path, when applicable.</param>
+        /// <returns>Preview rows with source identities and exclusion details.</returns>
         internal static List<AngelsAssetMove> PreviewImported(IReadOnlyDictionary<string, string> destinations, AngelsRenameRules rules, IReadOnlyDictionary<string, AngelsCodexName> codex = null) => PreviewCore(destinations.Keys, destinations, rules, codex);
+        /// <summary>Validates bounded source and destination sets and captures each admissible source and metadata digest.</summary>
+        /// <param name="selectedPaths">The explicit Unity source paths to review.</param>
+        /// <param name="destinations">The owner-supplied destinations, or null to suggest folders.</param>
+        /// <param name="rules">Reviewed naming rules, when applicable.</param>
+        /// <param name="codex">Captured naming evidence for Codex-based plans.</param>
+        /// <returns>The ordered preview with unsupported rows retained as exclusions.</returns>
         private static List<AngelsAssetMove> PreviewCore(IEnumerable<string> selectedPaths, IReadOnlyDictionary<string, string> destinations, AngelsRenameRules rules, IReadOnlyDictionary<string, AngelsCodexName> codex = null)
         {
             string root = AngelsOperations.ProjectRoot;
@@ -89,7 +118,16 @@ namespace Geurts.GameForge.Angels.Editor
         /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public static string Apply(IReadOnlyList<AngelsAssetMove> preview) => ApplyCore(preview, true, null);
         // Only the import owner may reuse its saved, folder-scoped consent instead of per-batch review.
+        /// <summary>Applies a reviewed owner plan using its current consent guard.</summary>
+        /// <param name="preview">The exact preview rows approved by the owner.</param>
+        /// <param name="requireConsent">The guard that must still authorize each move.</param>
+        /// <returns>The completed move or cancellation report.</returns>
         internal static string ApplyImported(IReadOnlyList<AngelsAssetMove> preview, Action requireConsent) => ApplyCore(preview, false, requireConsent ?? throw new ArgumentNullException(nameof(requireConsent)));
+        /// <summary>Validates a reviewed batch, moves confirmed assets through Unity and reports any partial result.</summary>
+        /// <param name="preview">The rows produced by the owner's preview.</param>
+        /// <param name="review">Whether to request an explicit selected-file confirmation.</param>
+        /// <param name="requireConsent">The current owner guard for a previously reviewed workflow.</param>
+        /// <returns>The verified completion or cancellation report.</returns>
         private static string ApplyCore(IReadOnlyList<AngelsAssetMove> preview, bool review, Action requireConsent)
         {
             AngelsOperations.RequireAvailable();
@@ -143,7 +181,14 @@ namespace Geurts.GameForge.Angels.Editor
                 finally { if (review) EditorUtility.ClearProgressBar(); }
             });
         }
+        /// <summary>Captures the mutable plan fields whose drift invalidates approval.</summary>
+        /// <param name="row">The planned move and its retained naming evidence.</param>
+        /// <returns>A comparison key for the reviewed row.</returns>
         private static string Identity(AngelsAssetMove row) => row.Source + "\0" + row.Destination + "\0" + row.Guid + "\0" + row.PathReferencesReviewed + "\0" + row.Selected + "\0" + row.ImportOnly + "\0" + row.RenameRules?.Identity + "\0" + (row.CodexName == null ? "" : JsonUtility.ToJson(row.CodexName));
+        /// <summary>Rejects conflicting paths, unsaved scenes and stale source or destination state before a batch starts.</summary>
+        /// <param name="root">The active Unity project root.</param>
+        /// <param name="rows">The selected move rows.</param>
+        /// <param name="folders">The approved destination folder definitions.</param>
         private static void CheckBatch(string root, AngelsAssetMove[] rows, string[] folders)
         {
             if (rows.Select(item => item.Source).Distinct(StringComparer.OrdinalIgnoreCase).Count() != rows.Length || rows.Select(item => item.Destination).Distinct(StringComparer.OrdinalIgnoreCase).Count() != rows.Length)
@@ -156,12 +201,18 @@ namespace Geurts.GameForge.Angels.Editor
             }
             foreach (var row in rows) { ValidateSource(root, row.Source); ValidateDestination(root, row, folders); CheckIdentity(root, row); }
         }
+        /// <summary>Rejects a replaced asset, changed metadata or content drift after review.</summary>
+        /// <param name="root">The active Unity project root.</param>
+        /// <param name="row">The row carrying the reviewed GUID and file digests.</param>
         private static void CheckIdentity(string root, AngelsAssetMove row)
         {
             if (row.SourceHash == null || row.MetaHash == null || AssetDatabase.AssetPathToGUID(row.Source) != row.Guid ||
                 !Hash(ForgeProjectPaths.SafePath(root, row.Source)).SequenceEqual(row.SourceHash) || !Hash(ForgeProjectPaths.SafePath(root, row.Source + ".meta")).SequenceEqual(row.MetaHash))
                 throw new IOException("Selected source/GUID/meta bytes changed. Generate a new preview: " + row.Source);
         }
+        /// <summary>Rejects unsupported, protected, dirty or non-writable sources before planning or moving.</summary>
+        /// <param name="root">The active Unity project root.</param>
+        /// <param name="path">The project's Unity-relative source path.</param>
         private static void ValidateSource(string root, string path)
         {
             string full = ForgeProjectPaths.SafePath(root, path);
@@ -183,7 +234,13 @@ namespace Geurts.GameForge.Angels.Editor
             var addressables = UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().FirstOrDefault(item => item.name == "com.unity.addressables");
             if (addressables != null) throw new InvalidOperationException("Addressables is installed. This first release cannot certify its selected entry/path state, so asset moves are excluded until a supported scoped integration is available.");
         }
+        /// <summary>Applies the active project move restrictions to a proposed naming source.</summary>
+        /// <param name="path">The Unity source path under review.</param>
         internal static void ValidateNamingSource(string path) => ValidateSource(AngelsOperations.ProjectRoot, path);
+        /// <summary>Rejects stale naming proof, unsuitable folders, excluded paths and occupied destinations.</summary>
+        /// <param name="root">The active Unity project root.</param>
+        /// <param name="row">The source and proposed destination under review.</param>
+        /// <param name="folders">The approved destination folder definitions.</param>
         private static void ValidateDestination(string root, AngelsAssetMove row, string[] folders)
         {
             if (AngelsAutoSort.Ignored(row.Destination, AngelsAutoSort.ReadIgnores())) throw new InvalidOperationException("The destination is excluded by a saved ignored folder or asset. Choose an eligible destination or explicitly review the exclusion policy.");
@@ -212,7 +269,14 @@ namespace Geurts.GameForge.Angels.Editor
             if (string.Equals(row.Source, row.Destination, StringComparison.OrdinalIgnoreCase) || File.Exists(target) || Directory.Exists(target) || File.Exists(target + ".meta") || !string.IsNullOrEmpty(AssetDatabase.AssetPathToGUID(row.Destination)))
                 throw new IOException("Destination is unchanged, case-only, occupied or colliding: " + row.Destination);
         }
+        /// <summary>Checks a folder boundary without matching neighboring names.</summary>
+        /// <param name="path">The asset or folder path.</param>
+        /// <param name="folder">The folder root used for comparison.</param>
+        /// <returns>Whether the path matches the root or a descendant.</returns>
         private static bool Within(string path, string folder) => path == folder || path.StartsWith(folder + "/", StringComparison.OrdinalIgnoreCase);
+        /// <summary>Maps a supported imported asset or classified format to its approved project domain.</summary>
+        /// <param name="path">The Unity source asset path.</param>
+        /// <returns>The recommended destination folder, or null for an unsupported asset.</returns>
         internal static string SuggestedFolder(string path)
         {
             Type type = AssetDatabase.GetMainAssetTypeAtPath(path);

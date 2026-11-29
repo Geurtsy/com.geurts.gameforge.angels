@@ -9,6 +9,7 @@ using Object = UnityEngine.Object;
 
 namespace Geurts.GameForge.Angels.Editor
 {
+    /// <summary>Holds the typed folder and asset exclusion draft while retaining missing saved identities.</summary>
     [Serializable]
     internal sealed class AngelsAssetIgnores
     {
@@ -20,9 +21,15 @@ namespace Geurts.GameForge.Angels.Editor
         [Tooltip("Individual asset files excluded from both operations. Choose project assets, not scene objects.")]
         [AssetsOnly, ValidateInput(nameof(ValidAssets), "Choose individual project asset files; remove empty entries.")]
         public List<Object> Assets = new List<Object>();
+        /// <summary>Checks that every visible folder exclusion still references a valid Unity project folder.</summary>
+        /// <returns>Whether the folder draft can be submitted.</returns>
         private bool ValidFolders() => Folders != null && Folders.All(folder => folder && AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(folder)));
+        /// <summary>Checks that every visible asset exclusion references an individual project file.</summary>
+        /// <returns>Whether the asset draft can be submitted.</returns>
         private bool ValidAssets() => Assets != null && Assets.All(asset => asset && !string.IsNullOrEmpty(AssetDatabase.GetAssetPath(asset)) && !AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(asset)));
         internal string[] Missing = Array.Empty<string>();
+        /// <summary>Resolves saved exclusions into typed editor references and retains missing identities.</summary>
+        /// <returns>The editable folder and asset exclusion draft.</returns>
         internal static AngelsAssetIgnores Load()
         {
             var draft = new AngelsAssetIgnores(); var missing = new List<string>();
@@ -34,6 +41,7 @@ namespace Geurts.GameForge.Angels.Editor
             }
             draft.Missing = missing.ToArray(); return draft;
         }
+        /// <summary>Validates typed exclusions and persists their identities, including previously missing GUIDs.</summary>
         internal void Save()
         {
             if (Folders.Any(folder => !folder || !AssetDatabase.IsValidFolder(AssetDatabase.GetAssetPath(folder)))) throw new ArgumentException("Choose existing project folders in the folder ignore list.");

@@ -7,9 +7,16 @@ using UnityEditor;
 
 namespace Geurts.GameForge.Angels.Editor
 {
+    /// <summary>Allocates versioned destinations without replacing assets or reserved targets.</summary>
     internal static class AngelsNamingDestination
     {
         // Angels allocates the documented optional number; Codex supplies semantic segments only.
+        /// <summary>Allocates an available target, retaining the version suffix when possible and updating the naming proof.</summary>
+        /// <param name="source">The current Unity source path.</param>
+        /// <param name="folder">The approved target folder.</param>
+        /// <param name="proof">The accepted semantic name and its evidence.</param>
+        /// <param name="reserved">Target paths already reserved by the current plan.</param>
+        /// <returns>The first admissible target, or an error if the allocation bound is exhausted.</returns>
         internal static string Allocate(string source, string folder, AngelsCodexName proof, IEnumerable<string> reserved = null)
         {
             var used = new HashSet<string>(reserved ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
