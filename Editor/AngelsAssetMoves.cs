@@ -60,15 +60,22 @@ namespace Geurts.GameForge.Angels.Editor
             path.Split('/').Any(part => _protectedSegments.Contains(part, StringComparer.OrdinalIgnoreCase));
         /// <summary>Fingerprints the active move guidance for saved review identity.</summary>
         /// <returns>The full SHA-256 digest as hexadecimal text.</returns>
-        internal static string GuidanceFingerprint()
-        {
-            using (var hash = SHA256.Create()) return BitConverter.ToString(hash.ComputeHash(Guidance().SelectMany(bytes => bytes).ToArray())).Replace("-", "");
-        }
+        internal static string GuidanceFingerprint() => FingerprintGuidance(includeNaming: false);
         /// <summary>Fingerprints move guidance and the active naming technique for reviewed organization.</summary>
         /// <returns>The full SHA-256 digest as hexadecimal text.</returns>
-        internal static string FingerprintWithNaming()
+        internal static string FingerprintWithNaming() => FingerprintGuidance(includeNaming: true);
+
+        /// <summary>Hashes the exact guidance bytes in their existing order without allocating a combined buffer.</summary>
+        /// <param name="includeNaming">Whether to append the active naming technique to the move guidance.</param>
+        /// <returns>The SHA-256 identity used to validate saved consent.</returns>
+        private static string FingerprintGuidance(bool includeNaming)
         {
-            using (var hash = SHA256.Create()) return BitConverter.ToString(hash.ComputeHash(Guidance().SelectMany(bytes => bytes).Concat(CommandmentsIntegration.ReadLocalBytes("GeurtsTechniques/GeurtsNamingTechnique.md")).ToArray())).Replace("-", "");
+            using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            foreach (byte[] bytes in Guidance())
+                hash.AppendData(bytes);
+            if (includeNaming)
+                hash.AppendData(CommandmentsIntegration.ReadLocalBytes("GeurtsTechniques/GeurtsNamingTechnique.md"));
+            return BitConverter.ToString(hash.GetHashAndReset()).Replace("-", "");
         }
         /// <summary>Previews only explicitly selected regular first-party assets. Unsupported assets remain visible as excluded rows.</summary>
         /// <param name="selectedPaths">Caller-supplied IEnumerable&lt;string&gt; input selecting the selected paths for this operation.</param>
