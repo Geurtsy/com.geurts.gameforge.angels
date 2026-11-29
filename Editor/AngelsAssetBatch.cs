@@ -23,6 +23,8 @@ namespace Geurts.GameForge.Angels.Editor
         public float Percentage => Total == 0 ? 0 : 100f * Completed / Total;
         public string Detail { get; internal set; } = "No current-assets batch requested.";
         public string[] Results { get; internal set; } = Array.Empty<string>();
+        /// <summary>Copies the current progress fields before the owner publishes its next result set.</summary>
+        /// <returns>A shallow progress snapshot.</returns>
         internal AngelsAssetProgress Copy() => (AngelsAssetProgress)MemberwiseClone();
     }
 
@@ -74,6 +76,10 @@ namespace Geurts.GameForge.Angels.Editor
             if (selected.Any(asset => !asset || string.IsNullOrEmpty(AssetDatabase.GetAssetPath(asset)))) throw new ArgumentException("Choose project folders and asset files.");
             AngelsAutoSort.SaveIgnores(selected.Select(asset => AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(asset))).ToArray());
         }
+        /// <summary>Scans and reviews one current-assets operation, then schedules only the approved identities.</summary>
+        /// <param name="rules">Codex naming rules, or null for reorganisation.</param>
+        /// <param name="reviewed">Whether the caller reviewed path and name references.</param>
+        /// <returns>True after approval, including an empty scan; false when review is declined.</returns>
         private static bool Start(AngelsRenameRules rules, bool reviewed)
         {
             AngelsOperations.RequireAvailable();
@@ -84,7 +90,7 @@ namespace Geurts.GameForge.Angels.Editor
             var ignores = AngelsAutoSort.ReadIgnores();
             string[] all = AssetDatabase.FindAssets("", new[] { "Assets/_Project" });
             if (all.Length > 16384) throw new InvalidOperationException("The first-party scan exceeds 16384 identities. Review a smaller project scope.");
-            string[] guids = all.Where(guid => Eligible(AssetDatabase.GUIDToAssetPath(guid), ignores)).OrderBy(guid => AssetDatabase.GUIDToAssetPath(guid), StringComparer.Ordinal).ToArray();
+            string[] guids = CollectCurrentAssets(all, ignores);
             string guidance = AngelsAssetMoves.FingerprintWithNaming();
             string context = rules == null ? "" : AngelsCodexProjectContext.Capture().Identity;
             string detail = (rules == null ? "Reorganise " : "Rename ") + guids.Length + " eligible first-party files recursively within Assets/_Project.\nIgnored folders/assets, scripts, vendor files and fixed contracts are excluded.\n" +
@@ -102,24 +108,77 @@ namespace Geurts.GameForge.Angels.Editor
             if (Running) { EditorApplication.update -= Tick; EditorApplication.update += Tick; AssemblyReloadEvents.beforeAssemblyReload += Cancel; EditorApplication.quitting += Cancel; }
             Notify(); return true;
         }
-        internal static bool Eligible(string path, string[] ignores)
+        /// <summary>Collects eligible current assets in ordinal path order for a single read-only review scan.</summary>
+        /// <param name="assetGuids">Unity identities discovered within the explicit scan scope.</param>
+        /// <param name="ignoredGuids">Saved exclusions for individual files and folder descendants.</param>
+        /// <returns>The eligible Unity identities in the original scan's stable path order.</returns>
+        internal static string[] CollectCurrentAssets(string[] assetGuids, string[] ignoredGuids)
         {
-            if (string.IsNullOrEmpty(path) || !path.StartsWith("Assets/_Project/", StringComparison.Ordinal) || AssetDatabase.IsValidFolder(path) || AngelsAutoSort.Ignored(path, ignores) || AngelsAssetMoves.ProtectedLocation(path)) return false;
+            // Scope the resolved paths to this synchronous scan. Execution rechecks exclusions
+            // against live GUID paths so moves during or after review cannot stale the guard.
+            var excludedPaths = new HashSet<string>(StringComparer.Ordinal);
+            var excludedFolderPrefixes = new List<string>();
+            foreach (string ignoredGuid in ignoredGuids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(ignoredGuid);
+                if (string.IsNullOrEmpty(path) || !excludedPaths.Add(path)) continue;
+                if (AssetDatabase.IsValidFolder(path)) excludedFolderPrefixes.Add(path + "/");
+            }
+
+            return assetGuids.Select(guid => (Guid: guid, Path: AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(asset => IsFirstPartyFile(asset.Path) && !Excluded(asset.Path) && CanOrganize(asset.Path))
+                .OrderBy(asset => asset.Path, StringComparer.Ordinal)
+                .Select(asset => asset.Guid)
+                .ToArray();
+
+            bool Excluded(string path)
+            {
+                if (excludedPaths.Contains(path)) return true;
+                foreach (string prefix in excludedFolderPrefixes)
+                    if (path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return true;
+                return false;
+            }
+        }
+
+        /// <summary>Rechecks whether a current asset is still eligible using live exclusion paths.</summary>
+        /// <param name="path">The asset's current Unity path.</param>
+        /// <param name="ignoredGuids">The exclusions approved by the current batch.</param>
+        /// <returns>Whether the asset can still participate.</returns>
+        internal static bool Eligible(string path, string[] ignoredGuids) =>
+            IsFirstPartyFile(path) && !AngelsAutoSort.Ignored(path, ignoredGuids) && CanOrganize(path);
+
+        /// <summary>Rejects missing paths, folders and inputs outside the first-party scan root.</summary>
+        /// <param name="path">The Unity asset path discovered from a GUID.</param>
+        /// <returns>Whether the path is in the file scope of the scan.</returns>
+        private static bool IsFirstPartyFile(string path) =>
+            !string.IsNullOrEmpty(path) && path.StartsWith("Assets/_Project/", StringComparison.Ordinal) && !AssetDatabase.IsValidFolder(path);
+
+        /// <summary>Rejects protected locations, fixed Bootstrap assets and code.</summary>
+        /// <param name="path">A first-party Unity asset path already admitted by the file-scope check.</param>
+        /// <returns>Whether the current-assets organizer supports this path and asset kind.</returns>
+        private static bool CanOrganize(string path)
+        {
+            if (AngelsAssetMoves.ProtectedLocation(path)) return false;
             if (path == BuildForgeSetup.BootScenePath || path == BuildForgeSetup.DevelopmentScenePath) return false;
             try { AngelsAssetClassification.Types(path); return true; } catch (InvalidOperationException) { return false; }
         }
+        /// <summary>Finds a type-appropriate destination while retaining a compatible authored folder.</summary>
+        /// <param name="path">The admitted asset's current path.</param>
+        /// <returns>The approved Unity-relative target folder.</returns>
         internal static string ReorganisationFolder(string path)
         {
             string filename = Path.GetFileNameWithoutExtension(path), prefix = filename.Split('_')[0];
             string purpose = AngelsAssetClassification.Types(path).Contains(prefix) ? AngelsAssetClassification.Folder(path, filename) : AngelsAssetMoves.SuggestedFolder(path);
             return AngelsAutoSort.Organized(path, purpose) ? Path.GetDirectoryName(path).Replace('\\', '/') : purpose;
         }
+        /// <summary>Stops on cancellation or changes to guidance, exclusions or the approved naming context.</summary>
         private static void Consent()
         {
             _cancel.Token.ThrowIfCancellationRequested();
             if (AngelsAssetMoves.FingerprintWithNaming() != _guidance || !AngelsAutoSort.ReadIgnores().SequenceEqual(_ignores) || _rules != null && AngelsCodexProjectContext.Capture().Identity != _context)
                 throw new InvalidOperationException("Guidance, game design or exclusions changed; request a new batch.");
         }
+        /// <summary>Advances one approved asset and stops visibly on a failed guard or operation.</summary>
         internal static void Tick()
         {
             if (!Running || AngelsOperations.UnavailableReason != null) return;
@@ -130,6 +189,7 @@ namespace Geurts.GameForge.Angels.Editor
                 if (!Eligible(path, _ignores)) { FinishAsset(path + ": excluded or changed since scan.", false); return; }
                 if (_task != null && !_task.IsCompleted)
                 { string stage = _input?.Stage; if (!string.IsNullOrEmpty(stage) && _state.Detail != stage) { _state.Detail = stage; Notify(); } return; }
+                // Each pending identity owns one inference request. Consume its result before preparing the move.
                 AngelsCodexName name = null;
                 if (_rules != null)
                 {
@@ -150,6 +210,9 @@ namespace Geurts.GameForge.Angels.Editor
             }
             catch (Exception error) { _state.Detail = "Stopped: " + error.Message; if (_pending?.Count > 0) { _state.Failed++; _results.Add(AssetDatabase.GUIDToAssetPath(_pending.Peek()) + ": Failed — " + error.Message); } Stop(); }
         }
+        /// <summary>Records one result, advances the queue and releases the batch when the last asset finishes.</summary>
+        /// <param name="detail">The outcome to display in bounded progress history.</param>
+        /// <param name="failed">Whether this outcome contributes to the failure count.</param>
         private static void FinishAsset(string detail, bool failed)
         {
             RetireRequest();
@@ -159,17 +222,20 @@ namespace Geurts.GameForge.Angels.Editor
         }
         /// <summary>Cancels the owned request and remaining current-assets queue; earlier changes remain.</summary>
         public static void Cancel() { if (!Running) return; _state.Detail = "Cancelled after " + _state.Completed + " / " + _state.Total + " assets. Earlier changes remain."; Stop(); }
+        /// <summary>Discards remaining work and detaches the batch from the Editor lifecycle.</summary>
         private static void Stop()
         {
             RetireRequest(); _cancel?.Cancel(); _cancel?.Dispose(); _cancel = null; _pending?.Clear(); _state.Running = false;
             EditorApplication.update -= Tick; AssemblyReloadEvents.beforeAssemblyReload -= Cancel; EditorApplication.quitting -= Cancel; Notify();
         }
+        /// <summary>Releases the owned request and observes any eventual fault without applying a late reply.</summary>
         private static void RetireRequest()
         {
             var task = _task; _task = null; _input = null;
             _requestCancel?.Cancel(); _requestCancel?.Dispose(); _requestCancel = null;
             if (task != null) task.ContinueWith(completed => { if (completed.IsFaulted) { var observed = completed.Exception; } }, TaskScheduler.Default);
         }
+        /// <summary>Publishes the latest progress and isolates failing listeners from the active batch.</summary>
         private static void Notify() { if (_state != null) _state.Results = _results.ToArray(); foreach (Action listener in Changed?.GetInvocationList() ?? Array.Empty<Delegate>()) try { listener(); } catch (Exception error) { if (ForgeLog.CaptureAvailable) ForgeLog.Error("Asset progress listener failed: " + error.Message, FORGE_AUDIENCE.DEVELOPER, null, "Angels"); } }
     }
 }

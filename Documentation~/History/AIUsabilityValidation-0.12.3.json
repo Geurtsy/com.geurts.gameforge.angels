@@ -1,0 +1,392 @@
+{
+  "packageId": "com.geurts.gameforge.angels",
+  "packageVersion": "0.12.3",
+  "unityVersion": "6000.6.10f1",
+  "testedSourceCommit": "3de1b36ef35c006c4a8caf1921c573602eab21fe",
+  "commandmentsVersion": "0.81.34",
+  "commandmentsCommit": "5fc85a93d6d1aaa2cddfe17c01eb009c5aab9ddc",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.angels",
+      "version": "0.12.3",
+      "source": "git",
+      "commit": "3de1b36ef35c006c4a8caf1921c573602eab21fe",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#3de1b36ef35c006c4a8caf1921c573602eab21fe"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.48.6",
+      "source": "git",
+      "commit": "b0511f09c7a174bd1ab3344a95ece52ab4df9047",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b0511f09c7a174bd1ab3344a95ece52ab4df9047"
+    },
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.3",
+      "source": "git",
+      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+    }
+  ],
+  "passed": 20,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.CancelDefaultLeavesAllSourcesAndPartialCancellationReportsCompletedMoves",
+    "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.GuidanceChangedDuringReviewBlocksEveryMove",
+    "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.NonCodeTypesAndOccupiedDestinationsStayVisibleWithoutWrites",
+    "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.PreviewIsReadOnlyAndApplyRetainsGuidAndMeta",
+    "Geurts.GameForge.Angels.Tests.AngelsAssetMoveTests.SourceDriftIsBlockedWithoutMoving",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexCollisionsAllocateVersionNumbers",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.DuplicatesAcrossBatchBoundaryNeverSelectAWinner",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ExistingAssetAndReimportStayInPlace",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.GuidanceDriftPausesNewImports",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MovingAssetCancelsItsCodexRequest",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NewImportAutomaticallyMovesAndRetainsGuidAndMeta",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NormalizationCollisionsNeverChooseAWinner",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.OccupiedDestinationIsNeverOverwritten",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.OffByDefaultDoesNotMoveOrQueueImports",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.PendingImportsSurviveReloadAndDoNotLoop",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.PrefabReferenceStillResolvesAfterAutomaticMoves",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.SameNameNewImportsAreAllSkipped",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.SubfolderOptionControlsImportScope",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.UserMoveIntoSourceIsQueued",
+    "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
+  ],
+  "examplesCompiled": true,
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
+      ],
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "compilerQualification": {
+    "unityVersion": "6000.6.10f1",
+    "profile": "Windows batch-mode Editor test fixture",
+    "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "testedSourceCommit": "3de1b36ef35c006c4a8caf1921c573602eab21fe",
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "verifiedInputCount": 1843,
+    "sourceCount": 1471,
+    "assemblies": [
+      {
+        "assembly": "UnityEngine.TestRunner",
+        "sourceCount": 148,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEngine.UI",
+        "sourceCount": 89,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.TestRunner",
+        "sourceCount": 247,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.UI",
+        "sourceCount": 42,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Compatibility.Editor",
+        "sourceCount": 7,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Editor.Tools",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.QGUI",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem",
+        "sourceCount": 428,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.004",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.DocCodeSamples",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.TestFramework",
+        "sourceCount": 7,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.TextMeshPro",
+        "sourceCount": 59,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC",
+        "sourceCount": 114,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI.Editor",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.TextMeshPro.Editor",
+        "sourceCount": 55,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.UI.Analytics",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.God",
+        "sourceCount": 27,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Demo",
+        "sourceCount": 4,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Editor",
+        "sourceCount": 8,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Extras",
+        "sourceCount": 19,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Grammar",
+        "sourceCount": 15,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Parsers",
+        "sourceCount": 19,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.ScanRules",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Serializers",
+        "sourceCount": 13,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Suggestors",
+        "sourceCount": 11,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.UI",
+        "sourceCount": 5,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor",
+        "sourceCount": 76,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Angels.Editor",
+        "sourceCount": 37,
+        "ownerSources": [
+          "Editor/AngelsAssetBatch.cs",
+          "Editor/AngelsAssetClassification.cs",
+          "Editor/AngelsAssetIgnores.cs",
+          "Editor/AngelsAssetMoves.cs",
+          "Editor/AngelsAudioAnalysis.cs",
+          "Editor/AngelsAudioCredentials.cs",
+          "Editor/AngelsAudioSamples.cs",
+          "Editor/AngelsAudioSetup.cs",
+          "Editor/AngelsAutoRename.cs",
+          "Editor/AngelsAutoSort.cs",
+          "Editor/AngelsAutomationProvider.cs",
+          "Editor/AngelsCodexNaming.cs",
+          "Editor/AngelsCodexProjectContext.cs",
+          "Editor/AngelsCodexSetup.cs",
+          "Editor/AngelsConfirmation.cs",
+          "Editor/AngelsGit.cs",
+          "Editor/AngelsNamingDestination.cs",
+          "Editor/AngelsOperations.cs",
+          "Editor/AngelsProjectTools.cs",
+          "Editor/AngelsSetupProvider.cs",
+          "Editor/AngelsWindow.Audio.cs",
+          "Editor/AngelsWindow.AutoSort.cs",
+          "Editor/AngelsWindow.cs",
+          "Editor/AssemblyInfo.cs",
+          "Editor/BuildForgeGameDesign.cs",
+          "Editor/BuildForgeGitAttributes.cs",
+          "Editor/BuildForgeIntegration.cs",
+          "Editor/BuildForgeWindow.GameDesign.cs",
+          "Editor/CodexGuideConfirmation.cs",
+          "Editor/CodexGuideInstaller.cs",
+          "Editor/ForgeProjectLayout.cs",
+          "Editor/GameDesignFilePicker.cs",
+          "Editor/GameDesignOverwriteConfirmation.cs",
+          "Editor/GitIgnoreInstallConfirmation.cs",
+          "Editor/GitIgnoreInstaller.cs",
+          "Editor/GitIgnoreTemplateReader.cs",
+          "Editor/PortableCodexGuide.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Assembly-CSharp",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Angels.Editor.Tests",
+        "sourceCount": 21,
+        "ownerSources": [
+          "Tools~/Examples/AutomationExample.cs",
+          "Tools~/Examples/GameIntegrationRecipe.cs",
+          "Tools~/Examples/GameIntegrationRecipeTests.cs",
+          "Tests/Editor/AngelsAssetBatchTests.cs",
+          "Tests/Editor/AngelsAssetMoveTests.cs",
+          "Tests/Editor/AngelsAudioAnalysisTests.cs",
+          "Tests/Editor/AngelsAudioResamplingTests.cs",
+          "Tests/Editor/AngelsAutoSortTests.cs",
+          "Tests/Editor/AngelsCodexNamingTests.cs",
+          "Tests/Editor/AngelsCodexProjectContextTests.cs",
+          "Tests/Editor/AngelsDuplicateNamingTests.cs",
+          "Tests/Editor/AngelsGitTests.cs",
+          "Tests/Editor/AngelsRemainingComplianceTests.cs",
+          "Tests/Editor/AngelsSemanticOrganizationTests.cs",
+          "Tests/Editor/BuildForgeGameDesignTests.cs",
+          "Tests/Editor/BuildForgeGitAttributesTests.cs",
+          "Tests/Editor/CodexGuideInstallerTests.cs",
+          "Tests/Editor/FmodApplicabilityTests.cs",
+          "Tests/Editor/GameDesignReplacementTests.cs",
+          "Tests/Editor/GitIgnoreInstallerTests.cs",
+          "Tests/Editor/PortableCodexGuideTests.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      }
+    ]
+  },
+  "publicationReady": true,
+  "scope": "Disposable Windows batch-mode Editor. Exercises default-off, deferred imports, scoped processing, reload recovery, collisions across batch boundaries, GUID/meta preservation, affected Codex naming behavior with controlled replies, drift and the organization recipe. Local licensed tools remain in the fixture.",
+  "importPathBenchmark": {
+    "source": "Documentation~/Validation/ImportPathPlanning.json",
+    "scope": "Resolution and ordinal sorting of 64 real imported GUIDs and selection of the same 32-asset prefix. Includes no hashing, asset moves, import setup, full batch time or player performance.",
+    "medianMicrosecondsPerPass": {
+      "before": 397.095,
+      "after": 122.316
+    },
+    "allocationPasses": 16,
+    "baselineAllocationEvents": 3840,
+    "candidateAllocationEvents": 1296
+  },
+  "declarationCoverage": {
+    "files": [
+      "Editor/AngelsAutoSort.cs",
+      "Tests/Editor/AngelsAutoSortTests.cs"
+    ],
+    "existingDeclarationsDocumented": 59,
+    "missingSummaries": 0
+  },
+  "unverified": [
+    "Interactive Windows file-picker acceptance, physical input and live consumer installation were outside this validation. Historical results retain their original scope."
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.3",
+  "packageVersion": "0.12.4",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -328,9 +328,9 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Git-resolved Unity 6000.6.10f1 Editor import, collision and integration recipe checks, pending-path allocation measurements and compiler qualification.",
+    "scope": "Windows EditMode checks for the explicitly reviewed current-assets workflow and released integration recipe, plus compiler and scan-cost evidence.",
     "unverified": [
-      "Interactive Windows picker, physical input and live consumer installation in this validation."
+      "Interactive confirmation, external inference, and live consumer installation are outside this validation."
     ]
   }
 }
