@@ -97,7 +97,10 @@ namespace Geurts.GameForge.Angels.Tests
         /// <summary>Asserts non Code Types And Occupied Destinations Stay Visible Without Writes using isolated fixture state.</summary>
         [Test] public void NonCodeTypesAndOccupiedDestinationsStayVisibleWithoutWrites()
         {
-            File.WriteAllText(_sourceRoot + "/DATA_Excluded.txt", "// fixture"); AssetDatabase.ImportAsset(_sourceRoot + "/DATA_Excluded.txt");
+            Directory.CreateDirectory("Assets/_Project/Data/Tables");
+            AssetDatabase.Refresh();
+            File.WriteAllText(_sourceRoot + "/DATA_Excluded.txt", "// fixture");
+            AssetDatabase.ImportAsset(_sourceRoot + "/DATA_Excluded.txt");
             var excluded = AngelsAssetMoves.Preview(new[] { _sourceRoot + "/DATA_Excluded.txt" }).Single();
             Assert.That(excluded.Outcome, Is.EqualTo("Not applied"));
             Assert.That(excluded.Destination, Does.StartWith("Assets/_Project/Data/Tables/"));
