@@ -162,7 +162,7 @@ namespace Geurts.GameForge.Angels.Editor
                 var entry = text.AsSpan(separator + 1);
                 if (entry.StartsWith(CommandmentsPackageRegistry.EntryPath.AsSpan()) ||
                     entry.StartsWith(CodexGuideInstaller.EntryPath.AsSpan()) ||
-                    entry.StartsWith(CommandmentsPackageRegistry.ManifestPath.AsSpan()))
+                    entry.StartsWith("GeurtsTechniqueManifest.md".AsSpan()))
                     return true;
             }
             return false;
