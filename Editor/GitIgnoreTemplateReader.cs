@@ -11,6 +11,7 @@ using Geurts.GameForge.God.Editor;
 
 namespace Geurts.GameForge.Angels.Editor
 {
+    /// <summary>Loads the versioned Git ignore template from one validated local Commandments copy.</summary>
     internal static class GitIgnoreTemplateReader
     {
         internal const string TechniquePath = "GeurtsTechniques/GeurtsGitIgnoreTechnique.md";
@@ -22,34 +23,50 @@ namespace Geurts.GameForge.Angels.Editor
         private const string EndMarker = "<!-- GEURTS-GITIGNORE-END -->";
         private static readonly UTF8Encoding _utf8 = new UTF8Encoding(false, true);
 
+        /// <summary>Validates the approved Git ignore payload against God's local documentation authority.</summary>
+        /// <param name="projectRoot">Explicit Unity project root.</param>
+        /// <returns>The exact approved LF-normalized UTF-8 bytes.</returns>
         internal static byte[] Load(string projectRoot)
         {
             string document = ReadDocumentationFile(projectRoot, TechniquePath);
-            string manifest = ReadDocumentationFile(projectRoot, CommandmentsPackageRegistry.GetEntryPath(projectRoot));
-            return Extract(document, manifest, path => CommandmentsIntegration.ReadLocalBytes(projectRoot, path), CommandmentsPackageRegistry.GetEntryPath(projectRoot));
+            string version = CommandmentsPackageRegistry.Read(projectRoot).GetVersion(TechniquePath);
+            return Extract(document, version);
         }
 
         // The approved source originally used CRLF. Check its logical text without rewriting user bytes.
+        /// <summary>Compares existing UTF-8 bytes against the approved payload, accepting equivalent line endings.</summary>
+        /// <param name="contents">Bytes from the existing Git ignore file.</param>
+        /// <param name="approvedPayload">Validated UTF-8 payload with LF line endings.</param>
+        /// <returns>True when the exact or newline-normalized bytes match.</returns>
         internal static bool MatchesApprovedPayload(byte[] contents, byte[] approvedPayload)
         {
-            if (contents.SequenceEqual(approvedPayload)) return true;
-            try
+            if (contents.AsSpan().SequenceEqual(approvedPayload)) return true;
+
+            // CR and LF are single-byte UTF-8 characters. Comparing against the validated
+            // payload rejects every other difference, including invalid UTF-8 and a BOM.
+            int payloadIndex = 0;
+            for (int index = 0; index < contents.Length; index++)
             {
-                return string.Equals(NormalizeNewlines(_utf8.GetString(contents)),
-                    _utf8.GetString(approvedPayload), StringComparison.Ordinal);
+                byte value = contents[index];
+                if (value == '\r')
+                {
+                    if (index + 1 < contents.Length && contents[index + 1] == '\n') index++;
+                    value = (byte)'\n';
+                }
+                if (payloadIndex == approvedPayload.Length || value != approvedPayload[payloadIndex]) return false;
+                payloadIndex++;
             }
-            catch (DecoderFallbackException)
-            {
-                return false;
-            }
+            return payloadIndex == approvedPayload.Length;
         }
 
-        internal static byte[] Extract(string document, string manifest, Func<string, byte[]> readRegistry = null, string entryPath = "GeurtsTechniqueManifest.md")
+        /// <summary>Checks the selected Git ignore version, region, terminal newline, and frozen payload identity.</summary>
+        /// <param name="document">Complete local Git Ignore Technique text.</param>
+        /// <param name="registeredVersion">Version selected by the validated Commandments registry.</param>
+        /// <returns>The exact accepted payload bytes.</returns>
+        private static byte[] Extract(string document, string registeredVersion)
         {
             document = Normalize(document);
-            manifest = Normalize(manifest);
             MatchCollection versions = Regex.Matches(document, @"(?m)^\*\*Version:\*\*[ \t]*([^\n]+)$");
-            string registeredVersion = CommandmentsPackageRegistry.Parse(manifest, readRegistry, entryPath).GetVersion(TechniquePath);
             if (versions.Count != 1 || versions[0].Groups[1].Value.Trim() != registeredVersion)
             {
                 throw InvalidTemplate("The technique and manifest must select the same approved template version.");
@@ -101,6 +118,10 @@ namespace Geurts.GameForge.Angels.Editor
             return bytes;
         }
 
+        /// <summary>Reads a bounded regular file from this project's managed documentation as strict UTF-8.</summary>
+        /// <param name="projectRoot">Explicit Unity project root.</param>
+        /// <param name="relativePath">Path within the managed documentation copy.</param>
+        /// <returns>The decoded documentation text.</returns>
         private static string ReadDocumentationFile(string projectRoot, string relativePath)
         {
             string projectRelativePath = CommandmentsIntegration.ManagedContentDirectory + "/" + relativePath;
@@ -115,6 +136,9 @@ namespace Geurts.GameForge.Angels.Editor
             return _utf8.GetString(CommandmentsIntegration.ReadLocalBytes(projectRoot, relativePath));
         }
 
+        /// <summary>Removes the optional opening byte-order mark and normalizes Markdown newlines.</summary>
+        /// <param name="text">Decoded technique text.</param>
+        /// <returns>The normalized Markdown text.</returns>
         private static string Normalize(string text)
         {
             if (text.StartsWith("\uFEFF", StringComparison.Ordinal))
@@ -125,8 +149,16 @@ namespace Geurts.GameForge.Angels.Editor
             return NormalizeNewlines(text);
         }
 
+        /// <summary>Converts CRLF and bare CR to LF for parsing the documentation markers.</summary>
+        /// <param name="text">Decoded documentation text.</param>
+        /// <returns>The text with LF line endings.</returns>
         private static string NormalizeNewlines(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n');
 
+        /// <summary>Finds the only complete, line-delimited template region and excludes both marker tokens.</summary>
+        /// <param name="text">Normalized documentation text.</param>
+        /// <param name="begin">Exact opening marker prefix.</param>
+        /// <param name="end">Exact closing marker.</param>
+        /// <returns>The text between the marker tokens.</returns>
         private static string ExtractRegion(string text, string begin, string end)
         {
             int start = text.IndexOf(begin, StringComparison.Ordinal);
@@ -144,6 +176,9 @@ namespace Geurts.GameForge.Angels.Editor
             return text.Substring(start + begin.Length, finish - start - begin.Length);
         }
 
+        /// <summary>Creates an actionable error for unusable documentation before any target write.</summary>
+        /// <param name="detail">Reason the template cannot be used.</param>
+        /// <returns>The error reported by the installer.</returns>
         private static InvalidDataException InvalidTemplate(string detail)
         {
             return new InvalidDataException(detail + " Run Update Geurts Game Forge Commandments and try again. " +

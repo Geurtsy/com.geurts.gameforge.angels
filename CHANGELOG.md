@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.9
+
+- Select the Git ignore template through God's validated local documentation authority.
+- Compare equivalent newline forms directly against approved bytes without allocating decoded strings.
+- Document the Git ignore reader, installer, confirmation, and preservation tests.
+
 ## 0.12.8
 
 - Reuse the confirmed asset classification and split a retained structured filename once.

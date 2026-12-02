@@ -1,0 +1,15 @@
+{
+  "revision": "aa05b6642cbe019780fed88431f261d431eeb482",
+  "version": "0.12.9",
+  "unity": "6000.6.10f1",
+  "payloadBytes": 10923,
+  "parityCases": 259,
+  "iterations": 512,
+  "calibration": 4,
+  "baselineEvents": 1536,
+  "candidateEvents": 0,
+  "releasedVersion": "0.12.8",
+  "releasedCommit": "518febf7a3d086c39a3738b4ac4c38e4c06ce9b2",
+  "allocationMetric": "Invocation count of Unity GC.Alloc on the calling thread with a four-allocation positive control.",
+  "measurementScope": "Only equivalence checking for the already-loaded approved payload in CRLF form. Excludes documentation reads, package validation, Git and file installation."
+}
