@@ -186,7 +186,7 @@ Angels 0.11.0 requires God 0.44.0. Setup readers use God’s shared validated pa
 
 ## Single documentation entry compatibility
 
-Portable root onboarding recognizes the exact historical selected-folder guide under Agent technique 1.5.0, and reports an edited or conflicting route for manual reconciliation. The native confirmation still owns the explicit migration.
+Portable root onboarding recognizes the exact historical selected-folder guide under Agent technique 1.5.0, and reports an edited or conflicting route for manual reconciliation. The native confirmation still owns the explicit migration. See [portable guide verification](Validation/PortableGuideMigration.json).
 
 Commandments 0.68.0 uses AGENTS.md as its sole startup authority. Agent technique 1.5.0 supplies selected-folder guide template 1.2.0 and portable root template 1.2.0. Confirmed schema-4 content installation now installs the root route through God; the separate Angels actions remain available. New guides route directly to AGENTS.md. Explicit portable reinstallation recognizes exact historical guides and preserves surrounding user bytes; unsupported or conflicting routes stop without mutation. Historical documentation retains supported legacy templates. God 0.44.0 provides the shared entry-aware registry reader. Reading remains local/offline; package/content/guide updates retain their separate explicit actions and confirmations.
 
