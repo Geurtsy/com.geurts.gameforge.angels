@@ -1,0 +1,28 @@
+{
+  "managedPaths": 78,
+  "selectedPaths": 76,
+  "passes": 16,
+  "pairedCases": 18,
+  "positiveControl": 4,
+  "releasedEvents": 594032,
+  "candidateEvents": 582224,
+  "releasedVersion": "0.12.12",
+  "releasedCommit": "352c4136c2068feed8dc8d408aa7780563afdfe8",
+  "testedSourceCommit": "35e1309eecb8bf1feed9ebdda497e1c8e3798d5a",
+  "unityVersion": "6000.6.10f1",
+  "measurementScope": "Sixteen warmed full-profile reads of the same local Commandments JSON and Markdown, including existing path guards. Unity's thread-local GC.Alloc recorder counts allocation events after a four-allocation positive control.",
+  "parityScope": "The actual installed definitions return the exact 76-path order. Eighteen paired cases cover reordered Markdown, CRLF, missing or altered path declarations, duplicated paths, malformed authority, protected path syntax and an occupying file with conflict checks enabled or disabled.",
+  "windowsGitRootVerification": {
+    "earlierCandidate": "d5468c0aa4ac3958c42b54cdfde98a5c28427d05",
+    "failedBeforeFix": [
+      "Geurts.GameForge.Angels.Tests.AngelsGitTests.EnclosingRepositoryPreventsNestedInitialization",
+      "Geurts.GameForge.Angels.Tests.AngelsGitTests.InspectionIsReadOnlyAndInitializationHasNoIndexOrRemote"
+    ],
+    "passedAfterFix": [
+      "Geurts.GameForge.Angels.Tests.AngelsGitTests.EnclosingRepositoryPreventsNestedInitialization",
+      "Geurts.GameForge.Angels.Tests.AngelsGitTests.InspectionIsReadOnlyAndInitializationHasNoIndexOrRemote"
+    ],
+    "scope": "Existing 8.3 aliases and long paths compare as the same worktree after Windows resolves the spellings. A different parent still prevents nested initialization."
+  },
+  "excluded": "Folder creation time, asset scans, network and live consumer adoption."
+}

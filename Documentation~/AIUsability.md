@@ -54,6 +54,8 @@ Omit `targets` for an owner-wide source inspection. An explicitly empty collecti
 | `inspect_git` | No inputs. Reads only the active project Git classification. Inspect itself performs no process query. | ExecuteAsync; read-only |
 | `initialize_git` | Argument `initial_branch`, default `main`. Active project; existing/enclosing Git ownership is rechecked. | ExecuteAsync; explicit confirmation |
 
+Folder validation reuses the parsed JSON definition and requires an exact case-sensitive match to the literal Markdown registry. See [folder registry qualification](Validation/FolderRegistryReads.json).
+
 The [owner adapter](../Editor/AngelsAutomationProvider.cs) defines the supported payload types and delegates to the existing owner services. Check `Status`, `Verification`, `Findings` and actual `Targets`; unknown verification never implies rollback. Read-only project reports do not execute any of these actions.
 
 ## Automatic import policy and Codex setup
