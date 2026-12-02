@@ -74,6 +74,10 @@ Explicit current-assets scans resolve each candidate and saved exclusion GUID on
 
 Angels re-reads and hashes all active guidance bytes in their existing order on each consent check, including while current-asset naming waits for a reply. See [guidance allocation evidence](Validation/GuidanceFingerprints.json).
 
+## Naming fingerprints
+
+Naming evidence keeps the same uppercase SHA-256 text without separators. See the [format equivalence and allocation evidence](Validation/NamingFingerprintFormat.json).
+
 ## Primary design context rechecks
 
 Angels applies the per-file naming bound before allocating a file snapshot. It rechecks every manifest and primary-document byte with a shared buffer of at most 8 KiB. The raw-byte identity and complete admitted texts are preserved. See [local context allocation evidence](Validation/PrimaryContextRead.json).

@@ -1,0 +1,39 @@
+{
+  "unityVersion": "6000.6.10f1",
+  "packageVersion": "0.12.7",
+  "commit": "32457613942d7a323ee3b25e6e39037de727751e",
+  "iterations": 4096,
+  "equivalentInputs": 513,
+  "calibration": 4,
+  "baselineEvents": 8192,
+  "baselineBytes": 343600,
+  "candidateEvents": 4096,
+  "candidateBytes": 149200,
+  "stopwatchFrequency": 10000000,
+  "baselineTicks": [
+    544654,
+    572058,
+    558049,
+    535303,
+    563229,
+    535280,
+    545817
+  ],
+  "candidateTicks": [
+    79009,
+    77594,
+    29083,
+    57811,
+    57856,
+    163163,
+    25503
+  ],
+  "releasedVersion": "0.12.6",
+  "releasedCommit": "fbc75e120ec4b9f9b082953989bf08f4d80b6701",
+  "baseline": "The exact BitConverter.ToString(bytes).Replace expression used by Angels 0.12.6.",
+  "medianMicroseconds": {
+    "released": 13.3256103515625,
+    "candidate": 1.4125
+  },
+  "measurementScope": "Only conversion of an already computed 32-byte digest to its required uppercase 64-character string. No hashing, network, rendering, filesystem or import time is included."
+}
