@@ -335,22 +335,13 @@ namespace Geurts.GameForge.Angels.Tests
                 {
                     window.position = new Rect(40, 40, width, 760);
                     for (int frame = 0; frame < 20; frame++) { window.Repaint(); yield return null; }
-                    var scroll = root.Q<ScrollView>(); scroll.ScrollTo(root.Q<IMGUIContainer>("angels_codex_authoring"));
-                    for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
-                    Capture(window, width, "codex_connection");
-                    scroll.ScrollTo(root.Q<HelpBox>("angels_codex_project_context"));
-                    for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
-                    Capture(window, width, "codex_context");
-                    scroll.verticalScroller.value = scroll.verticalScroller.highValue;
-                    for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
+                    var scroll = root.Q<ScrollView>();
                     scroll.ScrollTo(root.Q<ProgressBar>("angels_rename_progress"));
                     for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
-                    Assert.That(root.Q<ProgressBar>("angels_rename_progress").resolvedStyle.height, Is.GreaterThanOrEqualTo(40)); Capture(window, width, "rename_progress");
-                    scroll.ScrollTo(root.Q<IMGUIContainer>("angels_ignore_authoring"));
-                    for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; } Capture(window, width, "ignore_boxes");
+                    Assert.That(root.Q<ProgressBar>("angels_rename_progress").resolvedStyle.height, Is.GreaterThanOrEqualTo(40));
                     scroll.ScrollTo(root.Q<ProgressBar>("angels_reorganise_progress"));
                     for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
-                    Assert.That(root.Q<ProgressBar>("angels_reorganise_progress").resolvedStyle.height, Is.GreaterThanOrEqualTo(40)); Capture(window, width, "reorganise_progress");
+                    Assert.That(root.Q<ProgressBar>("angels_reorganise_progress").resolvedStyle.height, Is.GreaterThanOrEqualTo(40));
                 }
             }
             finally { window.Close(); }

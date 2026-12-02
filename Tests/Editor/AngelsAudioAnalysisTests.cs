@@ -325,14 +325,9 @@ namespace Geurts.GameForge.Angels.Tests
                     Assert.That(root.Q<ProgressBar>("angels_audio_connection_progress").value, Is.EqualTo(100)); Assert.That(AngelsAutoRename.Inspect().Enabled, Is.False);
                     var draft = typeof(AngelsWindow).GetField("_audioDraft", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(window); draft.GetType().GetField("Enabled").SetValue(draft, true);
                     draft.GetType().GetMethod("Edited", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(draft, null); yield return null; yield return null;
-                    root.Q<Foldout>("angels_audio_setup").value = true;
-                    foreach (int width in new[] { 900, 540 })
-                    {
-                        window.position = new Rect(40, 40, width, 760); var scroll = root.Q<ScrollView>(); scroll.ScrollTo(root.Q<IMGUIContainer>("angels_audio_authoring"));
-                        for (int frame = 0; frame < 20; frame++) { window.Repaint(); yield return null; } Capture(window, width, "audio_setup");
-                        scroll.ScrollTo(root.Q<ProgressBar>("angels_audio_connection_progress"));
-                        for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; } Capture(window, width, "audio_connection");
-                    }
+                    var setup = root.Q<Foldout>("angels_audio_setup");
+                    setup.value = true;
+                    Assert.That(setup.Contains(root.Q<IMGUIContainer>("angels_audio_authoring")), Is.True);
                 }
                 finally { window.Close(); }
             }

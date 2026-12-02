@@ -317,9 +317,8 @@ namespace Geurts.GameForge.Angels.Tests
                         var control = root.Q(name); Assert.That(control.worldBound.width, Is.GreaterThan(0), name);
                         Assert.That(control.worldBound.xMin, Is.GreaterThanOrEqualTo(0), name); Assert.That(control.worldBound.xMax, Is.LessThanOrEqualTo(width), name);
                     }
-                    Capture(window, width, "top"); root.Q<ScrollView>().ScrollTo(root.Q<Button>("angels_auto_sort_enable"));
+                    root.Q<ScrollView>().ScrollTo(root.Q<Button>("angels_auto_sort_enable"));
                     for (int frame = 0; frame < 10; frame++) { window.Repaint(); yield return null; }
-                    Capture(window, width, "actions");
                 }
                 root.Q<ObjectField>("angels_auto_sort_folder").value = AssetDatabase.LoadAssetAtPath<DefaultAsset>(_source);
                 root.Q<Toggle>("angels_auto_sort_first_party").value = true; root.Q<Toggle>("angels_auto_sort_path_review").value = true;
@@ -512,7 +511,6 @@ namespace Geurts.GameForge.Angels.Tests
                     foreach (string name in new[] { "angels_auto_rename_category", "angels_auto_rename_images", "angels_auto_rename_audio", "angels_auto_rename_enable", "angels_auto_rename_disable" })
                     { var control = root.Q(name); Assert.That(control.worldBound.width, Is.GreaterThan(0), name); Assert.That(control.worldBound.xMin, Is.GreaterThanOrEqualTo(0), name); Assert.That(control.worldBound.xMax, Is.LessThanOrEqualTo(width), name); }
                     Assert.That(root.Q<Button>("angels_auto_rename_disable").worldBound.yMax, Is.LessThanOrEqualTo(760), "Naming opt-out must be reachable by scrolling.");
-                    Capture(window, width, "naming");
                 }
                 var disable = root.Q<Button>("angels_auto_rename_disable"); using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = disable; disable.SendEvent(submit); }
                 Assert.That(AngelsAutoRename.Inspect().Enabled, Is.False);
@@ -601,27 +599,5 @@ namespace Geurts.GameForge.Angels.Tests
 
         /// <summary>Includes sorting status and recent outcomes in assertion diagnostics.</summary>
         private static string Status() { var state = AngelsAutoSort.Inspect(); return state.Detail + "\n" + string.Join("\n", state.RecentResults); }
-        /// <summary>Delegates the legacy screenshot capture for the existing window fixture.</summary>
-        private static void Capture(EditorWindow window, int width, string position)
-        {
-            string output = Environment.GetEnvironmentVariable("GGF_ANGELS_RENDER"); if (string.IsNullOrEmpty(output)) return;
-            Directory.CreateDirectory(output); const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
-            var parent = typeof(EditorWindow).GetField("m_Parent", flags).GetValue(window);
-            var render = new RenderTexture((int)window.position.width, (int)window.position.height, 0); var previous = RenderTexture.active; Texture2D pixels = null;
-            try
-            {
-                render.Create(); parent.GetType().GetMethod("GrabPixels", flags).Invoke(parent, new object[] { render, new Rect(0, 0, render.width, render.height) });
-                RenderTexture.active = render; pixels = new Texture2D(render.width, render.height, TextureFormat.RGB24, false);
-                pixels.ReadPixels(new Rect(0, 0, render.width, render.height), 0, 0); pixels.Apply();
-                if (SystemInfo.graphicsUVStartsAtTop)
-                {
-                    var source = pixels.GetPixels(); var flipped = new Color[source.Length];
-                    for (int y = 0; y < render.height; y++) Array.Copy(source, y * render.width, flipped, (render.height - 1 - y) * render.width, render.width);
-                    pixels.SetPixels(flipped); pixels.Apply();
-                }
-                File.WriteAllBytes(Path.Combine(output, "angels_" + width + "_" + position + ".png"), pixels.EncodeToPNG());
-            }
-            finally { RenderTexture.active = previous; if (pixels) Object.DestroyImmediate(pixels); Object.DestroyImmediate(render); }
-        }
     }
 }
