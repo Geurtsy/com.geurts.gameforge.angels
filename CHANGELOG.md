@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.14
+
+- Remove screenshot output from the sorting and naming UI tests while retaining control and layout assertions.
+
 ## 0.12.13 — 2026-12-03
 
 - Reuse the validated folder definition and compare literal paths without sorting either registry.
