@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.10
+
+- Refuse an existing Windows hard link before appending FMOD attributes.
+- Compare the final two effective rules without splitting the full attributes text.
+- Document the preservation and verification paths.
+
 ## 0.12.9
 
 - Select the Git ignore template through God's validated local documentation authority.
