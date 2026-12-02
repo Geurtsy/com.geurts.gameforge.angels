@@ -3,6 +3,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -52,7 +53,7 @@ namespace Geurts.GameForge.Angels.Editor
                 string owner = Path.GetFullPath(top.Output.Trim()).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
                 string kind = super.Output.Trim().Length > 0 ? "Submodule" : File.Exists(metadata) ? "Linked worktree or separate Git directory" : "Repository";
                 return new Inspection { Root = root, ExecutableAvailable = true, Detail = kind + " already governs this project. Working-tree root: " + owner + ". Git directory: " + gitDir.Output.Trim() +
-                    (string.Equals(owner, root, StringComparison.OrdinalIgnoreCase) ? ". No initialization is needed." : ". The parent repository is preserved; Angels will not create a nested repository.") };
+                    (SameWorkingTree(owner, root) ? ". No initialization is needed." : ". The parent repository is preserved; Angels will not create a nested repository.") };
             }
             var probe = await Execute(root, cancellation, "rev-parse", "--is-inside-work-tree").ConfigureAwait(false);
             if (probe.ExitCode == 0) return new Inspection { Root = root, ExecutableAvailable = true, Detail = "Git reports an enclosing or bare repository. Review its metadata; initialization is blocked." };
@@ -118,7 +119,7 @@ namespace Geurts.GameForge.Angels.Editor
                 if (result.ExitCode != 0) throw new IOException("Git initialization failed; review any created metadata at " + Path.Combine(root, ".git") + ". " + result.Error);
                 var top = await Execute(root, cancellation, "rev-parse", "--show-toplevel").ConfigureAwait(false);
                 var head = await Execute(root, cancellation, "symbolic-ref", "--short", "HEAD").ConfigureAwait(false);
-                if (top.ExitCode != 0 || head.ExitCode != 0 || !string.Equals(Path.GetFullPath(top.Output.Trim()), root, StringComparison.OrdinalIgnoreCase) || head.Output.Trim() != initialBranch)
+                if (top.ExitCode != 0 || head.ExitCode != 0 || !SameWorkingTree(top.Output.Trim(), root) || head.Output.Trim() != initialBranch)
                     throw new IOException("Git created metadata but exact working-tree/branch verification failed. Inspect " + root + " before retrying.");
                 return "Local repository initialized at " + root + " on " + initialBranch + ". No files were staged or committed.";
         }
@@ -133,6 +134,40 @@ namespace Geurts.GameForge.Angels.Editor
                 if (!Directory.Exists(ForgeProjectPaths.SafePath(root, folder))) throw new DirectoryNotFoundException("Missing Unity root folder: " + folder);
             return root;
         }
+        /// <summary>Compares worktree roots, expanding an existing Windows short alias when needed.</summary>
+        /// <param name="observed">The root reported by Git.</param>
+        /// <param name="selected">The already validated project root.</param>
+        /// <returns>Whether both paths identify the same normalized worktree.</returns>
+        private static bool SameWorkingTree(string observed, string selected)
+        {
+            string reportedRoot = Path.GetFullPath(observed).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            if (string.Equals(reportedRoot, selected, StringComparison.OrdinalIgnoreCase)) return true;
+            if (Environment.OSVersion.Platform != PlatformID.Win32NT) return false;
+
+            // Git for Windows can expand an 8.3 alias even when Unity retains it.
+            // Expand names only. All project containment and reparse checks still apply.
+            string expanded = ExpandWindowsPath(selected);
+            return expanded != null && string.Equals(ExpandWindowsPath(reportedRoot), expanded, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Resolves the existing path's long Windows spelling within the supported path limit.</summary>
+        /// <param name="path">An absolute existing path.</param>
+        /// <returns>The long spelling, or null if it could not be resolved within the limit.</returns>
+        private static string ExpandWindowsPath(string path)
+        {
+            var buffer = new StringBuilder(260);
+            uint count = GetLongPathName(path, buffer, (uint)buffer.Capacity);
+            return count > 0 && count < buffer.Capacity ? buffer.ToString() : null;
+        }
+
+        /// <summary>Asks Windows to expand existing 8.3 components without following a worktree redirect.</summary>
+        /// <param name="shortPath">The absolute path that may contain aliases.</param>
+        /// <param name="longPath">The buffer receiving its long spelling.</param>
+        /// <param name="bufferLength">Capacity including the terminating null character.</param>
+        /// <returns>The written length, required buffer length, or zero on failure.</returns>
+        [DllImport("kernel32.dll", EntryPoint = "GetLongPathNameW", CharSet = CharSet.Unicode, ExactSpelling = true)]
+        private static extern uint GetLongPathName(string shortPath, StringBuilder longPath, uint bufferLength);
+
         /// <summary>Runs one bounded noninteractive local Git command with redirect variables and external configuration removed.</summary>
         /// <param name="root">The verified working directory.</param>
         /// <param name="cancellation">Cancels local inspection or initialization.</param>

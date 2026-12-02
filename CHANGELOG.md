@@ -3,6 +3,7 @@
 ## 0.12.13 — 2026-12-03
 
 - Reuse the validated folder definition and compare literal paths without sorting either registry.
+- Verify the exact local Git worktree when Windows and Git use different long and short spellings of the same path.
 - Align the full-folder setup instructions with the schema-4 portable root route and finish XML summaries across the Angels owner.
 
 ## 0.12.12 — 2026-12-03

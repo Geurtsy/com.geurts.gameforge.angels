@@ -23,7 +23,9 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(File.ReadAllText(Path.Combine(_root, ".git/HEAD")).Trim(), Is.EqualTo("ref: refs/heads/main"));
             Assert.That(File.Exists(Path.Combine(_root, ".git/index")), Is.False); Assert.That(File.ReadAllText(Path.Combine(_root, ".git/config")), Does.Not.Contain("[remote"));
             Assert.That(Directory.Exists(Path.Combine(_root, ".git/hooks")) ? Directory.GetFiles(Path.Combine(_root, ".git/hooks")).Length : 0, Is.Zero);
-            Assert.That((AngelsGit.InspectAsync(_root).GetAwaiter().GetResult()).CanInitialize, Is.False);
+            var existing = AngelsGit.InspectAsync(_root).GetAwaiter().GetResult();
+            Assert.That(existing.CanInitialize, Is.False);
+            Assert.That(existing.Detail, Does.Contain("No initialization is needed."));
             Assert.Throws<InvalidOperationException>(() => AngelsGit.InitializeReviewedAsync(_root, "main").GetAwaiter().GetResult());
         }
         /// <summary>Asserts enclosing Repository Prevents Nested Initialization using isolated fixture state.</summary>
