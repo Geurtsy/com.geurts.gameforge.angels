@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.Angels.Editor
 {
+    /// <summary>Holds the visible opt-in audio setting and its transient change callback.</summary>
     [Serializable] internal sealed class AngelsAudioSetup
     {
         [FoldoutGroup("Audio analysis", Expanded = true), BoxGroup("Audio analysis/Connection", ShowLabel = false)]
@@ -15,6 +16,7 @@ namespace Geurts.GameForge.Angels.Editor
         [Tooltip("Text observations from this audio model are matched against the primary GDD by Codex.")]
         private string Model => AngelsAudioAnalysis.Model;
         [NonSerialized] internal Action Changed;
+        /// <summary>Notifies the owning Angels setup window after the user changes the audio option.</summary>
         private void Edited() => Changed?.Invoke();
     }
 }

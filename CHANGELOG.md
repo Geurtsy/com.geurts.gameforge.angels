@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.12 — 2026-12-03
+
+- Preserve each selected source frame when preparing native 24 kHz audio excerpts.
+- Encode PCM directly into the final WAV buffer and document the audio preparation and credential boundaries.
+
 ## 0.12.11
 
 - Recognize the exact historical selected-folder guide with Commandments Agent technique 1.5.0.

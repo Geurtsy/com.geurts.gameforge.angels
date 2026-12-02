@@ -1,0 +1,28 @@
+{
+  "framesPerChannel": 144000,
+  "channels": 2,
+  "passes": 4,
+  "resampledParityCases": 24,
+  "calibrationEvents": 4,
+  "releasedEvents": 160,
+  "candidateEvents": 60,
+  "releasedVersion": "0.12.11",
+  "releasedCommit": "ba02cb327b8ae23dcd45f67d3dc0ba2c6456a55e",
+  "testedSourceCommit": "6d881ad5eb14f0d482e5bedf5e31393eed19314c",
+  "unityVersion": "6000.6.10f1",
+  "nativePcm": {
+    "released": {
+      "sourceFrames": 12000,
+      "wrongSamples": 1348,
+      "firstWrongFrame": 27
+    },
+    "candidate": {
+      "sourceFrames": 12000,
+      "wrongSamples": 0,
+      "firstWrongFrame": -1
+    }
+  },
+  "measurementScope": "Four warmed PCM-to-WAV calls using the same loaded six-second, 24 kHz stereo AudioClip, using Unity's thread-local GC.Alloc recorder for event counts. The four-allocation control verifies the measurement. Byte totals are unreported because this Editor did not provide a usable byte counter. Each call returns the same output byte count.",
+  "parityScope": "24 exact PCM and coverage comparisons across eight non-native sample rates and mono, stereo and four-channel inputs. Native-rate sample accuracy is checked against the generated independent source, including full and partial clips.",
+  "excluded": "Clip import and decoding, upload, networking, live model quality, player performance and live consumer adoption."
+}

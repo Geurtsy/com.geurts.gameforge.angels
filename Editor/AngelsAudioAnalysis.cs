@@ -19,8 +19,10 @@ namespace Geurts.GameForge.Angels.Editor
         public string CredentialIdentity { get; internal set; }
         public string Detail { get; internal set; }
     }
+    /// <summary>Contains the five permitted descriptions of audible evidence and uncertainty.</summary>
     [Serializable] internal sealed class AngelsAudioObservations
     { public string Sounds, Speech, Music, Ambience, Uncertainty; }
+    /// <summary>Pairs a bounded WAV file with the source regions and channels it represents.</summary>
     internal sealed class AngelsAudioPacket
     { internal byte[] Wav; internal string Coverage; }
 
@@ -35,11 +37,17 @@ namespace Geurts.GameForge.Angels.Editor
         internal const string Sharing = "OpenAI audio analysis: actual sound is sent as WAV to api.openai.com using gpt-audio-1.5. This uses separate API billing. Up to 45 seconds: full short clips, or start/middle/end 15-second excerpts. Only sound is sent to this stage; Codex receives the observations with the primary GDD. Local decoding is bounded; API and Codex each have a 120-second timeout. No automatic retry or silent metadata fallback.";
         internal static Func<string, CancellationToken, Task<string>> TransportForTests;
         internal static Func<HttpMessageHandler> HttpHandlerForTests;
+        /// <summary>Contains the WAV format and base64 audio data accepted by the audio endpoint.</summary>
         [Serializable] private sealed class AudioInput { public string data, format = "wav"; }
+        /// <summary>Carries the tightly scoped audio-observation instructions.</summary>
         [Serializable] private sealed class TextPart { public string type = "text", text; }
+        /// <summary>Carries the actual recording excerpts in a request content part.</summary>
         [Serializable] private sealed class AudioPart { public string type = "input_audio"; public AudioInput input_audio; }
+        /// <summary>Contains the choices returned by the controlled completion request.</summary>
         [Serializable] private sealed class Envelope { public Choice[] choices = null; }
+        /// <summary>Carries completion status and the matching assistant reply.</summary>
         [Serializable] private sealed class Choice { public string finish_reason = null; public Answer message = null; }
+        /// <summary>Contains observation JSON or an explicit refusal.</summary>
         [Serializable] private sealed class Answer { public string content = null, refusal = null; }
 
         /// <summary>Checks for a key in Windows secure storage without reading its secret or making a network request.</summary>
@@ -58,11 +66,14 @@ namespace Geurts.GameForge.Angels.Editor
         /// <summary>Removes the audio API credential and pauses automatic naming. Other OpenAI/Codex credentials are untouched.</summary>
         public static void ForgetApiKey()
         { RequireIdle(); AngelsAudioCredentials.Forget(); AngelsAutoSort.PauseForCurrentBatch(); }
+        /// <summary>Rejects credential changes and connection tests during conflicting Angels operations.</summary>
         private static void RequireIdle()
         {
             AngelsOperations.RequireAvailable();
             if (AngelsAssetBatch.Running) throw new InvalidOperationException("Finish or cancel current-assets renaming before changing the audio API key.");
         }
+        /// <summary>Verifies that the credential reviewed for this operation is still current.</summary>
+        /// <param name="identity">The non-secret identity captured at review.</param>
         internal static void RequireCredential(string identity)
         {
             if (string.IsNullOrEmpty(identity) || AngelsAudioCredentials.Identity() != identity)
@@ -91,6 +102,11 @@ namespace Geurts.GameForge.Angels.Editor
                 }
             });
         }
+        /// <summary>Analyses one bounded audio packet and validates the response and current credential before use.</summary>
+        /// <param name="packet">The WAV excerpts and actual coverage labels.</param>
+        /// <param name="identity">The reviewed non-secret credential identity.</param>
+        /// <param name="cancellation">Cancels the owned request without retry.</param>
+        /// <returns>The permitted audible observations or an actionable failure.</returns>
         internal static async Task<AngelsAudioObservations> AnalyseAsync(AngelsAudioPacket packet, string identity, CancellationToken cancellation)
         {
             if (packet?.Wav == null || packet.Wav.Length < 44 || packet.Wav.Length > 5 * 1024 * 1024) throw new IOException("Audio sample exceeds the request bounds.");
@@ -110,6 +126,11 @@ namespace Geurts.GameForge.Angels.Editor
                 catch (OperationCanceledException) when (!cancellation.IsCancellationRequested) { throw new IOException("Audio analysis exceeded 120 seconds. No retry occurred; test the API connection and review again."); }
             }
         }
+        /// <summary>Sends one authenticated request and reads the bounded reply without logging response bodies.</summary>
+        /// <param name="json">The prepared sound-only request.</param>
+        /// <param name="identity">The reviewed credential identity used for header authentication.</param>
+        /// <param name="cancellation">The request's combined cancellation and timeout token.</param>
+        /// <returns>The bounded response text.</returns>
         private static async Task<string> SendAsync(string json, string identity, CancellationToken cancellation)
         {
             using (var handler = HttpHandlerForTests != null ? HttpHandlerForTests() : new HttpClientHandler { AllowAutoRedirect = false })
@@ -137,6 +158,9 @@ namespace Geurts.GameForge.Angels.Editor
                 catch (HttpRequestException) { throw new IOException("OpenAI audio connection failed. Check network access and test the connection; no retry occurred."); }
             }
         }
+        /// <summary>Accepts one complete response with exactly five distinct bounded observation strings.</summary>
+        /// <param name="json">The untrusted completion response.</param>
+        /// <returns>The parsed observations used by the later Codex naming stage.</returns>
         internal static AngelsAudioObservations Parse(string json)
         {
             if (string.IsNullOrEmpty(json) || Encoding.UTF8.GetByteCount(json) > 65536) throw new IOException("Audio analysis returned an invalid reply.");

@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Angels
 
-Release 0.12.11. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.12.12. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -64,7 +64,7 @@ See [the setup-first workflow, data sharing and safeguards](../README.md#automat
 
 `AngelsCodexNaming.FindExecutable()` reads installed Windows paths. Await `CheckConnectionAsync(executable, cancellation)` for a separately reviewed synthetic account request; the result has Connected, Cancelled and Detail. Neither inspection nor connection checking enables naming. No credential storage, automatic installation, runtime AI or mandatory peer is added.
 
-`InspectProjectContext()` returns Ready, CommandmentsVersion, PrimaryDocument, DocumentCount, Utf8Bytes and Detail after reading local entry/manifest-selected GameUse owners and the declared primary GDD. No account request, asset/supporting-document scan or file changes occur. Context and asset snapshots are rechecked after inference and before moves. Large source files use complete streamed hashes without a 64 MiB naming/review cutoff; preview, prompt and optional audio-decoder limits remain separate. Images send bounded previews; audio optionally sends actual recording excerpts through the OpenAI audio API before Codex naming; with audio analysis off it sends filename/clip metadata only. Other assets send bounded metadata and applicable text/hierarchy evidence. Actual visible Odin boxes and green Complete/red Incomplete setup steps are part of this release; rendered evidence and remaining limits are recorded separately.
+`InspectProjectContext()` returns Ready, CommandmentsVersion, PrimaryDocument, DocumentCount, Utf8Bytes and Detail after reading local entry/manifest-selected GameUse owners and the declared primary GDD. No account request, asset/supporting-document scan or file changes occur. Context and asset snapshots are rechecked after inference and before moves. Large source files use complete streamed hashes without a 64 MiB naming/review cutoff; preview, prompt and optional audio-decoder limits remain separate. Images send bounded previews; audio optionally sends actual recording excerpts through the OpenAI audio API before Codex naming; with audio analysis off it sends filename/clip metadata only. For actual analysis, native 24 kHz audio keeps each frame in the selected excerpts, and the encoder fills the final WAV buffer directly. See [PCM accuracy and allocation validation](Validation/AudioEncoding.json). Other assets send bounded metadata and applicable text/hierarchy evidence. Actual visible Odin boxes and green Complete/red Incomplete setup steps are part of this release; rendered evidence and remaining limits are recorded separately.
 
 ## Current-assets scan cost
 
@@ -159,7 +159,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.11",
+  "packageVersion": "0.12.12",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.0",
     "com.unity.modules.audio": "1.0.0",
