@@ -19,6 +19,7 @@ namespace Geurts.GameForge.Angels.Tests
         private byte[] _contextOriginalManifest;
         private readonly List<string> _contextFolders = new List<string>();
 
+        /// <summary>Creates a disposable registered primary design document and retains the prior manifest.</summary>
         private void EnsureNamingContext()
         {
             if (_contextDocument != null) return;
@@ -30,6 +31,7 @@ namespace Geurts.GameForge.Angels.Tests
             File.WriteAllText(_contextDocument, "# Naming context fixture\r\n**Version:** 1.0.0\r\nFirst-party user interface uses geometric icons. Name observed content without inventing game features.\r\n");
             BuildForgeGameDesign.Import(AngelsOperations.ProjectRoot, Path.GetFullPath(_contextDocument));
         }
+        /// <summary>Restores the original fixture manifest and removes only the owned temporary context.</summary>
         private void CleanupNamingContext()
         {
             if (_contextManifest != null) Restore(_contextManifest, _contextOriginalManifest);

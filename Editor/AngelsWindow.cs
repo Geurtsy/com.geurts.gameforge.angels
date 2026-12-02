@@ -38,6 +38,7 @@ namespace Geurts.GameForge.Angels.Editor
         private string GuideKey => "GeurtsGameForge.Angels.GuideTarget." + Hash128.Compute(ProjectRoot);
         private string GuideTarget => EditorPrefs.GetString(GuideKey, "");
         internal static bool FmodSelected => EditorPrefs.GetBool("GeurtsGameForge.Angels.FmodSelected." + Hash128.Compute(ProjectRoot), false);
+        /// <summary>Owns the temporary typed rows shown in the explicit selected-asset move review.</summary>
         private sealed class AssetReview : ScriptableObject
         {
             [FoldoutGroup("Selected assets", Expanded = true), BoxGroup("Selected assets/Moves", ShowLabel = false), TableList(AlwaysExpanded = true)] public List<AngelsAssetMove> Moves = new List<AngelsAssetMove>();
@@ -53,6 +54,7 @@ namespace Geurts.GameForge.Angels.Editor
             var window = ForgeEditorTheme.OpenWindow<AngelsWindow>(new Vector2(540, 440)); window.titleContent = new GUIContent("Forge Angels"); window._tool = tool;
             window.Refresh();
         }
+        /// <summary>Attaches window-lifetime callbacks for local owner, package and project state changes.</summary>
         private void OnEnable()
         {
             _lifetime = new CancellationTokenSource();
@@ -74,7 +76,9 @@ namespace Geurts.GameForge.Angels.Editor
             if (_review) DestroyImmediate(_review); _review = null;
             _theme?.Dispose(); _theme = null;
         }
+        /// <summary>Rebinds readiness callbacks if God replaces the active brick registry.</summary>
         private void OnInspectorUpdate() => BindRegistry();
+        /// <summary>Moves the readiness subscription to the currently active God registry and schedules a refresh.</summary>
         private void BindRegistry()
         {
             if (_registry == Geurts.GameForge.God.BrickHost.Current) return;
@@ -83,6 +87,7 @@ namespace Geurts.GameForge.Angels.Editor
             if (_registry != null) _registry.Changed += ScheduleRefresh;
             ScheduleRefresh();
         }
+        /// <summary>Coalesces callbacks into one deferred owner-view refresh.</summary>
         private void ScheduleRefresh() { EditorApplication.delayCall -= Refresh; EditorApplication.delayCall += Refresh; }
         /// <summary>Builds the owner Editor controls while retaining drafts and leaving project changes explicit.</summary>
         public void CreateGUI()
@@ -101,8 +106,13 @@ namespace Geurts.GameForge.Angels.Editor
             _result = new HelpBox("", HelpBoxMessageType.Info) { name = "angels-result" }; _result.style.display = DisplayStyle.None; page.Add(_result);
             Refresh();
         }
+        /// <summary>Creates wrapped text for the owner tool layout.</summary>
+        /// <param name="text">The displayed message.</param>
+        /// <param name="className">Optional shared styling class.</param>
+        /// <returns>The configured label.</returns>
         private static Label Wrapped(string text, string className = null)
         { var label = new Label(text); label.style.whiteSpace = WhiteSpace.Normal; if (className != null) label.AddToClassList(className); return label; }
+        /// <summary>Rebuilds the selected tool from local readiness when operation guards permit.</summary>
         private void Refresh()
         {
             if (this == null || _content == null) return;
@@ -130,11 +140,14 @@ namespace Geurts.GameForge.Angels.Editor
             catch (Exception error) { _content.Add(new HelpBox(error.Message, HelpBoxMessageType.Warning)); }
             UpdateControls();
         }
+        /// <summary>Returns local instructions and prerequisites for the selected owner workflow.</summary>
+        /// <param name="tool">The selected tool index.</param>
+        /// <returns>The corresponding Help content.</returns>
         private static string HelpForTool(int tool)
         {
             const string prerequisite = "Enable Angels in God and acquire compatible local Commandments first. ";
             string[] usage = {
-                "Before every folder setup run, including reruns, open Commandments in God and choose Update Geurts Game Forge Commandments. Accept its fresh cancel-default confirmation and wait for verified success for the documentation folder and all three AI routes. A metadata check, package update or saved automatic consent is insufficient. If Update is cancelled, fails or is unavailable offline, defer folder setup. Then return here and create only the approved missing full-project folders from that complete snapshot. Example: create the structure before reviewing material destinations. Existing contents remain intact. Resolve occupied files or linked/case-colliding paths before retrying. Bootstrap remains a separate God action.",
+                "Before every folder setup run, including reruns, open Commandments in God and choose Update Geurts Game Forge Commandments. Accept its fresh cancel-default confirmation and wait for verified success for the managed documentation, three Copilot files and portable root route. A metadata check, package update or saved automatic consent is insufficient. If Update is cancelled, fails or is unavailable offline, defer folder setup. Then return here and create only the approved missing full-project folders from that complete snapshot. Example: create the structure before reviewing material destinations. Existing contents remain intact. Resolve occupied files or linked/case-colliding paths before retrying. Bootstrap remains a separate God action.",
                 "Organization is off by default. Set up Codex and primary game context, create destination folders, then choose an existing first-party source folder and review name/path contracts. Green means Complete; red means Incomplete. Renaming and Reorganising have separate buttons, current-assets scans, cancellation and large measured percentage bars. Save folder/asset exclusions in the Odin ignore list before review. Codex reads the local Commandments and registered primary Game Design Document, then chooses Type, Category and Description for all eligible non-code assets, including images and audio. Incoming moves and moved-folder descendants are included; assets present when enabled and reimports stay in place. Scripts, vendors and fixed Bootstrap identities are preserved. Prefab roots follow the final filename through Unity. Every eligible file receives a best estimate; uncertainty is labelled and occupied rename destinations use optional numeric version suffixes (_0, _1, _2 and onward) without overwriting. Optional Audio analysis uses actual recording excerpts through the separately billed OpenAI API before Codex matches the primary GDD; otherwise audio uses metadata. Save an API key securely and test the connection in the actual Odin audio setup box. No speakers or importer changes. Long clips use labelled start/middle/end excerpts; missing/invalid audio stops visibly. Account usage and exact shared documents are reviewed before enablement. One asset runs at a time, with a 30-second local decode limit, separate two-minute audio API and Codex timeouts and 128 pending assets maximum. Changed context, unsafe state or failures pause for fresh review without paid retries. Disable cancels queued work; earlier moves remain. Filename mode supplies the narrower legacy formatter with explicit category/image/audio choices. Explicit current-assets scans search Assets/_Project recursively; renaming retains folders and reorganising retains names. No scan starts on opening or enabling. Public APIs include AngelsAssetBatch.RenameCurrent, ReorganiseCurrent, InspectRenaming, InspectReorganising and Cancel; AngelsAutoSort.EnableOrganization, Inspect, Enable and Disable; AngelsAutoRename.Inspect, PreviewName, Enable and Disable; AngelsCodexNaming.InspectProjectContext and CheckConnectionAsync; AngelsAudioAnalysis.Inspect, SaveApiKey, ForgetApiKey and CheckConnectionAsync; AngelsAssetMoves.Preview and Apply.",
                 "Inspect Git availability and repository ownership. If the active Unity project has no current or enclosing repository, review local initialization with main as its default branch. Example: create metadata for a new project. This does not stage files, commit or create a remote. Existing repositories receive inspection only. Public extension: AngelsGit.",
                 "Install the approved Unity ignore payload only when the project-root file is absent. Example: protect generated Unity files before your own first commit. Existing differing rules are preserved and require manual review; an equivalent file needs no write.",
@@ -144,6 +157,7 @@ namespace Geurts.GameForge.Angels.Editor
             };
             return prerequisite + usage[tool] + " All supported task APIs are documented in AngelsProjectTools; actions recheck guidance and target drift.";
         }
+        /// <summary>Applies current availability to the actions offered by the selected workflow.</summary>
         private void UpdateControls()
         {
             if (_content == null) return;
@@ -159,6 +173,11 @@ namespace Geurts.GameForge.Angels.Editor
             var audioCheck = _content.Q<Button>("angels_audio_check"); if (audioCheck != null) audioCheck.SetEnabled(allowed && _audioStatus?.Configured == true);
             _designControls?.SetEnabled(allowed);
         }
+        /// <summary>Adds an owner action button to the current tool panel and tracks it for availability updates.</summary>
+        /// <param name="text">The visible button label.</param>
+        /// <param name="name">The stable element name used by the workflow.</param>
+        /// <param name="action">The callback to invoke when enabled.</param>
+        /// <returns>The created control.</returns>
         private Button ActionButton(string text, string name, Action action)
         { var button = new Button(action) { text = text, name = name }; button.AddToClassList("angels-mutation"); _content.Add(button); return button; }
         /// <summary>Queues one explicit action after UI Toolkit has finished dispatching the current click.</summary>
@@ -183,17 +202,22 @@ namespace Geurts.GameForge.Angels.Editor
             catch (Exception error) { ShowResult(error.Message, true); }
             finally { Refresh(); }
         }
+        /// <summary>Displays the operation's actual result and error severity in the owning window.</summary>
+        /// <param name="message">The visible result detail.</param>
+        /// <param name="failed">Whether the operation failed.</param>
         private void ShowResult(string message, bool failed)
         { if (this == null || _result == null) return; _result.text = message; _result.messageType = failed ? HelpBoxMessageType.Error : HelpBoxMessageType.Info; _result.style.display = DisplayStyle.Flex; }
+        /// <summary>Previews the authorized full-profile folder paths and offers separate create-only setup.</summary>
         private void DrawFolders()
         {
-            _content.Add(new HelpBox("Information: Before every run, including reruns: open Commandments in God, choose Update Geurts Game Forge Commandments, accept its fresh confirmation and wait for verified four-target success. Then return and create folders from that complete snapshot. A check, package update or saved automatic consent is insufficient. Cancelled, failed or offline Update means defer folder setup.", HelpBoxMessageType.Info) { name = "angels_folder_update_guidance" });
+            _content.Add(new HelpBox("Information: Before every run, including reruns: open Commandments in God, choose Update Geurts Game Forge Commandments, accept its fresh confirmation and wait for verified success for the managed documentation, three Copilot files and portable root route. Then return and create folders from that complete snapshot. A check, package update or saved automatic consent is insufficient. Cancelled, failed or offline Update means defer folder setup.", HelpBoxMessageType.Info) { name = "angels_folder_update_guidance" });
             _content.Add(new Button(CommandmentsIntegration.OpenWindow) { text = "Open Commandments in God", name = "angels_open_commandments" });
             string[] paths = ForgeProjectLayout.Read(ProjectRoot);
             foreach (string path in paths) _content.Add(Wrapped((Directory.Exists(ForgeProjectPaths.SafePath(ProjectRoot, path)) ? "Exists Â· " : "Create Â· ") + path));
             _content.Add(Wrapped("Create only the approved missing folders. Existing files, folders, timestamps and obsolete roots are preserved."));
             ActionButton("Create missing project folders", "angels-create-folders", () => Action(_provider.CreateFolders));
         }
+        /// <summary>Shows automatic setup and the explicitly selected asset preview and apply workflow.</summary>
         private void DrawAssetReview()
         {
             DrawAutoSort();
@@ -220,6 +244,7 @@ namespace Geurts.GameForge.Angels.Editor
             }
             finally { _content = originalContent; }
         }
+        /// <summary>Shows local repository inspection and the separately reviewed initialization controls.</summary>
         private void DrawGit()
         {
             _content.Add(Wrapped("Project root: " + ProjectRoot + "\n" + _gitDetail));
@@ -228,6 +253,7 @@ namespace Geurts.GameForge.Angels.Editor
             ActionButton("Review local Git initialization", "angels-init-git", InitializeGit);
             _content.Add(Wrapped("Existing repositories and parent repositories are preserved. This tool creates local metadata only."));
         }
+        /// <summary>Reads the active project's local Git classification and updates the owning view.</summary>
         private async void InspectGit()
         {
             if (_gitInspecting) return;
@@ -236,6 +262,7 @@ namespace Geurts.GameForge.Angels.Editor
             catch (Exception error) { _gitDetail = error.Message; }
             finally { _gitInspecting = false; if (this != null) Refresh(); }
         }
+        /// <summary>Starts the reviewed local Git workflow only when current owner guards permit.</summary>
         private async void InitializeGit()
         {
             if (Busy) return;
@@ -243,12 +270,14 @@ namespace Geurts.GameForge.Angels.Editor
             catch (Exception error) { ShowResult(error.Message, true); }
             finally { if (this != null) Refresh(); }
         }
+        /// <summary>Shows the approved ignore payload status and the separately reviewed create-only action.</summary>
         private void DrawIgnore()
         {
             bool complete = _provider.IsGitIgnoreInstalled(ProjectRoot);
             _content.Add(Wrapped(complete ? "Approved ignore rules verified. An identical/equivalent file remains unchanged." : "Install a missing approved .gitignore. Existing differing content is preserved exactly and requires manual review."));
             ActionButton("Install approved .gitignore", "angels-install-ignore", () => Action(() => _provider.InstallGitIgnore(ProjectRoot) ? "Approved .gitignore verified." : "Cancelled or existing differing .gitignore preserved. Review the file manually."));
         }
+        /// <summary>Shows portable and selected-folder guides with separate exact-target actions.</summary>
         private void DrawGuide()
         {
             var rootGuide = AngelsProjectTools.InspectCodexRootGuide(ProjectRoot);
@@ -279,6 +308,7 @@ namespace Geurts.GameForge.Angels.Editor
             }));
             CreateGameDesignControls(_content);
         }
+        /// <summary>Shows optional FMOD applicability and the reviewed attributes action.</summary>
         private void DrawAttributes()
         {
             var selected = new Toggle("This project uses an FMOD workflow") { value = FmodSelected };

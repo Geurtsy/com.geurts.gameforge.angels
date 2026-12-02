@@ -16,7 +16,10 @@ namespace Geurts.GameForge.Angels.Editor
     {
         internal const string DefinitionPath = "GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureDefinition.json";
         private const string Profile = "full-project-structure";
+        private static readonly UTF8Encoding _strictUtf8 = new UTF8Encoding(false, true);
 
+
+        /// <summary>Carries the owned managed-folder registry and its declared creation profiles.</summary>
         [Serializable] private sealed class Definition
         {
             public string schemaVersion = null;
@@ -27,7 +30,11 @@ namespace Geurts.GameForge.Angels.Editor
             public ProfileDefinition[] creationProfiles = null;
             public Folder[] managedFolders = null;
         }
+
+        /// <summary>Declares the owner and expected number of paths for one creation profile.</summary>
         [Serializable] private sealed class ProfileDefinition { public string id = null, owner = null; public int folderCount = 0; }
+
+        /// <summary>Carries one literal path, its parent and its ownership rules.</summary>
         [Serializable] private sealed class Folder
         {
             public string path = null;
@@ -36,6 +43,8 @@ namespace Geurts.GameForge.Angels.Editor
             public string contentCategory = null;
             public Automation automation = null;
         }
+
+        /// <summary>Carries the creation and preservation permissions for a managed path.</summary>
         [Serializable] private sealed class Automation
         {
             public bool mayCreate = false;
@@ -44,22 +53,43 @@ namespace Geurts.GameForge.Angels.Editor
             public string[] creationProfiles = null;
         }
 
+        /// <summary>Reads the matching JSON and Markdown folder authorities and validates the full profile.</summary>
+        /// <param name="root">The Unity project containing the selected local Commandments.</param>
+        /// <param name="checkFolderConflicts">Whether to reject files occupying selected folder paths.</param>
+        /// <returns>The authorized full-profile paths in parent-first order.</returns>
         internal static string[] Read(string root, bool checkFolderConflicts = true)
         {
             string source = SafePath(root, DefinitionPath);
             if (!File.Exists(source))
                 throw new InvalidOperationException("Build Forge needs the installed documentation folder template. Use Update Geurts Game Forge Commandments to install the project guidance first.");
-            string json = new UTF8Encoding(false, true).GetString(CommandmentsIntegration.ReadLocalBytes(root, "GeurtsTechniques/GeurtsFolderStructureDefinition.json"));
-            string[] folders = Parse(root, json, checkFolderConflicts);
-            string markdown = new UTF8Encoding(false, true).GetString(CommandmentsIntegration.ReadLocalBytes(root, "GeurtsTechniques/GeurtsFolderStructureTechnique.md")).Replace("\r\n", "\n");
-            var literal = Regex.Match(markdown, @"(?s)<!-- GEURTS-FOLDER-PATHS:BEGIN -->\s*```text\n(?<paths>.*?)\n```\s*<!-- GEURTS-FOLDER-PATHS:END -->");
+            string json = _strictUtf8.GetString(CommandmentsIntegration.ReadLocalBytes(root, "GeurtsTechniques/GeurtsFolderStructureDefinition.json"));
             var definition = JsonUtility.FromJson<Definition>(json);
-            string[] paths = literal.Groups["paths"].Value.Split('\n');
-            if (!literal.Success || paths.Length != definition.managedFolderCount || !paths.OrderBy(item => item, StringComparer.Ordinal).SequenceEqual(definition.managedFolders.Select(item => item.path).OrderBy(item => item, StringComparer.Ordinal)))
+            string[] folders = Validate(root, definition, checkFolderConflicts);
+            string markdown = _strictUtf8.GetString(CommandmentsIntegration.ReadLocalBytes(root, "GeurtsTechniques/GeurtsFolderStructureTechnique.md")).Replace("\r\n", "\n");
+            var literal = Regex.Match(markdown, @"(?s)<!-- GEURTS-FOLDER-PATHS:BEGIN -->\s*```text\n(?<paths>.*?)\n```\s*<!-- GEURTS-FOLDER-PATHS:END -->");
+            if (!literal.Success || !MatchesLiteralRegistry(definition, literal.Groups["paths"].Value.Split('\n')))
                 throw new InvalidOperationException("The folder definition and literal Markdown registry disagree. Repair local Commandments.");
             return folders;
         }
 
+        /// <summary>Requires the literal registry to list each validated path exactly once with matching case.</summary>
+        /// <param name="definition">The already validated machine-readable authority.</param>
+        /// <param name="paths">The documented literal path lines in their original order.</param>
+        /// <returns>Whether both authorities name the same exact path set.</returns>
+        private static bool MatchesLiteralRegistry(Definition definition, string[] paths)
+        {
+            if (paths.Length != definition.managedFolderCount) return false;
+            var remaining = new HashSet<string>(definition.managedFolders.Select(folder => folder.path), StringComparer.Ordinal);
+            foreach (string path in paths)
+                if (!remaining.Remove(path)) return false;
+            return remaining.Count == 0;
+        }
+
+        /// <summary>Checks whether every authorized folder already exists and reports any missing paths.</summary>
+        /// <param name="root">The selected Unity project root.</param>
+        /// <param name="folders">Previously validated folder paths.</param>
+        /// <param name="detail">The current count-based status.</param>
+        /// <returns>Whether all selected directories exist.</returns>
         internal static bool Complete(string root, string[] folders, out string detail)
         {
             int missing = 0;
@@ -74,9 +104,21 @@ namespace Geurts.GameForge.Angels.Editor
             return missing == 0;
         }
 
-        internal static string[] Parse(string root, string json, bool checkFolderConflicts = true)
+        /// <summary>Parses one machine-readable folder definition for the selected project.</summary>
+        /// <param name="root">The root used to validate containment and conflicts.</param>
+        /// <param name="json">The exact candidate folder definition text.</param>
+        /// <param name="checkFolderConflicts">Whether to reject files occupying selected folder paths.</param>
+        /// <returns>The authorized full-profile paths in parent-first order.</returns>
+        internal static string[] Parse(string root, string json, bool checkFolderConflicts = true) =>
+            Validate(root, JsonUtility.FromJson<Definition>(json), checkFolderConflicts);
+
+        /// <summary>Checks the schema, profile owners, path safety, parent hierarchy and required scenes.</summary>
+        /// <param name="root">The Unity project containing the managed paths.</param>
+        /// <param name="definition">The deserialized definition to validate.</param>
+        /// <param name="checkFolderConflicts">Whether to reject files occupying selected folder paths.</param>
+        /// <returns>The approved creation paths sorted with parents first.</returns>
+        private static string[] Validate(string root, Definition definition, bool checkFolderConflicts)
         {
-            var definition = JsonUtility.FromJson<Definition>(json);
             if (definition == null || definition.schemaVersion != "1.0.0" ||
                 !Version.TryParse(definition.definitionVersion, out var version) || version < new Version(0, 13, 0) ||
                 definition.managedFolders == null || definition.managedFolders.Length != definition.managedFolderCount)
@@ -128,6 +170,10 @@ namespace Geurts.GameForge.Angels.Editor
                 .Select(item => item.path).ToArray();
         }
 
+        /// <summary>Resolves one folder or authority path using God's project boundary checks.</summary>
+        /// <param name="root">The selected Unity project root.</param>
+        /// <param name="relative">The project-relative path to resolve.</param>
+        /// <returns>The safe absolute path beneath the root.</returns>
         internal static string SafePath(string root, string relative) => ForgeProjectPaths.SafePath(root, relative);
     }
 }

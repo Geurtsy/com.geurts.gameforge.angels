@@ -25,6 +25,7 @@ namespace Geurts.GameForge.Angels.Editor
             /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
             public override string ToString() => Detail;
         }
+        /// <summary>Retains the exit code and bounded output from a single local Git process.</summary>
         private sealed class Result { internal int ExitCode; internal string Output, Error; }
         /// <summary>Inspects the explicitly selected project root and enclosing repository without writes.</summary>
         /// <param name="projectRoot">Caller-supplied string input selecting the project root for this operation.</param>
@@ -69,7 +70,13 @@ namespace Geurts.GameForge.Angels.Editor
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public static async Task<string> InitializeAsync(string projectRoot, string initialBranch = "main", CancellationToken cancellation = default)
         { return (await InitializeWithOutcomeAsync(projectRoot, initialBranch, cancellation)).Detail; }
+        /// <summary>Distinguishes a declined local Git review from a verified initialization.</summary>
         private sealed class InitializationOutcome { public string Detail; public bool Cancelled; }
+        /// <summary>Classifies the active project, reviews its exact metadata target and initializes only after acceptance.</summary>
+        /// <param name="projectRoot">The active Unity project root.</param>
+        /// <param name="initialBranch">The requested initial Git branch.</param>
+        /// <param name="cancellation">Cancels the owned process steps.</param>
+        /// <returns>The reviewed operation outcome.</returns>
         private static async Task<InitializationOutcome> InitializeWithOutcomeAsync(string projectRoot, string initialBranch, CancellationToken cancellation)
 {
             AngelsOperations.RequireProjectRoot(projectRoot);
@@ -95,6 +102,11 @@ namespace Geurts.GameForge.Angels.Editor
                 result.Detail, new[] { ForgeTarget.File(Path.Combine(root, ".git")) }, result.Cancelled ? FORGE_VERIFICATION.NOT_APPLICABLE : FORGE_VERIFICATION.VERIFIED);
         }
 
+        /// <summary>Rechecks repository ownership, creates local metadata and verifies the exact resulting worktree and branch.</summary>
+        /// <param name="projectRoot">The previously reviewed Unity root.</param>
+        /// <param name="initialBranch">The branch validated by Git.</param>
+        /// <param name="cancellation">Cancels the bounded local operation.</param>
+        /// <returns>The verified initialization detail.</returns>
         internal static async Task<string> InitializeReviewedAsync(string projectRoot, string initialBranch, CancellationToken cancellation = default)
         {
             string root = ValidateRoot(projectRoot);
@@ -110,6 +122,9 @@ namespace Geurts.GameForge.Angels.Editor
                     throw new IOException("Git created metadata but exact working-tree/branch verification failed. Inspect " + root + " before retrying.");
                 return "Local repository initialized at " + root + " on " + initialBranch + ". No files were staged or committed.";
         }
+        /// <summary>Requires an absolute regular root containing the three expected Unity directories.</summary>
+        /// <param name="root">The explicit project directory.</param>
+        /// <returns>The normalized Unity project root.</returns>
         internal static string ValidateRoot(string root)
         {
             if (string.IsNullOrWhiteSpace(root) || !Path.IsPathRooted(root)) throw new ArgumentException("Choose an absolute existing Unity project root.");
@@ -118,6 +133,11 @@ namespace Geurts.GameForge.Angels.Editor
                 if (!Directory.Exists(ForgeProjectPaths.SafePath(root, folder))) throw new DirectoryNotFoundException("Missing Unity root folder: " + folder);
             return root;
         }
+        /// <summary>Runs one bounded noninteractive local Git command with redirect variables and external configuration removed.</summary>
+        /// <param name="root">The verified working directory.</param>
+        /// <param name="cancellation">Cancels local inspection or initialization.</param>
+        /// <param name="arguments">The separate Git arguments to quote.</param>
+        /// <returns>The exit code and captured bounded streams.</returns>
         private static async Task<Result> Execute(string root, CancellationToken cancellation, params string[] arguments)
         {
             var start = new ProcessStartInfo("git") { WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
@@ -150,6 +170,9 @@ namespace Geurts.GameForge.Angels.Editor
             }
             finally { File.Delete(emptyConfig); }
         }
+        /// <summary>Reads one process output stream without accepting unbounded text.</summary>
+        /// <param name="reader">The owned stdout or stderr reader.</param>
+        /// <returns>The complete accepted text.</returns>
         private static async Task<string> ReadBounded(StreamReader reader)
         {
             var text = new StringBuilder(); var buffer = new char[4096]; int count;
@@ -157,6 +180,9 @@ namespace Geurts.GameForge.Angels.Editor
             { if (text.Length + count > 65536) throw new IOException("Git output exceeded the 64 KiB bound."); text.Append(buffer, 0, count); }
             return text.ToString();
         }
+        /// <summary>Quotes a single Windows process argument while retaining embedded quotes and trailing backslashes.</summary>
+        /// <param name="value">The unquoted argument.</param>
+        /// <returns>Its quoted process argument.</returns>
         internal static string Quote(string value) => "\"" + Regex.Replace(value, "(\\\\*)\"", "$1$1\\\"").TrimEnd('\\') +
             new string('\\', (value.Length - value.TrimEnd('\\').Length) * 2) + "\"";
     }

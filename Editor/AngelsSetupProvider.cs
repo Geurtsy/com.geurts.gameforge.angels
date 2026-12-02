@@ -35,12 +35,31 @@ namespace Geurts.GameForge.Angels.Editor
                 bool ready = BuildForgeGitAttributes.Complete(AngelsOperations.ProjectRoot, out string detail); return Assessment(ready, detail);
             });
         }
+        /// <summary>Creates the God-hosted read-only contribution and owner-window route for one Angels workflow.</summary>
+        /// <param name="id">Stable setup step identifier.</param>
+        /// <param name="label">Visible workflow label.</param>
+        /// <param name="order">Order among the registered steps.</param>
+        /// <param name="tool">The corresponding Angels tool index.</param>
+        /// <param name="inspect">The workflow's local status supplier.</param>
+        /// <param name="dependencies">Optional prerequisite step identifiers.</param>
+        /// <returns>The registered owner contribution.</returns>
         private ForgeSetupStep Step(string id, string label, int order, int tool, Func<ForgeSetupAssessment> inspect, string[] dependencies = null) =>
             new ForgeSetupStep(id, OwnerPackageId, label, order, true, dependencies, () => Busy ? new ForgeSetupAssessment(FORGE_SETUP_STATUS.IN_PROGRESS, AngelsOperations.LastResult) : inspect(), () => AngelsWindow.OpenTool(tool));
+        /// <summary>Pairs readiness with the explanation shown by setup hosts.</summary>
+        /// <param name="ready">Whether local verification passed.</param>
+        /// <param name="detail">The observed requirement or result.</param>
+        /// <returns>The current setup assessment.</returns>
         private static ForgeSetupAssessment Assessment(bool ready, string detail) => new ForgeSetupAssessment(ready ? FORGE_SETUP_STATUS.READY : FORGE_SETUP_STATUS.NEEDS_ACTION, detail);
+        /// <summary>Checks explicit preference, installed package evidence and the conventional local vendor directory.</summary>
+        /// <returns>Whether the FMOD tool currently applies.</returns>
         internal static bool FmodApplicable() => IsFmodApplicable(AngelsWindow.FmodSelected,
             UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().Select(item => item.name),
             Directory.Exists(ForgeProjectPaths.SafePath(AngelsOperations.ProjectRoot, "Assets/Plugins/FMOD")));
+        /// <summary>Combines opt-in and installed evidence for the optional FMOD workflow.</summary>
+        /// <param name="explicitlySelected">Whether the user selected the workflow.</param>
+        /// <param name="installedPackageIds">Registered package identifiers, when available.</param>
+        /// <param name="conventionalVendorPresent">Whether the expected local vendor directory exists.</param>
+        /// <returns>Whether FMOD attributes are applicable.</returns>
         internal static bool IsFmodApplicable(bool explicitlySelected, IEnumerable<string> installedPackageIds, bool conventionalVendorPresent) =>
             explicitlySelected || conventionalVendorPresent || (installedPackageIds ?? Array.Empty<string>()).Contains("com.geurts.gameforge.audio.fmod");
         /// <summary>Reads the approved ignore payload from this project’s compatible local Commandments without writing it.</summary>
@@ -69,13 +88,17 @@ namespace Geurts.GameForge.Angels.Editor
         /// <param name="target">The exact AGENTS.md destination in an explicitly selected existing folder.</param>
         /// <returns>Whether the selected target was installed or verified; false when confirmation is declined.</returns>
         public bool InstallCodexGuide(string projectRoot, string target) { AngelsOperations.RequireProjectRoot(projectRoot); return AngelsOperations.Run(() => CodexGuideInstaller.Install(projectRoot, target, CodexGuideConfirmation.Confirm)); }
-        /// <summary>Creates only missing full-profile folders after the caller completes a fresh confirmed God Commandments Update and waits for verified four-target success on every run, including reruns. A check, package update or saved automatic consent is insufficient; cancelled, failed or offline Update defers this separate folder action.</summary>
+        /// <summary>Creates only missing full-profile folders after the caller completes a fresh confirmed God Commandments Update and waits for verified success for the managed documentation, three Copilot files and portable root route on every run, including reruns. A check, package update or saved automatic consent is insufficient; cancelled, failed or offline Update defers this separate folder action.</summary>
         /// <returns>The actual created/existing folder result after local validation; this action never starts Update.</returns>
         public string CreateFolders() => AngelsOperations.Run(() => AngelsFolders.Create(AngelsOperations.ProjectRoot));
     }
 
+    /// <summary>Creates only authorized missing folders and rechecks the reviewed guidance and each exact target.</summary>
     internal static class AngelsFolders
     {
+        /// <summary>Validates the local full profile and creates missing directories in parent-first order.</summary>
+        /// <param name="root">The active Unity project with compatible local Commandments.</param>
+        /// <returns>The actual created and existing folder counts.</returns>
         internal static string Create(string root)
         {
             string[] folders = ForgeProjectLayout.Read(root);

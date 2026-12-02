@@ -9,6 +9,7 @@ using Geurts.GameForge.God.Editor;
 
 namespace Geurts.GameForge.Angels.Editor
 {
+    /// <summary>Presents one cancel-default review for the exact effects of an Angels action.</summary>
     internal sealed class AngelsConfirmation : EditorWindow
     {
         private string _message;
@@ -17,8 +18,13 @@ namespace Geurts.GameForge.Angels.Editor
         private bool _batchReview;
         internal static Action<AngelsConfirmation> OpenedForTests;
 
+        /// <summary>Closes an owned modal test view when a native modal is active.</summary>
         internal void DismissForTests() { if (!_batchReview) Close(); }
 
+        /// <summary>Collects one explicit decision about the specified action and its effects.</summary>
+        /// <param name="heading">The action to review.</param>
+        /// <param name="message">The exact proposed effects and limits.</param>
+        /// <returns>Whether the action was explicitly accepted.</returns>
         internal static bool Confirm(string heading, string message)
         {
             AngelsConfirmation window = CreateInstance<AngelsConfirmation>();
@@ -45,6 +51,7 @@ namespace Geurts.GameForge.Angels.Editor
             return window._confirmed;
         }
 
+        /// <summary>Builds the review text and cancel-default controls while keeping long effects scrollable.</summary>
         private void CreateGUI()
         {
             VisualElement root = rootVisualElement;

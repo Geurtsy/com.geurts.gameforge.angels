@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.13 — 2026-12-03
+
+- Reuse the validated folder definition and compare literal paths without sorting either registry.
+- Align the full-folder setup instructions with the schema-4 portable root route and finish XML summaries across the Angels owner.
+
 ## 0.12.12 — 2026-12-03
 
 - Preserve each selected source frame when preparing native 24 kHz audio excerpts.
