@@ -1,16 +1,16 @@
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.7",
+  "packageVersion": "0.12.8",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "32457613942d7a323ee3b25e6e39037de727751e",
-  "documentationAuthorityCommit": "94fde9afe4e24b70727ceed666358c32ba85493b",
+  "testedSourceCommit": "6d149cfbfe1d323f2841022a78d263d96b642887",
+  "documentationAuthorityCommit": "5c2b0ec250f2818794969b69287fb41af8f32add",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.angels",
-      "version": "0.12.7",
+      "version": "0.12.8",
       "source": "git",
-      "commit": "32457613942d7a323ee3b25e6e39037de727751e",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#32457613942d7a323ee3b25e6e39037de727751e"
+      "commit": "6d149cfbfe1d323f2841022a78d263d96b642887",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#6d149cfbfe1d323f2841022a78d263d96b642887"
     },
     {
       "packageId": "com.geurts.gameforge.god",
@@ -27,31 +27,28 @@
       "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
     }
   ],
-  "passed": 21,
+  "passed": 18,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ChangedAssetDiscardsCodexReply",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ChangedContextPausesActiveCodexWork",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexArgumentsRetainReadOnlyBoundaries",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexEnablementRequiresContextAndReviewsSharing",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexFailureProvidesSafeRemedy(\"Error: Unknown feature flag: view_image PRIVATE_DATA\",\"Update Codex\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexFailureProvidesSafeRemedy(\"Error: authentication failed PRIVATE_DATA\",\"Sign in again\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexFailureProvidesSafeRemedy(\"unclassified failure PRIVATE_DATA\",\"Test the connection\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CompletedCodexEvidenceSurvivesReloadWithoutResend",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.DisableDuringCodexRequestDiscardsLateReply",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.InvalidCodexRepliesAreRejected(\"{\\\"Decision\\\":\\\"rename\\\",\\\"Type\\\":\\\"TEX\\\",\\\"Category\\\":\\\"UserInterface\\\",\\\"Description\\\":\\\"../Escape\\\",\\\"Reason\\\":\\\"Evidence\\\"}\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.InvalidCodexRepliesAreRejected(\"{\\\"Decision\\\":\\\"rename\\\",\\\"Type\\\":\\\"TEX\\\",\\\"Category\\\":\\\"UserInterface\\\",\\\"Description\\\":\\\"FinalV2\\\",\\\"Reason\\\":\\\"Evidence\\\"}\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.InvalidCodexRepliesAreRejected(\"{\\\"Decision\\\":\\\"rename\\\",\\\"Type\\\":\\\"TEX\\\",\\\"Category\\\":\\\"UserInterface\\\",\\\"Description\\\":\\\"GreenTriangle\\\",\\\"Reason\\\":\\\"Evidence\\\",\\\"Path\\\":\\\"outside\\\"}\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.InvalidCodexRepliesAreRejected(\"{\\\"Decision\\\":\\\"rename\\\",\\\"Type\\\":\\\"TEX\\\",\\\"Category\\\":\\\"UserInterface\\\",\\\"Description\\\":\\\"GreenTriangle\\\",\\\"Description\\\":\\\"Escape\\\"}\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.InvalidCodexRepliesAreRejected(\"{\\\"Decision\\\":\\\"skip\\\",\\\"Type\\\":\\\"\\\",\\\"Category\\\":\\\"\\\",\\\"Description\\\":\\\"StillRename\\\",\\\"Reason\\\":\\\"Uncertain\\\"}\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.InvalidCodexRepliesAreRejected(\"{\\\"Decision\\\":\\\"rename\\\",\\\"Type\\\":\\\"TEX\\\",\\\"Category\\\":\\\"UserInterface\\\",\\\"Description\\\":\\\"Asset123\\\",\\\"Reason\\\":\\\"Evidence\\\"}\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.InvalidCodexRepliesAreRejected(\"{\\\"Decision\\\":\\\"rename\\\",\\\"Type\\\":\\\"TEX\\\",\\\"Category\\\":\\\"UserInterface\\\",\\\"Description\\\":\\\"GreenTriangle\\\",\\\"Reason\\\":\\\"\\\"}\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.InvalidCodexRepliesAreRejected(\"not json\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NamingFingerprintsRetainTheirPersistedFormat(\"\",\"E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NamingFingerprintsRetainTheirPersistedFormat(\"abc\",\"BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD\")",
-    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ReloadDuringCodexRequestPausesWithoutResend",
-    "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CodexClassifiesImageWithoutLegacyPurpose",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.FilenameModeRetainsDocumentedVersionNumber",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ImagesRequirePurposeAndUseSpriteSettings(False)",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ImagesRequirePurposeAndUseSpriteSettings(True)",
+    "Geurts.GameForge.Angels.Tests.StructuredFilenameFixture.StructuredFilenameParityAndAllocations",
+    "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.AutomaticNamingAndSortingPreserveExistingVersion",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ExistingVersionSurvivesSemanticAndFolderChanges(\"7\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ExistingVersionSurvivesSemanticAndFolderChanges(\"007\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ExistingVersionSurvivesSemanticAndFolderChanges(\"0\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ExistingVersionSurvivesSemanticAndFolderChanges(\"00\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ExistingVersionSurvivesSemanticAndFolderChanges(\"125\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ExistingVersionSurvivesSemanticAndFolderChanges(\"000125\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.LeadingZerosNormalizeOnlyDuringReviewedNaming",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NonVersionDigitsDoNotBecomeNumericSuffixes(\"MAT_Project_Sparks2D\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NonVersionDigitsDoNotBecomeNumericSuffixes(\"raw effect 7\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NonVersionDigitsDoNotBecomeNumericSuffixes(\"MAT_Project_Sparks_Final\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.NonVersionDigitsDoNotBecomeNumericSuffixes(\"MAT_Project_Sparks_1_2\")"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -70,11 +67,11 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "32457613942d7a323ee3b25e6e39037de727751e",
+    "testedSourceCommit": "6d149cfbfe1d323f2841022a78d263d96b642887",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1842,
-    "sourceCount": 1472,
+    "verifiedInputCount": 1843,
+    "sourceCount": 1473,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -327,7 +324,7 @@
       },
       {
         "assembly": "Geurts.GameForge.Angels.Editor.Tests",
-        "sourceCount": 23,
+        "sourceCount": 24,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -359,17 +356,16 @@
     ]
   },
   "publicationReady": true,
-  "fingerprintFormatEvidence": "Documentation~/Validation/NamingFingerprintFormat.json",
+  "structuredFilenameEvidence": "Documentation~/Validation/StructuredFilename.json",
   "codeSummaryAudit": {
-    "closed": 27,
-    "remainingAngelsSummaries": 223,
+    "closed": 13,
+    "remainingAngelsSummaries": 210,
     "paths": [
-      "Editor/AngelsCodexNaming.cs",
-      "Tests/Editor/AngelsCodexNamingTests.cs"
+      "Editor/AngelsAutoRename.cs"
     ]
   },
-  "scope": "Isolated Windows batch-mode Editor. Checks saved naming fingerprint format, stale-evidence refusal, result preservation, unchanged Codex tool arguments and the supported integration recipe.",
+  "scope": "Isolated Windows batch-mode Editor covering supported filename classifications, retained numbering and preservation, and the integration recipe.",
   "unverified": [
-    "Interactive Windows dialogs, external Codex and audio requests, and live consumer adoption were outside this scope."
+    "No external Codex or audio requests, native focus/picker checks, or live consumer adoption in this scope."
   ]
 }

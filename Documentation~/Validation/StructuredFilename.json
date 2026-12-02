@@ -1,0 +1,16 @@
+{
+  "commit": "6d149cfbfe1d323f2841022a78d263d96b642887",
+  "packageVersion": "0.12.8",
+  "unity": "6000.6.10f1",
+  "parityCases": 88,
+  "iterations": 1024,
+  "controlEvents": 4,
+  "oldEvents": 19713,
+  "newEvents": 7936,
+  "oldBytes": 624200,
+  "newBytes": 234000,
+  "releasedVersion": "0.12.7",
+  "releasedCommit": "4979b874f36494d664f063273918b3c5ff82d83b",
+  "baseline": "The exact released structured-filename branch, supplied with the same original name and reviewed type.",
+  "measurementScope": "Only existing-filename validation and formatting over two retained and two padded names. Excludes Unity asset lookups, filesystem, external tools and import time."
+}

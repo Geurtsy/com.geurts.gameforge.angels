@@ -84,7 +84,7 @@ Angels applies the per-file naming bound before allocating a file snapshot. It r
 
 ## Duplicate names
 
-Filename previews reuse the reviewed type classification. Structured names retain authored spelling and normalize legacy numeric padding during a reviewed rename.
+Filename previews reuse the reviewed type classification. Structured names retain authored spelling and normalize legacy numeric padding during a reviewed rename. See the [filename validation evidence](Validation/StructuredFilename.json).
 
 Numeric suffixes are allocated without overwriting existing content; retain reviewed naming consent and path limits. Follow the [complete workflow and supported APIs](../README.md#duplicate-names).
 
