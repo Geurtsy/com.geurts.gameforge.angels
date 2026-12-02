@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.8
+
+- Reuse the confirmed asset classification and split a retained structured filename once.
+- Document filename and asset classification helpers, retaining the same accepted names and review errors.
+
 ## 0.12.7
 
 - Write naming fingerprints directly into their existing uppercase hexadecimal format.
