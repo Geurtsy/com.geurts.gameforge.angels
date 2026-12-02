@@ -1,0 +1,17 @@
+{
+  "version": "0.12.11",
+  "revision": "2128d24110257246e4140b604a11cef881724769",
+  "unity": "6000.6.10f1",
+  "parityCases": 304,
+  "iterations": 128,
+  "textCharacters": 72683,
+  "calibration": 4,
+  "baselineEvents": 1280,
+  "candidateEvents": 0,
+  "releasedVersion": "0.12.10",
+  "releasedCommit": "dd66b8f060ce161b8f3628f14491004098ab540e",
+  "allocationMetric": "Invocation count of Unity GC.Alloc on the calling thread with a four-allocation positive control.",
+  "measurementScope": "Unmanaged-route matching in already decoded instructions. Excludes file reading, parsing, user review and installation.",
+  "historicalGuideBaseline": "Exact frozen legacy guide was refused before review under Agent technique 1.5.0.",
+  "historicalGuideCandidate": "The exact legacy guide migrated after review. Edited guides and unowned bytes were preserved."
+}

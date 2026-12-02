@@ -9,6 +9,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.Angels.Editor.Tests
 {
+    /// <summary>Exercises portable root routing, exact migration and byte preservation in a disposable project.</summary>
     internal sealed class PortableCodexGuideTests
     {
         private string _root;
@@ -22,8 +23,10 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             string installed = Path.Combine(Path.GetDirectoryName(Application.dataPath), CommandmentsIntegration.ManagedContentDirectory);
             foreach (string relative in new[] { "AGENTS.md", "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md", CodexGuideInstaller.TechniquePath, Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.RegistryPath }) if (File.Exists(Path.Combine(installed, relative))) File.Copy(Path.Combine(installed, relative), Path.Combine(docs, relative));
         }
-        /// <summary>Verifies user Bytes And Bom Survive Install And Idempotent Repeat.</summary>
+        /// <summary>Removes only the temporary project owned by this fixture.</summary>
         [TearDown] public void TearDown() { if (Directory.Exists(_root)) Directory.Delete(_root, true); }
+        /// <summary>Checks original BOM and newline bytes through explicit installation and a subsequent identical check.</summary>
+        /// <param name="newline">Original line ending used by the user guide.</param>
         [TestCase("\r\n")]
         [TestCase("\n")]
         public void UserBytesAndBomSurviveInstallAndIdempotentRepeat(string newline)
@@ -81,13 +84,35 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             File.WriteAllBytes(guide, CodexGuideInstaller.Load(_root)); Assert.That(PortableCodexGuide.Install(_root, _ => true), Is.True);
             Assert.That(File.ReadAllText(guide), Does.Contain("GEURTS-CODEX-ROOT:BEGIN")); Assert.That(File.ReadAllText(guide), Does.Not.Contain(_root.Replace('\\', '/')));
         }
-        /// <summary>Historical selected-folder guides migrate only on explicit installation and lose their absolute route.</summary>
-        [Test]
-        public void HistoricalSelectedGuideMigratesToDirectSingleEntry()
+        /// <summary>Migrates only the exact frozen legacy selected guide under the current single-entry authority.</summary>
+        /// <param name="modified">Whether to add user text to the historical payload.</param>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void HistoricalSelectedGuideMigratesToDirectSingleEntry(bool modified)
         {
-            File.WriteAllBytes(guide, CodexGuideInstaller.LoadLegacy(_root));
-            Assert.That(PortableCodexGuide.Install(_root, _ => true), Is.True);
-            Assert.That(File.ReadAllText(guide), Does.Contain("./GeurtsGameForgeCommandments/AGENTS.md").And.Not.Contain("AI_READ_FIRST.md").And.Not.Contain("GeurtsTechniqueManifest.md"));
+            string technique = File.ReadAllText(Path.Combine(_root, CommandmentsIntegration.ManagedContentDirectory, CodexGuideInstaller.TechniquePath)).Replace("\r\n", "\n");
+            var legacy = System.Text.RegularExpressions.Regex.Match(technique,
+                @"(?m)^<!-- GEURTS-CODEX-LEGACY-GUIDE-BEGIN version=""1\.1\.0"" -->\n```markdown\n(?<body>[\s\S]*?)^```\n<!-- GEURTS-CODEX-LEGACY-GUIDE-END -->$");
+            Assert.That(legacy.Success, Is.True);
+            string oldEntry = Path.Combine(_root, CommandmentsIntegration.ManagedContentDirectory, CodexGuideInstaller.EntryPath).Replace('\\', '/');
+            string text = legacy.Groups["body"].Value.Replace(CodexGuideInstaller.EntryPlaceholder, oldEntry);
+            if (modified) text += "\nKeep this personal note.\n";
+            byte[] original = new UTF8Encoding(true).GetPreamble().Concat(Encoding.UTF8.GetBytes(text)).ToArray();
+            File.WriteAllBytes(guide, original);
+
+            if (modified)
+            {
+                Assert.Throws<InvalidDataException>(() => PortableCodexGuide.Install(_root, _ => throw new Exception("A disputed guide must not reach confirmation.")));
+                Assert.That(File.ReadAllBytes(guide), Is.EqualTo(original));
+            }
+            else
+            {
+                Assert.That(PortableCodexGuide.Inspect(_root).RoutingState, Is.EqualTo("needs_update"));
+                Assert.That(File.ReadAllBytes(guide), Is.EqualTo(original), "Inspection must preserve the historical bytes.");
+                Assert.That(PortableCodexGuide.Install(_root, _ => true), Is.True);
+                Assert.That(File.ReadAllText(guide), Does.Contain("./GeurtsGameForgeCommandments/AGENTS.md").And.Not.Contain("AI_READ_FIRST.md").And.Not.Contain("GeurtsTechniqueManifest.md"));
+                Assert.That(File.ReadAllBytes(guide).Take(3), Is.EqualTo(new byte[] { 0xef, 0xbb, 0xbf }));
+            }
         }
         /// <summary>Known old managed blocks upgrade while both surrounding user regions retain their exact bytes.</summary>
         [Test]
