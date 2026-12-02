@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.6",
+  "packageVersion": "0.12.7",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -328,7 +328,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Windows EditMode checks for full primary design context, exact file rechecks, preserved imports, the released integration recipe, strict compilation and bounded context allocation evidence.",
+    "scope": "Windows EditMode cases for retained naming fingerprint format, deferred naming, asset preservation and the integration recipe, plus strict compilation and hex allocation evidence.",
     "unverified": [
       "Interactive confirmation, external inference, and live consumer installation are outside this validation."
     ]

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.7
+
+- Write naming fingerprints directly into their existing uppercase hexadecimal format.
+- Document the naming evidence, request boundaries and test fixtures.
+
 ## 0.12.6
 
 - Read bounded game-design documents and recheck the manifest and primary context in chunks without duplicate full-file arrays. Use the same bounded comparison in reviewed atomic imports.

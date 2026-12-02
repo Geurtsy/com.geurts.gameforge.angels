@@ -22,6 +22,19 @@ namespace Geurts.GameForge.Angels.Tests
 {
     public sealed partial class AngelsAutoSortTests
     {
+        /// <summary>Verifies the persisted uppercase fingerprint format for two known SHA-256 inputs.</summary>
+        /// <param name="input">UTF-8 text supplied as naming evidence.</param>
+        /// <param name="expected">The corresponding complete uppercase hexadecimal digest.</param>
+        [TestCase("", "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855")]
+        [TestCase("abc", "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD")]
+        public void NamingFingerprintsRetainTheirPersistedFormat(string input, string expected)
+        {
+            Assert.That(AngelsCodexNaming.TextHash(input), Is.EqualTo(expected));
+            Assert.That(AngelsCodexNaming.BytesHash(System.Text.Encoding.UTF8.GetBytes(input)), Is.EqualTo(expected));
+        }
+
+        /// <summary>Prepares a synthetic naming policy with an isolated local project context.</summary>
+        /// <returns>Reviewed fixture rules for a simulated Codex request.</returns>
         private AngelsRenameRules CodexRules()
         {
             EnsureNamingContext();
@@ -29,7 +42,12 @@ namespace Geurts.GameForge.Angels.Tests
                 Source = ANGELS_NAMING_SOURCE.CODEX, CodexExecutable = EditorApplication.applicationPath,
                 CodexContext = "First-party user interface icons. Describe only the visible shape and color." };
         }
+        /// <summary>Enables the fixture's Codex mode through its approved test confirmation.</summary>
         private void EnableCodex() => Assert.That(AngelsAutoRename.Enable(_source, true, CodexRules(), true, true), Is.True);
+        /// <summary>Creates and imports a synthetic icon for nonvisual naming assertions.</summary>
+        /// <param name="directory">Fixture source directory, or null to use the default.</param>
+        /// <param name="label">Fixture filename stem, or null to use the test suffix.</param>
+        /// <returns>Unity-relative source path of the imported fixture.</returns>
         private string Icon(string directory = null, string label = null)
         {
             string path = (directory ?? _source) + "/" + (label ?? "capture " + _suffix) + ".png";
@@ -46,8 +64,16 @@ namespace Geurts.GameForge.Angels.Tests
             var importer = (TextureImporter)AssetImporter.GetAtPath(path); importer.textureType = TextureImporterType.Default; importer.SaveAndReimport();
             Track(path); return path;
         }
+        /// <summary>Creates a schema-valid synthetic rename response without contacting Codex.</summary>
+        /// <param name="description">Proposed description to return.</param>
+        /// <param name="type">Registered type proposed by the fixture.</param>
+        /// <param name="category">Proposed category to return.</param>
+        /// <returns>The detached successful response.</returns>
         private static AngelsCodexReply GoodReply(string description = "GreenTriangle", string type = "TEX", string category = "UserInterface") => new AngelsCodexReply
         { Json = "{\"Decision\":\"rename\",\"Type\":\"" + type + "\",\"Category\":\"" + category + "\",\"Description\":\"" + description + "\",\"Reason\":\"The preview shows a green triangle icon.\"}" };
+        /// <summary>Pumps the deferred import queue until it finishes or pauses before the deadline.</summary>
+        /// <param name="seconds">Maximum seconds to wait for the fixture to settle.</param>
+        /// <returns>Enumerator that advances the fixture across Editor updates.</returns>
         private IEnumerator FinishCodex(int seconds = 10)
         {
             double limit = EditorApplication.timeSinceStartup + seconds;
@@ -355,6 +381,9 @@ namespace Geurts.GameForge.Angels.Tests
         /// <returns>The yielded validation routine; enumerate it to perform and observe the isolated workflow.</returns>
         [UnityTest] public IEnumerator CodexProcessTimeoutStopsOwnedChild() => CheckOwnedProcess(true);
 
+        /// <summary>Verifies the owned child process is stopped after the selected timeout or cancellation.</summary>
+        /// <param name="timeout">Whether to exercise the normal timeout rather than explicit cancellation.</param>
+        /// <returns>Enumerator that observes the disposable process and its outcome.</returns>
         private IEnumerator CheckOwnedProcess(bool timeout)
         {
             string executable = Environment.GetEnvironmentVariable("GGF_CODEX_PROCESS_EXE"), readiness = Environment.GetEnvironmentVariable("GGF_CODEX_PROCESS_READY");

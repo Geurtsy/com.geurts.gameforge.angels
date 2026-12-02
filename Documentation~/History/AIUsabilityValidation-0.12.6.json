@@ -1,0 +1,471 @@
+{
+  "packageId": "com.geurts.gameforge.angels",
+  "packageVersion": "0.12.6",
+  "unityVersion": "6000.6.10f1",
+  "testedSourceCommit": "601ac83dbfdcff6ea5bfc885fa4422e81ca861fc",
+  "commandmentsVersion": "0.81.50",
+  "commandmentsCommit": "7ab95a1cca47249b0ab37d7af7da1e2a6e3dc669",
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.angels",
+      "version": "0.12.6",
+      "source": "git",
+      "commit": "601ac83dbfdcff6ea5bfc885fa4422e81ca861fc",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#601ac83dbfdcff6ea5bfc885fa4422e81ca861fc"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.48.8",
+      "source": "git",
+      "commit": "e885616620f43dce02f6937ad86c8623b4de1d90",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#e885616620f43dce02f6937ad86c8623b4de1d90"
+    },
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.3",
+      "source": "git",
+      "commit": "dae019cbc10071ccc4228791b0c1c754a0190eeb",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
+    }
+  ],
+  "passed": 93,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.BomMarkedUtf16PrimaryIsReadWithoutRewriting",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ChangedDesignManifestPausesBeforeRequest",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ChangedPrimaryDiscardsInFlightSuggestion",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ChangedPrimaryDuringEnablementRejectsConsent",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ChangedTechnicalContextDiscardsPreparedSuggestion",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ContextAudienceFilteringKeepsGameUseAndLiteralExamples",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MalformedContextAudienceFailsClosed(\"<!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->\\nUnclosed\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MalformedContextAudienceFailsClosed(\"<!-- GEURTS-SECTION:END -->\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MalformedContextAudienceFailsClosed(\"<!-- GEURTS-AUDIENCE: UNRECOGNIZED -->\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MalformedContextAudienceFailsClosed(\"<!-- GEURTS-SECTION:BEGIN HUMAN-ONLY -->\\n<!-- GEURTS-SECTION:BEGIN AI-READ -->\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MalformedContextAudienceFailsClosed(\"```markdown\\nUnclosed\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.MissingPrimaryBlocksProjectAwareEnablement",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.OversizedPrimaryBlocksEnablement",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ProjectContextReadsPrimaryAndCommandmentsWithoutScanning",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.RegistryByteDriftInvalidatesNamingContextIdentity",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousImportedRoutingIsPreserved(\"duplicate\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousImportedRoutingIsPreserved(\"future\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousImportedRoutingIsPreserved(\"notes\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousImportedRoutingIsPreserved(\"nested\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousImportedRoutingIsPreserved(\"traversal\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"future\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"duplicate\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"unclosed\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"modified\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"unmanaged\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"insideIndex\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"fenced\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"traversal\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"technicalPath\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"inlineIndexEnd\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"futureIndex\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AmbiguousManifestIsPreservedAndRejectsNewImport(\"unclosedFence\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.AtomicPromotionRejectsConcurrentManifestEdits",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchPreflightRejectsAmbiguityWithoutPartialImports",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchRegistrationPreservesLegacyManifestAndIsIdempotent(\"utf8\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchRegistrationPreservesLegacyManifestAndIsIdempotent(\"utf8bom\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchRegistrationPreservesLegacyManifestAndIsIdempotent(\"utf16le\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BatchRegistrationPreservesLegacyManifestAndIsIdempotent(\"utf16be\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BlockingPathsArePreserved(\"Docs\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BlockingPathsArePreserved(\"Docs/GameDesign\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BlockingPathsArePreserved(\"Docs/GameDesign/The Game.md\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.BlockingPathsArePreserved(\"Docs/GameDesign/GameDesignManifest.md\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.CancellingOverwriteLeavesEntireBatchUnchanged",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ChangesDuringWarningAbortBeforeAnyBatchWrite(\"source\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ChangesDuringWarningAbortBeforeAnyBatchWrite(\"destination\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ChangesDuringWarningAbortBeforeAnyBatchWrite(\"manifest\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ChangesDuringWarningAbortBeforeAnyBatchWrite(\"new-destination\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ChunkComparisonChecksLastByteAndLength",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ConfirmedOverwriteReplacesExactBytesAndSkipsIdenticalFiles",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.DifferentExistingDocumentIsNeverOverwritten",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ExistingManifestDoesNotRequireTemplate",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ExistingNestedDocumentIsReusedInPlace",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ExplicitPrimarySelectionRepairsUnavailablePrimary(False)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ExplicitPrimarySelectionRepairsUnavailablePrimary(True)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.HiddenFilesAndNestedDirectoriesAreRejected",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ImportCopiesBytesAndRegistersPrimaryWithoutChangingDocumentation",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidBatchNeverAsksForOverwrite(False)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidBatchNeverAsksForOverwrite(True)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"extension\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"missing\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"manifest\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"empty\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"whitespace\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"binary\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"invalidUtf8\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"invalidUtf16\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"utf32\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"missingTemplate\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"documentationSource\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"backtick\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.InvalidImportFailsBeforeProjectMutation(\"dotFile\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.LegacyDocumentationPrimarySectionRemainsReadableWithoutMutation",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.MissingSupportingDocumentCanBeRestoredWithoutRetargetingPrimary",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.MultipleImportsKeepPrimaryAndRemainDiscoverable",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.PartialOverwriteReportsFilesAlreadyChanged",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.PrimaryContextKeepsFullTextAndDetectsSameSizeTailChanges",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.PrimaryContextRejectsOversizedAdmittedFile(False)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.PrimaryContextRejectsOversizedAdmittedFile(True)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReadOnlyChangeDuringWarningPreventsBatchWrites(False)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReadOnlyChangeDuringWarningPreventsBatchWrites(True)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReimportAndExistingCopyAreIdempotent",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(False)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.ReparsePointsCannotRedirectImport(True)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.SingleEntryPrimaryRoutingRetainsHistoricalManagedSections",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.StatusTracksMissingAndRestoredDocumentWithoutMutation",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.SwitchingPreservesEncodingNewlinesAndAllUnownedBytes(\"utf8\",\"\\n\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.SwitchingPreservesEncodingNewlinesAndAllUnownedBytes(\"utf8bom\",\"\\r\\n\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.SwitchingPreservesEncodingNewlinesAndAllUnownedBytes(\"utf16le\",\"\\r\\n\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.SwitchingPreservesEncodingNewlinesAndAllUnownedBytes(\"utf16be\",\"\\n\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.SwitchingPreservesEncodingNewlinesAndAllUnownedBytes(\"utf8\",\"\\r\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.UnreadableManifestIsNeverRewritten(\"invalid\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGameDesignTests.UnreadableManifestIsNeverRewritten(\"utf32\")",
+    "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
+  ],
+  "examplesCompiled": true,
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameIntegrationRecipe.cs",
+      "compiled": true,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
+      ],
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "compilerQualification": {
+    "unityVersion": "6000.6.10f1",
+    "profile": "Windows batch-mode Editor test fixture",
+    "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "testedSourceCommit": "601ac83dbfdcff6ea5bfc885fa4422e81ca861fc",
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "verifiedInputCount": 1841,
+    "sourceCount": 1471,
+    "assemblies": [
+      {
+        "assembly": "UnityEngine.TestRunner",
+        "sourceCount": 148,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEngine.UI",
+        "sourceCount": 89,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.TestRunner",
+        "sourceCount": 247,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.UI",
+        "sourceCount": 42,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Compatibility.Editor",
+        "sourceCount": 7,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Editor.Tools",
+        "sourceCount": 1,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.QGUI",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem",
+        "sourceCount": 428,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.004",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.DocCodeSamples",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.TestFramework",
+        "sourceCount": 7,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.TextMeshPro",
+        "sourceCount": 59,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC",
+        "sourceCount": 114,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI.Editor",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Unity.TextMeshPro.Editor",
+        "sourceCount": 55,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "UnityEditor.UI.Analytics",
+        "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.God",
+        "sourceCount": 27,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Demo",
+        "sourceCount": 4,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Editor",
+        "sourceCount": 8,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Extras",
+        "sourceCount": 19,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Grammar",
+        "sourceCount": 15,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Parsers",
+        "sourceCount": 19,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.ScanRules",
+        "sourceCount": 2,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Serializers",
+        "sourceCount": 13,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.Suggestors",
+        "sourceCount": 11,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "QFSW.QC.UI",
+        "sourceCount": 5,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor",
+        "sourceCount": 76,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Angels.Editor",
+        "sourceCount": 37,
+        "ownerSources": [
+          "Editor/AngelsAssetBatch.cs",
+          "Editor/AngelsAssetClassification.cs",
+          "Editor/AngelsAssetIgnores.cs",
+          "Editor/AngelsAssetMoves.cs",
+          "Editor/AngelsAudioAnalysis.cs",
+          "Editor/AngelsAudioCredentials.cs",
+          "Editor/AngelsAudioSamples.cs",
+          "Editor/AngelsAudioSetup.cs",
+          "Editor/AngelsAutoRename.cs",
+          "Editor/AngelsAutoSort.cs",
+          "Editor/AngelsAutomationProvider.cs",
+          "Editor/AngelsCodexNaming.cs",
+          "Editor/AngelsCodexProjectContext.cs",
+          "Editor/AngelsCodexSetup.cs",
+          "Editor/AngelsConfirmation.cs",
+          "Editor/AngelsGit.cs",
+          "Editor/AngelsNamingDestination.cs",
+          "Editor/AngelsOperations.cs",
+          "Editor/AngelsProjectTools.cs",
+          "Editor/AngelsSetupProvider.cs",
+          "Editor/AngelsWindow.Audio.cs",
+          "Editor/AngelsWindow.AutoSort.cs",
+          "Editor/AngelsWindow.cs",
+          "Editor/AssemblyInfo.cs",
+          "Editor/BuildForgeGameDesign.cs",
+          "Editor/BuildForgeGitAttributes.cs",
+          "Editor/BuildForgeIntegration.cs",
+          "Editor/BuildForgeWindow.GameDesign.cs",
+          "Editor/CodexGuideConfirmation.cs",
+          "Editor/CodexGuideInstaller.cs",
+          "Editor/ForgeProjectLayout.cs",
+          "Editor/GameDesignFilePicker.cs",
+          "Editor/GameDesignOverwriteConfirmation.cs",
+          "Editor/GitIgnoreInstallConfirmation.cs",
+          "Editor/GitIgnoreInstaller.cs",
+          "Editor/GitIgnoreTemplateReader.cs",
+          "Editor/PortableCodexGuide.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "Geurts.GameForge.Angels.Editor.Tests",
+        "sourceCount": 22,
+        "ownerSources": [
+          "Tools~/Examples/AutomationExample.cs",
+          "Tools~/Examples/GameIntegrationRecipe.cs",
+          "Tools~/Examples/GameIntegrationRecipeTests.cs",
+          "Tests/Editor/AngelsAssetBatchTests.cs",
+          "Tests/Editor/AngelsAssetMoveTests.cs",
+          "Tests/Editor/AngelsAudioAnalysisTests.cs",
+          "Tests/Editor/AngelsAudioResamplingTests.cs",
+          "Tests/Editor/AngelsAutoSortTests.cs",
+          "Tests/Editor/AngelsCodexNamingTests.cs",
+          "Tests/Editor/AngelsCodexProjectContextTests.cs",
+          "Tests/Editor/AngelsDuplicateNamingTests.cs",
+          "Tests/Editor/AngelsGitTests.cs",
+          "Tests/Editor/AngelsRemainingComplianceTests.cs",
+          "Tests/Editor/AngelsSemanticOrganizationTests.cs",
+          "Tests/Editor/BuildForgeGameDesignTests.cs",
+          "Tests/Editor/BuildForgeGitAttributesTests.cs",
+          "Tests/Editor/CodexGuideInstallerTests.cs",
+          "Tests/Editor/FmodApplicabilityTests.cs",
+          "Tests/Editor/GameDesignReplacementTests.cs",
+          "Tests/Editor/GitIgnoreInstallerTests.cs",
+          "Tests/Editor/PortableCodexGuideTests.cs"
+        ],
+        "nativeWarningOverridesOmitted": [
+          "-warn:0"
+        ],
+        "diagnostics": 0
+      }
+    ]
+  },
+  "publicationReady": true,
+  "primaryContextRead": {
+    "unityVersion": "6000.6.10f1",
+    "releasedVersion": "0.12.5",
+    "releasedCommit": "1d4937b89fc9aa9a54a762d369b24b2de50568dc",
+    "testedSourceCommit": "601ac83dbfdcff6ea5bfc885fa4422e81ca861fc",
+    "commandmentsVersion": "0.81.50",
+    "commandmentsCommit": "7ab95a1cca47249b0ab37d7af7da1e2a6e3dc669",
+    "comparison": "Rechecks the same two already validated synthetic design files on disk. Replays the released full-array checks and calls the candidate comparison helper with a shared bounded buffer. All comparisons must accept the exact admitted bytes.",
+    "measurement": "Unity ProfilerRecorder GC.Alloc event counts on the Editor main thread. Warmed samples in released/candidate and candidate/released order. Positive allocation control and no saturation.",
+    "removedDuplicateArrayPayloadBytes": 230575,
+    "passesPerSample": 32,
+    "positiveControlEvents": 1,
+    "comparisonBufferBytes": 8192,
+    "initialFileBytes": [
+      1170,
+      237597
+    ],
+    "releasedAllocationEvents": [
+      4480,
+      4480
+    ],
+    "candidateAllocationEvents": [
+      3488,
+      3488
+    ],
+    "scopeLimit": "Includes the two expected-byte rechecks after path resolution. The live full read and exact context identity are covered by functional tests. Event counts are not byte totals. Candidate scratch payload is capped at 8192 bytes; the released duplicate arrays contained exactly the two measured file sizes."
+  },
+  "codeSummaryAudit": {
+    "closed": 42,
+    "remainingAngelsSummaries": 250,
+    "scope": "First-party Editor and Tests files using Windows Editor defines."
+  },
+  "scope": "Disposable Windows batch-mode Editor. Exercises complete UTF-16 primary reads, raw-byte drift, strict size limits, import preservation, atomic replacement guards, live Codex-context invalidation and the supported asset organization recipe. Licensed dependency sources are local to the fixture.",
+  "unverified": [
+    "Interactive Windows dialogs, external Codex/audio requests and live consumer installation were outside this validation."
+  ]
+}
