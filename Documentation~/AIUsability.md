@@ -151,7 +151,7 @@ public static class GeurtsGameForgeAngelsAutomationExample
 
 The Git ignore installer follows God's local documentation authority. Modern copies require a valid AGENTS entry. Existing files are compared directly against the approved UTF-8 bytes with equivalent line endings. See [Git ignore comparison evidence](Validation/GitIgnorePayloadComparison.json).
 
-FMOD attributes verification compares the final two effective rules. On Windows the append checks the existing file's hard-link count through the exclusive writer and refuses to modify a hard link.
+FMOD attributes verification compares the final two effective rules. On Windows the append checks the existing file's hard-link count through the exclusive writer and refuses to modify a hard link. See [FMOD attributes verification](Validation/FmodAttributesSuffix.json).
 
 Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The check rejects stale identity/version/dependencies, unsupported operation claims, unclassified documentation, broken local links and Git source or compiler and functional results that do not match Unity evidence. `ReleaseDocumentation.json` identifies current guides and historical records. See `AIUsabilityValidation.json` for actual results and limits; a plan is not validation evidence.
 

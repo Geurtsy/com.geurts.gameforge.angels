@@ -1,0 +1,18 @@
+{
+  "revision": "b1b4e67728d33d1d72952e6544875c2f69c61342",
+  "version": "0.12.10",
+  "unity": "6000.6.10f1",
+  "parityCases": 262,
+  "iterations": 128,
+  "precedingRules": 1024,
+  "textCharacters": 27673,
+  "calibration": 4,
+  "baselineEvents": 134528,
+  "candidateEvents": 0,
+  "releasedVersion": "0.12.9",
+  "releasedCommit": "92aab7c175b42c0f38ff3f1844d37b3f7a0d3b02",
+  "allocationMetric": "Invocation count of Unity GC.Alloc on the calling thread with a four-allocation positive control.",
+  "measurementScope": "Only the effective suffix check of already decoded text. Excludes file reading, UTF-8 decoding, template validation, Git and installation.",
+  "windowsHardLinkBaseline": "The append changed the target and its other name.",
+  "windowsHardLinkCandidate": "Both filenames retained their original bytes after the write was refused."
+}
