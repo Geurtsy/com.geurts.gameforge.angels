@@ -25,7 +25,7 @@ namespace Geurts.GameForge.Angels.Tests
                 Assert.That(packet.Wav.Length, Is.EqualTo(44 + 12000 * 2 * 2)); Assert.That(BitConverter.ToInt16(packet.Wav, 22), Is.EqualTo(2)); Assert.That(BitConverter.ToInt32(packet.Wav, 24), Is.EqualTo(24000));
                 Assert.That(Amplitude(packet.Wav, 0, 1000), Is.EqualTo(.25).Within(.008)); Assert.That(Amplitude(packet.Wav, 1, 2000), Is.EqualTo(.5).Within(.012));
                 Assert.That(Amplitude(packet.Wav, 0, 2000), Is.LessThan(.003)); Assert.That(Amplitude(packet.Wav, 1, 1000), Is.LessThan(.003));
-                Assert.That(packet.Coverage, Does.Contain("Full clip").And.Contain("band-limited resampling"));
+                Assert.That(packet.Coverage, Does.Contain("Full clip").And.Contain(rate == 24000 ? "at the source rate" : "band-limited resampling"));
             }
             finally { UnityEngine.Object.DestroyImmediate(clip); }
         }
@@ -53,6 +53,11 @@ namespace Geurts.GameForge.Angels.Tests
             finally { UnityEngine.Object.DestroyImmediate(clip); }
         }
 
+        /// <summary>Measures the amplitude of one frequency in an interleaved stereo WAV channel.</summary>
+        /// <param name="wav">The encoded 24 kHz fixture.</param>
+        /// <param name="channel">The zero-based stereo channel.</param>
+        /// <param name="frequency">The frequency being measured in hertz.</param>
+        /// <returns>The estimated amplitude in normalized PCM units.</returns>
         private static double Amplitude(byte[] wav, int channel, double frequency)
         {
             int frames = (wav.Length - 44) / 4; double real = 0, imaginary = 0;
