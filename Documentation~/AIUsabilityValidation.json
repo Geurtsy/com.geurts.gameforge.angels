@@ -1,23 +1,23 @@
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.11",
+  "packageVersion": "0.12.12",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "2128d24110257246e4140b604a11cef881724769",
-  "documentationAuthorityCommit": "7d855815f97cc8d2a428da1e8e9ed0fdb6a17f6c",
+  "testedSourceCommit": "6d881ad5eb14f0d482e5bedf5e31393eed19314c",
+  "documentationAuthorityCommit": "b54ea0a58b8d4b2cdfd0a8878892678e46cd1c10",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.angels",
-      "version": "0.12.11",
+      "version": "0.12.12",
       "source": "git",
-      "commit": "2128d24110257246e4140b604a11cef881724769",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#2128d24110257246e4140b604a11cef881724769"
+      "commit": "6d881ad5eb14f0d482e5bedf5e31393eed19314c",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#6d881ad5eb14f0d482e5bedf5e31393eed19314c"
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.17",
+      "version": "0.48.18",
       "source": "git",
-      "commit": "cbd8169f6413d29dd20f48ea84c6dc8a753dee9f",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#cbd8169f6413d29dd20f48ea84c6dc8a753dee9f"
+      "commit": "a9bd90116bee6993b2db25277ef7faf4dd11f70c",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a9bd90116bee6993b2db25277ef7faf4dd11f70c"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -27,47 +27,66 @@
       "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
     }
   ],
-  "passed": 37,
+  "localDependencyProfile": {
+    "com.unity.inputsystem": {
+      "version": "1.20.3-geurts.1",
+      "source": "local prepared fixture input"
+    },
+    "com.unity.test-framework": {
+      "version": "1.8.1-geurts.1",
+      "source": "local prepared fixture input"
+    },
+    "com.unity.ugui": {
+      "version": "2.6.3-geurts.1",
+      "source": "local prepared fixture input"
+    }
+  },
+  "passed": 42,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.AuthorityBytesChangedDuringReviewPreserveTheSelectedGuide",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.CancelDoesNotCreateOrChangeTheSelectedGuide(False)",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.CancelDoesNotCreateOrChangeTheSelectedGuide(True)",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.DirectoryAtTheSelectedFileIsPreserved",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.InvalidDocumentationFailsBeforeConfirmationOrMutation(\"entry\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.InvalidDocumentationFailsBeforeConfirmationOrMutation(\"technique\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.InvalidDocumentationFailsBeforeConfirmationOrMutation(\"manifest\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.InvalidDocumentationFailsBeforeConfirmationOrMutation(\"placeholder\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.InvalidDocumentationFailsBeforeConfirmationOrMutation(\"duplicate\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.OwnershipOnlyTechniqueRevisionRetainsTheExactGuidePayloadAndRequiresManifestParity(\"1.1.0\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.OwnershipOnlyTechniqueRevisionRetainsTheExactGuidePayloadAndRequiresManifestParity(\"1.1.1\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.OwnershipOnlyTechniqueRevisionRetainsTheExactGuidePayloadAndRequiresManifestParity(\"1.2.0\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.OwnershipOnlyTechniqueRevisionRetainsTheExactGuidePayloadAndRequiresManifestParity(\"1.3.0\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.ProtectedDestinationsAreRejected(\"GeurtsGameForgeCommandments\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.ProtectedDestinationsAreRejected(\"GeurtsGameForgeDocumentation\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.ProtectedDestinationsAreRejected(\"Docs/GameDesign\")",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.SelectedExternalFolderReceivesTheExactEntryPointAndSupportsOverwrite",
-    "Geurts.GameForge.Angels.Editor.Tests.CodexGuideInstallerTests.SelectedProjectRootCanReplaceTheDeprecatedGuide",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.CancelAndConcurrentTargetEditCauseNoReplacement",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.CompleteProjectRelocationKeepsRoutingReady",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.ConcurrentGuidanceEditCausesNoGuideReplacement",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.ExactHistoricalPortableBlockUpgradesAndPreservesSurroundings",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.ExactLegacyGeneratedGuideMigratesWithoutAbsolutePath",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.HistoricalSelectedGuideMigratesToDirectSingleEntry(False)",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.HistoricalSelectedGuideMigratesToDirectSingleEntry(True)",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.InvalidUtf8AndDirectoryTargetArePreserved",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"<!-- GEURTS-CODEX-ROOT:BEGIN version=\\\"9.0.0\\\" -->\\nChanged\\n<!-- GEURTS-CODEX-ROOT:END -->\")",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"<!-- GEURTS-CODEX-ROOT:BEGIN version=\\\"1.0.0\\\" -->\")",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"Read C:/Old/GeurtsGameForgeCommandments/AI_READ_FIRST.md\")",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MalformedOrConflictingGuideIsPreserved(\"Read C:/Old/GeurtsGameForgeCommandments/AGENTS.md\")",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.MissingDocumentationAndMissingGuideRemainSeparateStates",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.SuffixInstructionsOutsideManagedBlockRemainByteIdentical",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.UserBytesAndBomSurviveInstallAndIdempotentRepeat(\"\\r\\n\")",
-    "Geurts.GameForge.Angels.Editor.Tests.PortableCodexGuideTests.UserBytesAndBomSurviveInstallAndIdempotentRepeat(\"\\n\")",
-    "Geurts.GameForge.Angels.Tests.HistoricalSelectedGuideControl.FrozenLegacySelectedGuideCanBecomePortable",
-    "Geurts.GameForge.Angels.Tests.PortableRouteProbe.UnmanagedRouteComparisonMatchesReleasedSemanticsWithoutFullTextCopies",
-    "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.ActualSoundRequestHasNoProjectContextOrCredential",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.ActualStereoPcmAndFullCoverageAreEncoded",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.InvalidCredentialIsRejected(\"\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.InvalidCredentialIsRejected(\"not-an-api-key\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.InvalidCredentialIsRejected(\"sk-key with spaces\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.InvalidCredentialIsRejected(\"sk-key\\n\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.LongAudioUsesThreeBoundedExcerpts",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.NativeRateExcerptsPreserveEverySelectedFrame(12000,2)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.NativeRateExcerptsPreserveEverySelectedFrame(1080001,4)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.ObservationContractRejectsIncompleteEvidence(\"valid\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.ObservationContractRejectsIncompleteEvidence(\"truncated\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.ObservationContractRejectsIncompleteEvidence(\"duplicate\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.ObservationContractRejectsIncompleteEvidence(\"unknown\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.ObservationContractRejectsIncompleteEvidence(\"malformed\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.ObservationContractRejectsIncompleteEvidence(\"oversized\")",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.ProductionHttpContractAndFailureSanitization(200)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.ProductionHttpContractAndFailureSanitization(401)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.ProductionHttpContractAndFailureSanitization(429)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.ProductionHttpContractAndFailureSanitization(500)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.ProductionHttpContractAndFailureSanitization(302)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.ProductionHttpContractAndFailureSanitization(65536)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioAnalysisTests.SecureCredentialRotationIsSeparateFromProjectSerialization",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioResamplingTests.CancelledAnalysisDoesNotReturnAudioEvidence",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioResamplingTests.HighFrequencySourceDoesNotAliasIntoAnalysisBand(48000)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioResamplingTests.HighFrequencySourceDoesNotAliasIntoAnalysisBand(96000)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioResamplingTests.HighFrequencySourceDoesNotAliasIntoAnalysisBand(192000)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioResamplingTests.InBandStereoToneRetainsGainChannelsAndDuration(8000)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioResamplingTests.InBandStereoToneRetainsGainChannelsAndDuration(16000)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioResamplingTests.InBandStereoToneRetainsGainChannelsAndDuration(22050)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioResamplingTests.InBandStereoToneRetainsGainChannelsAndDuration(24000)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioResamplingTests.InBandStereoToneRetainsGainChannelsAndDuration(44100)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioResamplingTests.InBandStereoToneRetainsGainChannelsAndDuration(48000)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioResamplingTests.InBandStereoToneRetainsGainChannelsAndDuration(96000)",
+    "Geurts.GameForge.Angels.Tests.AngelsAudioResamplingTests.InBandStereoToneRetainsGainChannelsAndDuration(192000)",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ActualAudioFeedsPrimaryGddNamingAndPreservesImport",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.AudioFailureDoesNotRenameOrFallBack",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.CancelledAudioRequestNeverStartsCodex",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.ReplacedAudioCredentialDropsLateObservation",
+    "Geurts.GameForge.Angels.Tests.AngelsAutoSortTests.StreamingAudioDecodesWithoutImporterChanges",
+    "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation",
+    "Geurts.GameForge.Validation.AudioEncodingQualification.NativeRateControl",
+    "Geurts.GameForge.Validation.AudioEncodingQualification.ResampledParityAndWavAllocations"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -86,7 +105,7 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "2128d24110257246e4140b604a11cef881724769",
+    "testedSourceCommit": "6d881ad5eb14f0d482e5bedf5e31393eed19314c",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "verifiedInputCount": 1845,
@@ -375,20 +394,21 @@
     ]
   },
   "publicationReady": true,
-  "portableGuideEvidence": "Documentation~/Validation/PortableGuideMigration.json",
+  "audioEncodingEvidence": "Documentation~/Validation/AudioEncoding.json",
   "codeSummaryAudit": {
-    "closed": 26,
-    "remainingAngelsSummaries": 130,
+    "closed": 42,
+    "remainingAngelsSummaries": 88,
     "paths": [
-      "Editor/PortableCodexGuide.cs",
-      "Editor/CodexGuideInstaller.cs",
-      "Editor/CodexGuideConfirmation.cs",
-      "Tests/Editor/PortableCodexGuideTests.cs",
-      "Tests/Editor/CodexGuideInstallerTests.cs"
+      "Editor/AngelsAudioAnalysis.cs",
+      "Editor/AngelsAudioCredentials.cs",
+      "Editor/AngelsAudioSamples.cs",
+      "Editor/AngelsAudioSetup.cs",
+      "Tests/Editor/AngelsAudioAnalysisTests.cs",
+      "Tests/Editor/AngelsAudioResamplingTests.cs"
     ]
   },
-  "scope": "Isolated Windows batch-mode Editor covering local guide authority, exact legacy migration, preservation, stale review and the integration recipe.",
+  "scope": "Isolated Windows Editor validation of native PCM extraction, resampling, safe import, controlled audio transport and naming boundaries.",
   "unverified": [
-    "Live consumer adoption and rendered or physical input checks are outside this source qualification."
+    "Live API/model behavior, listening, and consumer adoption are outside this qualification."
   ]
 }
