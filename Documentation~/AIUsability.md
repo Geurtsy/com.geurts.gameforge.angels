@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Angels
 
-Release 0.12.6. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.12.7. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -73,6 +73,10 @@ Explicit current-assets scans resolve each candidate and saved exclusion GUID on
 ## Guidance identity
 
 Angels re-reads and hashes all active guidance bytes in their existing order on each consent check, including while current-asset naming waits for a reply. See [guidance allocation evidence](Validation/GuidanceFingerprints.json).
+
+## Naming fingerprints
+
+Naming evidence keeps the same uppercase SHA-256 text without separators. See the [format equivalence and allocation evidence](Validation/NamingFingerprintFormat.json).
 
 ## Primary design context rechecks
 
@@ -149,7 +153,7 @@ Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The 
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.6",
+  "packageVersion": "0.12.7",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.0",
     "com.unity.modules.audio": "1.0.0",

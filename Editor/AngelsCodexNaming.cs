@@ -20,6 +20,7 @@ namespace Geurts.GameForge.Angels.Editor
     public enum ANGELS_NAMING_SOURCE { FILENAME, CODEX }
 
     // Retained bounded evidence belongs to the import history, never to an asset or the player.
+    /// <summary>Carries bounded evidence for a proposed import name and verifies that the reviewed inputs still match.</summary>
     [Serializable]
     internal sealed class AngelsCodexName
     {
@@ -27,7 +28,11 @@ namespace Geurts.GameForge.Angels.Editor
         public string VisualSource, VisualHash, VisualMetaHash;
         public string AudioCoverage;
         internal string DisplayReason => Reason + (string.IsNullOrEmpty(AudioCoverage) ? "" : " Audio analysed: " + AudioCoverage);
+        /// <summary>Copies the proposal and its retained evidence for independent import history.</summary>
+        /// <returns>A shallow copy of the value-only evidence.</returns>
         internal AngelsCodexName Copy() => (AngelsCodexName)MemberwiseClone();
+        /// <summary>Rechecks the project context, asset, metadata and preview identities before continuing with a proposal.</summary>
+        /// <param name="rules">Reviewed naming rules and their associated credential identity when audio is enabled.</param>
         internal void RequireCurrent(AngelsRenameRules rules)
         {
             if (rules.AnalyseAudio) AngelsAudioAnalysis.RequireCredential(rules.AudioCredentialIdentity);
@@ -50,6 +55,7 @@ namespace Geurts.GameForge.Angels.Editor
     }
 
     // Unity reads and preview rendering happen on the Editor thread; the subprocess receives only this detached input.
+    /// <summary>Carries detached evidence and the request payload from the Editor thread to the naming subprocess.</summary>
     internal sealed class AngelsCodexInput
     {
         internal AngelsCodexName Evidence;
@@ -59,6 +65,7 @@ namespace Geurts.GameForge.Angels.Editor
         internal string AudioPath, AudioCredentialIdentity;
         internal volatile string Stage;
     }
+    /// <summary>Carries a bounded naming response, a cancellation or an actionable failure in the import pipeline.</summary>
     internal sealed class AngelsCodexReply
     {
         internal string Json, Failure;
@@ -88,7 +95,9 @@ namespace Geurts.GameForge.Angels.Editor
         private const string Schema = "{\"type\":\"object\",\"properties\":{\"Decision\":{\"type\":\"string\",\"enum\":[\"rename\",\"skip\"]},\"Type\":{\"type\":\"string\"},\"Category\":{\"type\":\"string\"},\"Description\":{\"type\":\"string\"},\"Reason\":{\"type\":\"string\"}},\"required\":[\"Decision\",\"Type\",\"Category\",\"Description\",\"Reason\"],\"additionalProperties\":false}";
         private static CancellationTokenSource _lifetime = new CancellationTokenSource();
         internal static Func<AngelsCodexInput, CancellationToken, Task<AngelsCodexReply>> TransportForTests;
+        /// <summary>Maps the fixed Codex response fields before semantic validation.</summary>
         [Serializable] private sealed class Response { public string Decision = null, Type = null, Category = null, Description = null, Reason = null; }
+        /// <summary>Collects the reviewed project and asset facts supplied to the naming request.</summary>
         [Serializable] private sealed class Context
         {
             public string OriginalFilename, Category, Type, UserContext, PreviewMeaning, Metadata;
@@ -144,10 +153,18 @@ namespace Geurts.GameForge.Angels.Editor
             });
         }
 
+        /// <summary>Starts a fresh lifetime for naming requests after the module is enabled.</summary>
         internal static void StartLifetime() { _lifetime.Dispose(); _lifetime = new CancellationTokenSource(); }
+        /// <summary>Cancels requests owned by the current naming lifetime.</summary>
         internal static void StopLifetime() => _lifetime.Cancel();
+        /// <summary>Links a request's cancellation to the owning module lifetime.</summary>
+        /// <param name="cancellation">Cancellation supplied by the initiating operation.</param>
+        /// <returns>Linked token source for the caller to dispose.</returns>
         internal static CancellationTokenSource LinkLifetime(CancellationToken cancellation) => CancellationTokenSource.CreateLinkedTokenSource(cancellation, _lifetime.Token);
 
+        /// <summary>Validates the installed Windows executable and rejects unsafe paths before starting a request.</summary>
+        /// <param name="path">Absolute path selected for the Codex executable.</param>
+        /// <returns>Normalized regular executable path.</returns>
         internal static string ValidateExecutable(string path)
         {
             if (string.IsNullOrWhiteSpace(path) || !Path.IsPathRooted(path) || !path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
@@ -156,6 +173,9 @@ namespace Geurts.GameForge.Angels.Editor
             if (path.Length > 259 || !File.Exists(path) || !RegularChain(path)) throw new IOException("Choose a regular installed Codex executable within 259 characters.");
             return path;
         }
+        /// <summary>Checks the path and its ancestors for reparse points.</summary>
+        /// <param name="path">Existing file or directory to inspect.</param>
+        /// <returns>True when no component of the path is a reparse point.</returns>
         private static bool RegularChain(string path)
         {
             for (string part = path; !string.IsNullOrEmpty(part); part = Path.GetDirectoryName(part))
@@ -163,6 +183,10 @@ namespace Geurts.GameForge.Angels.Editor
             return true;
         }
 
+        /// <summary>Captures the reviewed asset and project context and prepares a detached bounded naming request.</summary>
+        /// <param name="path">Unity-relative path of the eligible first-party asset.</param>
+        /// <param name="rules">Reviewed naming policy applied to the request.</param>
+        /// <returns>The request input with its original source and context evidence.</returns>
         internal static AngelsCodexInput Prepare(string path, AngelsRenameRules rules)
         {
             rules.Validate(); AngelsAssetMoves.ValidateNamingSource(path);
@@ -240,6 +264,9 @@ namespace Geurts.GameForge.Angels.Editor
             finally { if (swatch) Object.DestroyImmediate(swatch); }
         }
 
+        /// <summary>Encodes a bounded preview of the source texture for the naming request.</summary>
+        /// <param name="texture">Editor-owned image to sample without changing the asset.</param>
+        /// <returns>PNG bytes for the prepared request.</returns>
         private static byte[] RenderPreview(Texture texture)
         {
             if (!texture) throw new InvalidOperationException("A visual preview is unavailable; provide an authored name instead.");
@@ -261,6 +288,11 @@ namespace Geurts.GameForge.Angels.Editor
             finally { RenderTexture.active = previous; RenderTexture.ReleaseTemporary(temporary); if (pixels) Object.DestroyImmediate(pixels); }
         }
 
+        /// <summary>Revalidates the captured evidence and maps the checked reply into a proposed asset name.</summary>
+        /// <param name="input">Original request with captured asset and context evidence.</param>
+        /// <param name="reply">Response, failure or cancellation from the naming operation.</param>
+        /// <param name="rules">Currently reviewed naming policy used to validate the proposal.</param>
+        /// <returns>Naming evidence with the validated proposal.</returns>
         internal static AngelsCodexName Complete(AngelsCodexInput input, AngelsCodexReply reply, AngelsRenameRules rules)
         {
             if (reply.Cancelled) throw new IOException("Codex naming was cancelled. Review enablement again; no automatic retry occurs.");
@@ -276,6 +308,10 @@ namespace Geurts.GameForge.Angels.Editor
             result.RequireCurrent(rules); return result;
         }
         // Legacy uncertain responses still produce a bounded, visibly estimated descriptive name.
+        /// <summary>Builds a descriptive fallback from file and reviewed category evidence without inventing project facts.</summary>
+        /// <param name="path">Unity-relative path of the eligible asset.</param>
+        /// <param name="rules">Reviewed naming policy used for classification and category selection.</param>
+        /// <returns>A structure-valid name without the file extension.</returns>
         internal static string Estimate(string path, AngelsRenameRules rules)
         {
             string[] types = AngelsAssetClassification.Types(path); string type = types.Contains("MISC") ? "MISC" : types[0];
@@ -286,6 +322,9 @@ namespace Geurts.GameForge.Angels.Editor
             return type + "_" + category + "_" + description;
         }
 
+        /// <summary>Parses the bounded response and rejects fields or values outside the naming schema.</summary>
+        /// <param name="json">JSON returned by the naming request.</param>
+        /// <returns>The validated response fields.</returns>
         private static Response Parse(string json)
         {
             if (string.IsNullOrWhiteSpace(json) || json.Length > 4096) throw new IOException("Codex returned missing or oversized naming data; import processing paused.");
@@ -303,6 +342,10 @@ namespace Geurts.GameForge.Angels.Editor
             return response;
         }
 
+        /// <summary>Runs the bounded naming request under the owner lifetime and records cancellation or failure for the import pipeline.</summary>
+        /// <param name="input">Detached request and reviewed evidence.</param>
+        /// <param name="cancellation">Cancellation for the owning operation.</param>
+        /// <returns>The completed response, cancellation or failure.</returns>
         internal static async Task<AngelsCodexReply> RequestAsync(AngelsCodexInput input, CancellationToken cancellation)
         {
             var transport = TransportForTests;
@@ -469,8 +512,27 @@ namespace Geurts.GameForge.Angels.Editor
         /// <param name="path">The validated regular source or metadata path.</param>
         /// <returns>The complete SHA-256 digest in hexadecimal.</returns>
         internal static string FileHash(string path) => Hex(AngelsAssetMoves.Hash(path));
+        /// <summary>Hashes the UTF-8 representation of reviewed text for import evidence.</summary>
+        /// <param name="text">Text whose identity is being captured.</param>
+        /// <returns>The uppercase SHA-256 digest.</returns>
         internal static string TextHash(string text) { using (var hash = SHA256.Create()) return Hex(hash.ComputeHash(Encoding.UTF8.GetBytes(text))); }
+        /// <summary>Hashes the supplied binary naming evidence.</summary>
+        /// <param name="bytes">Complete contents of the input.</param>
+        /// <returns>The uppercase SHA-256 digest.</returns>
         internal static string BytesHash(byte[] bytes) { using (var hash = SHA256.Create()) return Hex(hash.ComputeHash(bytes)); }
-        private static string Hex(byte[] bytes) => BitConverter.ToString(bytes).Replace("-", "");
+        /// <summary>Formats fingerprint bytes directly into the final uppercase string with no separators.</summary>
+        /// <param name="bytes">Digest bytes to encode.</param>
+        /// <returns>Two hexadecimal characters per byte.</returns>
+        private static string Hex(byte[] bytes) => string.Create(checked(bytes.Length * 2), bytes,
+            static (destination, digest) =>
+            {
+                const string digits = "0123456789ABCDEF";
+                int position = 0;
+                foreach (byte value in digest)
+                {
+                    destination[position++] = digits[value >> 4];
+                    destination[position++] = digits[value & 15];
+                }
+            });
     }
 }
