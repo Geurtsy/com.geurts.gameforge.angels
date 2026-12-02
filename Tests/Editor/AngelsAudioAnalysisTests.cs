@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Buffers.Binary;
 using System.Collections;
 using System.IO;
 using System.Linq;
@@ -18,16 +19,19 @@ using Object = UnityEngine.Object;
 
 namespace Geurts.GameForge.Angels.Tests
 {
+    /// <summary>Owns a unique secure test credential and restores the audio transport hooks at disposal.</summary>
     internal sealed class AudioCredentialFixture : IDisposable
     {
         internal const string FakeKey = "sk-angels-fixture-no-network-key";
         internal string Identity;
+        /// <summary>Creates the fake key under a unique target isolated from the real audio credential.</summary>
         internal AudioCredentialFixture()
         {
             Assert.That(AngelsAudioCredentials.TargetForTests, Is.Null);
             AngelsAudioCredentials.TargetForTests = "GeurtsGameForge/Angels/Test/" + Guid.NewGuid().ToString("N");
             Identity = AngelsAudioCredentials.Save(FakeKey);
         }
+        /// <summary>Removes the test credential and clears the in-process transport overrides.</summary>
         public void Dispose()
         {
             AngelsAudioAnalysis.TransportForTests = null;
@@ -39,21 +43,33 @@ namespace Geurts.GameForge.Angels.Tests
     /// <summary>Exercises Angels Audio Analysis behavior with isolated inputs and owned fixture cleanup.</summary>
     public sealed class AngelsAudioAnalysisTests
     {
+        /// <summary>Captures the authenticated request and returns a fixture reply without contacting a server.</summary>
         private sealed class ControlledHttp : HttpMessageHandler
         {
             internal int Status = 200;
             internal string Body = Envelope(Observation), SeenBody;
             internal string Endpoint, Authorization;
             internal bool Disposed;
+            /// <summary>Retains the request details and responds with the configured fixture status and body.</summary>
+            /// <param name="request">The request produced by Angels.</param>
+            /// <param name="cancellation">The owned cancellation token.</param>
+            /// <returns>The controlled HTTP response.</returns>
             protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellation)
             {
                 cancellation.ThrowIfCancellationRequested(); Endpoint = request.RequestUri.AbsoluteUri; Authorization = request.Headers.Authorization.ToString();
                 SeenBody = await request.Content.ReadAsStringAsync();
                 return new HttpResponseMessage((HttpStatusCode)Status) { Content = new StringContent(Body) };
             }
+            /// <summary>Records disposal of the actual transport handler.</summary>
+            /// <param name="disposing">Whether managed resources are being released.</param>
             protected override void Dispose(bool disposing) { Disposed = true; base.Dispose(disposing); }
         }
+        /// <summary>Wraps observation text in a controlled completion response.</summary>
+        /// <param name="content">The reply text to escape and place in the message.</param>
+        /// <param name="finish">The completion reason.</param>
+        /// <returns>The encoded response envelope.</returns>
         internal static string Envelope(string content, string finish = "stop") => "{\"choices\":[{\"finish_reason\":\"" + finish + "\",\"message\":{\"content\":" + JsonUtility.ToJson(new Text { value = content }).Substring(9).TrimEnd('}') + "}}]}";
+        /// <summary>Lets Unity escape arbitrary fixture reply text as a JSON string.</summary>
         [Serializable] private sealed class Text { public string value; }
         internal static string Observation = "{\"Sounds\":\"A ringing metallic impact with a short decay.\",\"Speech\":\"None\",\"Music\":\"None\",\"Ambience\":\"None\",\"Uncertainty\":\"Exact object is uncertain.\"}";
         /// <summary>Uses a private native test target and removes it without touching any production credential.</summary>
@@ -89,6 +105,48 @@ namespace Geurts.GameForge.Angels.Tests
             }
             finally { Object.DestroyImmediate(clip); }
         }
+        /// <summary>Validates every retained native-rate sample across full and partial clips, including final read blocks.</summary>
+        /// <param name="sourceFrames">The clip's native frame count, including an odd long clip.</param>
+        /// <param name="sourceChannels">The interleaved channel count before the stereo cap.</param>
+        [TestCase(12000, 2)]
+        [TestCase(1080001, 4)]
+        public void NativeRateExcerptsPreserveEverySelectedFrame(int sourceFrames, int sourceChannels)
+        {
+            const int rate = 24000, waveHeaderSize = 44;
+            var clip = AudioClip.Create("native-rate fixture", sourceFrames, sourceChannels, rate, false);
+            try
+            {
+                var values = new float[sourceFrames * sourceChannels];
+                for (int frame = 0; frame < sourceFrames; frame++)
+                    for (int channel = 0; channel < sourceChannels; channel++)
+                        values[frame * sourceChannels + channel] = ((frame + channel * 19) % 127 - 63) / 64f;
+                Assert.That(clip.SetData(values, 0), Is.True);
+                var packet = AngelsAudioSamples.Encode(clip, CancellationToken.None);
+                bool partial = sourceFrames > 45 * rate;
+                int excerptFrames = partial ? 15 * rate : sourceFrames;
+                int lastStart = sourceFrames - excerptFrames;
+                int[] starts = partial ? new[] { 0, lastStart / 2, lastStart } : new[] { 0 };
+                Assert.That(packet.Wav.Length, Is.EqualTo(waveHeaderSize + starts.Length * excerptFrames * 2 * sizeof(short)));
+                Assert.That(BinaryPrimitives.ReadInt16LittleEndian(packet.Wav.AsSpan(22)), Is.EqualTo(2));
+                Assert.That(packet.Coverage, Does.Contain(partial ? "first two source channels only" : "Full clip"));
+                int offset = waveHeaderSize;
+                foreach (int start in starts)
+                {
+                    for (int frame = 0; frame < excerptFrames; frame++)
+                    {
+                        for (int channel = 0; channel < 2; channel++)
+                        {
+                            short expected = (short)Math.Round((double)values[(start + frame) * sourceChannels + channel] * 32767);
+                            short actual = BinaryPrimitives.ReadInt16LittleEndian(packet.Wav.AsSpan(offset));
+                            if (actual != expected) Assert.Fail("Unexpected PCM at native frame " + (start + frame) + ", channel " + channel + ".");
+                            offset += sizeof(short);
+                        }
+                    }
+                }
+            }
+            finally { Object.DestroyImmediate(clip); }
+        }
+
         /// <summary>Long clips preserve labelled coverage of three distinct excerpts and never claim gaps were analysed.</summary>
         [Test] public void LongAudioUsesThreeBoundedExcerpts()
         {
@@ -156,6 +214,8 @@ namespace Geurts.GameForge.Angels.Tests
     }
     public sealed partial class AngelsAutoSortTests
     {
+        /// <summary>Imports a generated WAV and tracks it for cleanup after the naming test.</summary>
+        /// <returns>The asset path to the imported recording.</returns>
         private string AudioRecording()
         {
             string path = _source + "/capture " + _suffix + ".wav"; File.WriteAllBytes(path, AngelsAudioSamples.SyntheticTone().Wav);
