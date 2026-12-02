@@ -21,24 +21,43 @@ namespace Geurts.GameForge.Angels.Editor
     {
         private const string End = "<!-- GEURTS-CODEX-ROOT:END -->";
         private static readonly UTF8Encoding _utf8 = new UTF8Encoding(false, true);
+        /// <summary>Reports local authority readiness and the independent portable guide state without writing.</summary>
+        /// <param name="root">Explicit project root to inspect.</param>
+        /// <returns>The verification outcome and actionable detail.</returns>
         internal static CodexRootGuideStatus Inspect(string root)
         {
             var status = new CodexRootGuideStatus { RoutingState = "unknown", Target = Path.Combine(root, "AGENTS.md"), Detail = "" };
             try
             {
-                Load(root); status.DocumentationReady = true;
+                string block = Load(root, out string templateVersion);
+                status.DocumentationReady = true;
                 string target = CodexGuideInstaller.ValidateDestination(root, status.Target);
                 byte[] existing = ReadTarget(target);
-                byte[] merged = Render(root, existing);
+                byte[] merged = Render(root, existing, block, templateVersion);
                 status.RoutingState = existing == null ? "missing" : existing.SequenceEqual(merged) ? "ready" : "needs_update";
                 status.Detail = status.RoutingState == "ready" ? "Portable root routing verified independently of foundation readiness." : "Explicit installation can add/update the managed block while retaining user instructions.";
             }
             catch (Exception error) { status.RoutingState = status.DocumentationReady ? "conflict" : "unavailable"; status.Detail = error.GetBaseException().Message; }
             return status;
         }
+        /// <summary>Loads the registered portable template and renders only the approved managed change.</summary>
+        /// <param name="root">Explicit project root supplying the installed documentation.</param>
+        /// <param name="existing">Original target bytes, or null when missing.</param>
+        /// <returns>The complete proposed guide bytes.</returns>
         internal static byte[] Render(string root, byte[] existing)
         {
             string block = Load(root, out string templateVersion);
+            return Render(root, existing, block, templateVersion);
+        }
+
+        /// <summary>Merges a validated template with the selected target while preserving unowned bytes.</summary>
+        /// <param name="root">Explicit project root for recognizing historical guide templates.</param>
+        /// <param name="existing">Original target bytes, or null when the guide is absent.</param>
+        /// <param name="block">Validated portable template body.</param>
+        /// <param name="templateVersion">Mounted template version for the managed region.</param>
+        /// <returns>The merged UTF-8 bytes.</returns>
+        private static byte[] Render(string root, byte[] existing, string block, string templateVersion)
+        {
             string text = existing == null ? "" : _utf8.GetString(existing);
             string newline = text.Contains("\r\n") || !text.Contains("\n") ? "\r\n" : "\n";
             block = ("<!-- GEURTS-CODEX-ROOT:BEGIN version=\"" + templateVersion + "\" -->\n" + block.TrimEnd('\n') + "\n" + End).Replace("\n", newline);
@@ -46,12 +65,15 @@ namespace Geurts.GameForge.Angels.Editor
             int ends = Regex.Matches(text, "GEURTS-CODEX-ROOT:END").Count;
             if (starts == 0 && ends == 0)
             {
-                // Only an exact known legacy payload is migrated. Other user bytes remain outside our authority.
-                string normalized = text.TrimStart('\uFEFF').Replace("\r\n", "\n").TrimEnd('\n');
-                if (existing != null && new[] { CodexGuideInstaller.Load(root), CodexGuideInstaller.LoadLegacy(root) }.Any(payload => normalized == _utf8.GetString(payload).Replace("\r\n", "\n").TrimEnd('\n')))
+                // Ordinary root instructions do not require reading or rendering either selected-folder guide.
+                if (HasUnmanagedRoute(text))
+                {
+                    string normalized = text.TrimStart('\uFEFF').Replace("\r\n", "\n").TrimEnd('\n');
+                    if (!MatchesGeneratedGuide(normalized, CodexGuideInstaller.Load(root)) &&
+                        !MatchesGeneratedGuide(normalized, CodexGuideInstaller.LoadLegacy(root)))
+                        throw new InvalidDataException("An unmanaged Commandments route already exists. Reconcile that route manually before installing the portable block; all existing instructions were preserved.");
                     text = text.StartsWith("\uFEFF", StringComparison.Ordinal) ? "\uFEFF" : "";
-                else if (HasUnmanagedRoute(text))
-                    throw new InvalidDataException("An unmanaged Commandments route already exists. Reconcile that route manually before installing the portable block; all existing instructions were preserved.");
+                }
                 return _utf8.GetBytes(text + (text.Length == 0 || text == "\uFEFF" ? "" : text.EndsWith(newline, StringComparison.Ordinal) ? newline : newline + newline) + block + newline);
             }
             if (starts != 1 || ends != 1) throw new InvalidDataException("Duplicate or incomplete portable guide markers; existing guide preserved.");
@@ -71,6 +93,10 @@ namespace Geurts.GameForge.Angels.Editor
                 throw new InvalidDataException("A conflicting unmanaged route exists outside the managed block; all instructions were preserved for manual reconciliation.");
             return _utf8.GetBytes(text.Substring(0, match.Index) + block + text.Substring(match.Index + match.Length));
         }
+        /// <summary>Reviews and atomically installs the portable block, preserving instructions outside it.</summary>
+        /// <param name="root">Explicit project root containing the only writable guide.</param>
+        /// <param name="confirm">Cancel-default confirmation for the reviewed target and route.</param>
+        /// <returns>True for a verified installation or existing match, or false when cancelled.</returns>
         internal static bool Install(string root, Func<string, bool> confirm)
         {
             string target = CodexGuideInstaller.ValidateDestination(root, Path.Combine(root, "AGENTS.md"));
@@ -84,7 +110,11 @@ namespace Geurts.GameForge.Angels.Editor
             void Recheck()
             {
                 CodexGuideInstaller.ValidateDestination(root, target);
-                if (!Same(expected, ReadTarget(target)) || !guidance.Zip(Snapshot(root), Same).All(value => value)) throw new IOException("Guide or source changed after review. No replacement was performed; review again.");
+                byte[] currentTarget = ReadTarget(target);
+                byte[][] currentGuidance = Snapshot(root);
+                if (!Same(expected, currentTarget) || guidance.Length != currentGuidance.Length ||
+                    !guidance.Zip(currentGuidance, Same).All(value => value))
+                    throw new IOException("Guide or source changed after review. No replacement was performed; review again.");
             }
             Recheck();
             string temporary = Path.Combine(Path.GetDirectoryName(target), ".ggf-root-guide-" + Guid.NewGuid().ToString("N") + ".tmp");
@@ -99,26 +129,68 @@ namespace Geurts.GameForge.Angels.Editor
             if (!Same(payload, ReadTarget(target))) throw new IOException("Installed guide verification failed. Inspect the target before retrying.");
             return true;
         }
+        /// <summary>Compares exact content and distinguishes a missing guide from an empty file.</summary>
+        /// <param name="first">Expected bytes or null for absence.</param>
+        /// <param name="second">Observed bytes or null for absence.</param>
+        /// <returns>True when both states are identical.</returns>
         private static bool Same(byte[] first, byte[] second) => first == null ? second == null : second != null && first.SequenceEqual(second);
+        /// <summary>Reads the validated regular guide within its size limit.</summary>
+        /// <param name="path">Resolved guide path.</param>
+        /// <returns>The exact bytes or null when the guide is missing.</returns>
         private static byte[] ReadTarget(string path)
         {
             if (!File.Exists(path)) return null;
             if (new FileInfo(path).Length > 4 * 1024 * 1024) throw new IOException("Existing guide exceeds 4 MiB; preserved.");
             return File.ReadAllBytes(path);
         }
-        /// <summary>Recognizes both current and historical unmanaged routes without modifying user instructions.</summary>
-        private static bool HasUnmanagedRoute(string text) => new[] { "AGENTS.md", "AI_READ_FIRST.md", "GeurtsTechniqueManifest.md" }
-            .Any(entry => text.Replace('\\', '/').Contains("GeurtsGameForgeCommandments/" + entry));
+        /// <summary>Recognizes both current and historical unmanaged routes with either path separator.</summary>
+        /// <param name="text">Decoded instructions outside the portable managed block.</param>
+        /// <returns>True if the instructions refer to a supported Commandments entry or historical redirect.</returns>
+        internal static bool HasUnmanagedRoute(string text)
+        {
+            const string folder = CommandmentsIntegration.ManagedContentDirectory;
+            int searchFrom = 0;
+            while (searchFrom < text.Length)
+            {
+                int found = text.IndexOf(folder, searchFrom, StringComparison.Ordinal);
+                if (found < 0) return false;
+                searchFrom = found + 1;
+                int separator = found + folder.Length;
+                if (separator >= text.Length || (text[separator] != '/' && text[separator] != '\\')) continue;
+
+                // The folder and each entry contain no separators. Match the same ordinal substrings without copying the guide.
+                var entry = text.AsSpan(separator + 1);
+                if (entry.StartsWith(CommandmentsPackageRegistry.EntryPath.AsSpan()) ||
+                    entry.StartsWith(CodexGuideInstaller.EntryPath.AsSpan()) ||
+                    entry.StartsWith(CommandmentsPackageRegistry.ManifestPath.AsSpan()))
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>Compares the known generated guide with normalized existing text.</summary>
+        /// <param name="normalized">Existing instructions without a leading BOM or final line breaks.</param>
+        /// <param name="payload">Legacy or current exact generated payload.</param>
+        /// <returns>True if the complete generated guide matches.</returns>
+        private static bool MatchesGeneratedGuide(string normalized, byte[] payload) =>
+            normalized == _utf8.GetString(payload).Replace("\r\n", "\n").TrimEnd('\n');
+
+        /// <summary>Captures exact guide authority inputs to refuse stale reviewed writes.</summary>
+        /// <param name="root">Explicit project root containing the managed documentation.</param>
+        /// <returns>Read-only captured byte arrays for this review.</returns>
         private static byte[][] Snapshot(string root) => CodexGuideInstaller.CaptureGuidance(root);
-        private static string Load(string root) => Load(root, out _);
         /// <summary>Reads a supported exact current template from the selected authority's registered technique.</summary>
         private static string Load(string root, out string templateVersion)
         {
-            var sources = Snapshot(root).Select(bytes => _utf8.GetString(bytes).TrimStart('\uFEFF').Replace("\r\n", "\n")).ToArray();
-            if (string.IsNullOrWhiteSpace(sources[1])) throw new InvalidDataException("The local documentation entry is empty.");
-            string technique = sources[0];
-            string registeredVersion = CommandmentsPackageRegistry.Read(root).GetVersion("GeurtsTechniques/GeurtsAgentTechnique.md");
-            if ((registeredVersion == "1.4.0" || registeredVersion == "1.5.0") && CommandmentsPackageRegistry.GetEntryPath(root) != CommandmentsPackageRegistry.EntryPath)
+            var registry = CommandmentsPackageRegistry.Read(root);
+            string entryPath = registry.EntryRelativePath == CommandmentsPackageRegistry.EntryPath
+                ? CommandmentsPackageRegistry.EntryPath : CodexGuideInstaller.EntryPath;
+            string entryText = _utf8.GetString(CommandmentsIntegration.ReadLocalBytes(root, entryPath)).TrimStart('\uFEFF');
+            if (string.IsNullOrWhiteSpace(entryText)) throw new InvalidDataException("The local documentation entry is empty.");
+            string technique = _utf8.GetString(CommandmentsIntegration.ReadLocalBytes(root, CodexGuideInstaller.TechniquePath))
+                .TrimStart('\uFEFF').Replace("\r\n", "\n");
+            string registeredVersion = registry.GetVersion(CodexGuideInstaller.TechniquePath);
+            if ((registeredVersion == "1.4.0" || registeredVersion == "1.5.0") && entryPath != CommandmentsPackageRegistry.EntryPath)
                 throw new InvalidDataException("Current portable onboarding requires the complete AGENTS.md authority.");
             templateVersion = registeredVersion == "1.5.0" ? "1.2.0" : registeredVersion == "1.4.0" ? "1.1.0" : "1.0.0";
             var templates = Regex.Matches(technique, @"(?m)^<!-- GEURTS-CODEX-ROOT-TEMPLATE:BEGIN version=""" + Regex.Escape(templateVersion) + @""" -->\n```markdown\n(?<body>[\s\S]*?)^```\n<!-- GEURTS-CODEX-ROOT-TEMPLATE:END -->$");

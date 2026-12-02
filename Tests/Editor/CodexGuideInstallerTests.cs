@@ -3,6 +3,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using NUnit.Framework;
@@ -13,6 +14,7 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.Angels.Editor.Tests
 {
+    /// <summary>Exercises the selected-folder guide, registered source validation and explicit overwrite confirmation.</summary>
     internal sealed class CodexGuideInstallerTests
     {
         private string _root;
@@ -57,15 +59,12 @@ namespace Geurts.GameForge.Angels.Editor.Tests
                 text = "**Version:** " + version + "\n<!-- GEURTS-CODEX-GUIDE-BEGIN version=\"1.1.0\" -->\n```markdown\n" + historical.Groups["body"].Value + "```\n<!-- GEURTS-CODEX-GUIDE-END -->";
             }
             else text = System.Text.RegularExpressions.Regex.Replace(text, @"(?m)^\*\*Version:\*\* [0-9.]+", "**Version:** " + version);
-            string index = File.ReadAllText(manifest);
-            if (index.Contains("GEURTS-REGISTRY"))
-            {
-                var registry = Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.Read(_project);
-                index = "**Version:** " + registry.PackageVersion + "\n<!-- GEURTS-PACKAGE-FILES:BEGIN -->\n| Path | Version | Role |\n|---|---:|---|\n" +
-                    string.Join("\n", System.Linq.Enumerable.Select(registry.Paths, path => "| `" + path + "` | " + registry.GetVersion(path) + " | Fixture. |")) + "\n<!-- GEURTS-PACKAGE-FILES:END -->";
-            }
-            index = System.Text.RegularExpressions.Regex.Replace(index, @"(GeurtsAgentTechnique\.md` \| )[0-9.]+", "${1}" + version);
-            index = index.Replace("0.68.0", "0.67.5");
+            var registry = Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.Read(_project);
+            // Build an actual historical manifest instead of editing the current compatibility redirect.
+            string index = "**Version:** 0.67.5\n<!-- GEURTS-PACKAGE-FILES:BEGIN -->\n| Path | Version | Role |\n|---|---:|---|\n" +
+                string.Join("\n", registry.Paths.Select(path => "| `" + path + "` | " +
+                    (path == CodexGuideInstaller.TechniquePath ? version : registry.GetVersion(path)) + " | Fixture. |")) +
+                "\n<!-- GEURTS-PACKAGE-FILES:END -->";
             File.WriteAllText(technique, text);
             File.WriteAllText(manifest, index);
             File.Delete(Path.Combine(_documentation, "AGENTS.md"));

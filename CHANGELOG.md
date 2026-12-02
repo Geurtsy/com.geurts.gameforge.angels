@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.11
+
+- Recognize the exact historical selected-folder guide with Commandments Agent technique 1.5.0.
+- Reuse the portable template during inspection and match unmanaged routes without rewriting a copy of the instructions.
+- Document guide review, preservation and confirmation declarations.
+
 ## 0.12.10
 
 - Refuse an existing Windows hard link before appending FMOD attributes.

@@ -9,6 +9,7 @@ using Geurts.GameForge.God.Editor;
 
 namespace Geurts.GameForge.Angels.Editor
 {
+    /// <summary>Owns the cancel-default modal for explicit Codex guide installation.</summary>
     internal sealed class CodexGuideConfirmation : EditorWindow
     {
         private string _message;
@@ -16,12 +17,22 @@ namespace Geurts.GameForge.Angels.Editor
         private bool _preserving;
         internal static Action<CodexGuideConfirmation> OpenedForTests;
 
+        /// <summary>Requests approval of the full selected-folder guide replacement.</summary>
+        /// <param name="message">Exact destination, entry point and overwrite scope.</param>
+        /// <returns>True after the explicit install action.</returns>
         internal static bool Confirm(string message)
             => ShowConfirmation(message, false);
 
+        /// <summary>Requests approval to merge the portable managed block into the selected root guide.</summary>
+        /// <param name="message">Exact root target, relative route and preservation scope.</param>
+        /// <returns>True after the explicit managed-block action.</returns>
         internal static bool ConfirmPortable(string message)
             => ShowConfirmation(message, true);
 
+        /// <summary>Opens the owned modal and returns the final explicit review decision.</summary>
+        /// <param name="message">Review text shown in the scrollable warning.</param>
+        /// <param name="preserving">Whether the action merges the managed block instead of replacing the selected guide.</param>
+        /// <returns>True when the user selected the corresponding install button.</returns>
         private static bool ShowConfirmation(string message, bool preserving)
         {
             CodexGuideConfirmation window = CreateInstance<CodexGuideConfirmation>();
@@ -34,6 +45,7 @@ namespace Geurts.GameForge.Angels.Editor
             return window._confirmed;
         }
 
+        /// <summary>Builds the themed modal and directs keyboard cancellation to the existing deferred close.</summary>
         private void CreateGUI()
         {
             VisualElement root = rootVisualElement;
