@@ -1,6 +1,6 @@
 # AI usability in Geurts Game Forge Angels
 
-Release 0.12.9. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
+Release 0.12.10. `ForgeCapabilities.json` is this release's machine-readable declaration. Read installed package metadata and discovered owner providers separately; declaration alone never proves readiness. Planned features remain unavailable. Consumers update manually from Git.
 
 Use `ForgeOperations.Discover(packageId)` for supported operations, `Inspect(request)` for read-only admission, and `Execute(request)` or awaited `ExecuteAsync(request)` for an explicitly requested action. Existing owner APIs remain supported. Mutations retain owner lifecycle/preflight and required confirmation; draft payloads are explicit owner types. Outcomes distinguish success, cancellation, failure, partial completion, blocked and unavailable. Verification is separate.
 
@@ -151,13 +151,15 @@ public static class GeurtsGameForgeAngelsAutomationExample
 
 The Git ignore installer follows God's local documentation authority. Modern copies require a valid AGENTS entry. Existing files are compared directly against the approved UTF-8 bytes with equivalent line endings. See [Git ignore comparison evidence](Validation/GitIgnorePayloadComparison.json).
 
+FMOD attributes verification compares the final two effective rules. On Windows the append checks the existing file's hard-link count through the exclusive writer and refuses to modify a hard link. See [FMOD attributes verification](Validation/FmodAttributesSuffix.json).
+
 Run `Tools~/Validate-Release.ps1 -RequireUnityEvidence` before publication. The check rejects stale identity/version/dependencies, unsupported operation claims, unclassified documentation, broken local links and Git source or compiler and functional results that do not match Unity evidence. `ReleaseDocumentation.json` identifies current guides and historical records. See `AIUsabilityValidation.json` for actual results and limits; a plan is not validation evidence.
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.9",
+  "packageVersion": "0.12.10",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.0",
     "com.unity.modules.audio": "1.0.0",

@@ -1,23 +1,23 @@
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.9",
+  "packageVersion": "0.12.10",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "aa05b6642cbe019780fed88431f261d431eeb482",
-  "documentationAuthorityCommit": "5015943f3ef22b969a6274bcb5fbcf03d41978fc",
+  "testedSourceCommit": "b1b4e67728d33d1d72952e6544875c2f69c61342",
+  "documentationAuthorityCommit": "f26ed9aaaa314a565579c4bc4a1fb0d2cf29f4d8",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.angels",
-      "version": "0.12.9",
+      "version": "0.12.10",
       "source": "git",
-      "commit": "aa05b6642cbe019780fed88431f261d431eeb482",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#aa05b6642cbe019780fed88431f261d431eeb482"
+      "commit": "b1b4e67728d33d1d72952e6544875c2f69c61342",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#b1b4e67728d33d1d72952e6544875c2f69c61342"
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.15",
+      "version": "0.48.16",
       "source": "git",
-      "commit": "7025a793772251a558124030495ad8e35f572f7f",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#7025a793772251a558124030495ad8e35f572f7f"
+      "commit": "4114bae3aebe61f1ef59af54a0615f8e952770b9",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#4114bae3aebe61f1ef59af54a0615f8e952770b9"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -27,49 +27,30 @@
       "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
     }
   ],
-  "passed": 40,
+  "passed": 21,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ApprovedTextWithDifferentNewlinesIsCompleteWithoutRewriting(\"LF\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ApprovedTextWithDifferentNewlinesIsCompleteWithoutRewriting(\"CRLF\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ApprovedTextWithDifferentNewlinesIsCompleteWithoutRewriting(\"CR\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ApprovedTextWithDifferentNewlinesIsCompleteWithoutRewriting(\"mixed\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.CancelDoesNotRequireDocumentationOrCreateAMissingTarget",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ConfirmedInstallUsesTheActualDocumentationPayload(False)",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ConfirmedInstallUsesTheActualDocumentationPayload(True)",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.DifferingExistingFileIsPreservedWithoutConfirmation",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.DirectoryAtTargetIsPreserved",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ExistingHardLinkedTargetAndOtherFileAreBothPreserved",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"payload\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"duplicate-marker\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"fence\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"manifest-version\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"technique-version\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"unsupported-version\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"legacy-version-with-current-payload\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"self-declared-hash\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.InvalidDocumentationPreservesExistingTargetBeforeReplacement(\"invalid-utf8\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.JsonRegistryRetainsPayloadAndRejectsMalformedDataWithoutWriting",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.LegacyTemplateStillInstallsOrMatchesAnExistingOriginal(False)",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.LegacyTemplateStillInstallsOrMatchesAnExistingOriginal(True)",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.MissingDocumentationDoesNotCreateOrOverwriteTarget(False)",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.MissingDocumentationDoesNotCreateOrOverwriteTarget(True)",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.MissingFileRemainsIncompleteUntilVerified",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ModernManifestWithoutAgentsDoesNotAuthorizeInstallation(False)",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.ModernManifestWithoutAgentsDoesNotAuthorizeInstallation(True)",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"rule\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"comment\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"order\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"whitespace\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"missing-terminal-newline\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"extra-terminal-newline\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"bom\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"invalid-utf8\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.NewlineComparisonDoesNotAcceptOrRewriteOtherDifferences(\"utf16\")",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.TargetCreatedDuringConfirmationIsPreserved",
-    "Geurts.GameForge.Angels.Editor.Tests.GitIgnoreInstallerTests.UpdatingDocumentationDoesNotReplaceAnExistingLegacyIgnoreFile",
-    "Geurts.GameForge.Angels.Tests.GitIgnorePayloadFixture.ApprovedPayloadComparisonRetainsParityWithoutAllocating",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.AppendingPreservesTheExactOriginalBytePrefix(\"\",False)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.AppendingPreservesTheExactOriginalBytePrefix(\"* text=auto eol=crlf\\r\\n# Keep this comment\\r\\n\",False)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.AppendingPreservesTheExactOriginalBytePrefix(\"*.png filter=lfs diff=lfs merge=lfs -text\\n\",True)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.AppendingPreservesTheExactOriginalBytePrefix(\"# User rule without final newline\",False)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.BlockingDirectoryAndReadOnlyFileArePreserved",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.CommentsAfterApprovedRulesAreCompleteAndPreserved",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.CreatesOnlyTheApprovedRulesAndRerunsWithoutWriting",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.InvalidDocumentationCannotModifyOrCreateTheTarget(\"missing\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.InvalidDocumentationCannotModifyOrCreateTheTarget(\"payload\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.InvalidDocumentationCannotModifyOrCreateTheTarget(\"marker\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.InvalidDocumentationCannotModifyOrCreateTheTarget(\"manifest\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.InvalidDocumentationCannotModifyOrCreateTheTarget(\"duplicate\")",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.LaterBroadOverrideRequiresAFinalPair",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.RemovingAttributesWithdrawsOwnerReadinessAndReinstallRepairsIt",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.ReviewedHardLinkedTargetAndItsOtherNameRemainUntouched",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.ReviewedTargetDriftAndTemplateDriftAreRejected",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.UnsupportedTargetEncodingIsPreserved(False)",
+    "Geurts.GameForge.Angels.Tests.BuildForgeGitAttributesTests.UnsupportedTargetEncodingIsPreserved(True)",
+    "Geurts.GameForge.Angels.Tests.GitAttributesLinkControl.WindowsHardLinkCannotReceiveAnAttributesAppend",
+    "Geurts.GameForge.Angels.Tests.GitAttributesSuffixProbe.EffectiveRuleSuffixPreservesParityAndReducesAllocations",
     "Geurts.GameForge.Examples.Tests.AngelsIntegrationRecipeTests.ReviewedOrganizationPreservesGuidAndCancellation"
   ],
   "examplesCompiled": true,
@@ -89,11 +70,11 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "aa05b6642cbe019780fed88431f261d431eeb482",
+    "testedSourceCommit": "b1b4e67728d33d1d72952e6544875c2f69c61342",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1847,
-    "sourceCount": 1477,
+    "verifiedInputCount": 1845,
+    "sourceCount": 1475,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -346,7 +327,7 @@
       },
       {
         "assembly": "Geurts.GameForge.Angels.Editor.Tests",
-        "sourceCount": 25,
+        "sourceCount": 23,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipe.cs",
@@ -378,18 +359,17 @@
     ]
   },
   "publicationReady": true,
-  "gitIgnoreComparisonEvidence": "Documentation~/Validation/GitIgnorePayloadComparison.json",
+  "fmodAttributesEvidence": "Documentation~/Validation/FmodAttributesSuffix.json",
   "codeSummaryAudit": {
-    "closed": 38,
-    "remainingAngelsSummaries": 172,
+    "closed": 16,
+    "remainingAngelsSummaries": 156,
     "paths": [
-      "Editor/GitIgnoreTemplateReader.cs",
-      "Editor/GitIgnoreInstaller.cs",
-      "Editor/GitIgnoreInstallConfirmation.cs",
-      "Tests/Editor/GitIgnoreInstallerTests.cs"
+      "Editor/BuildForgeGitAttributes.cs",
+      "Editor/AngelsOperations.cs",
+      "Tests/Editor/BuildForgeGitAttributesTests.cs"
     ]
   },
-  "scope": "Isolated Windows batch-mode Editor covering local authority, frozen payload identity, alternate newline forms, preservation and the integration recipe.",
+  "scope": "Isolated Windows batch-mode Editor covering FMOD attributes, the final-rule behavior, Windows hard-link refusal, review drift and the integration recipe.",
   "unverified": [
     "Live consumer adoption and rendered or physical input checks are outside this source qualification."
   ]

@@ -27,16 +27,23 @@ namespace Geurts.GameForge.Angels.Editor
             var foundation = CommandmentsIntegration.InspectLocalFoundation();
             if (!foundation.Ready) throw new InvalidOperationException(foundation.Reason);
         }
+        /// <summary>Rejects mutation outside the open Unity project.</summary>
+        /// <param name="root">Project root selected for the pending operation.</param>
         internal static void RequireProjectRoot(string root)
         {
             if (!string.Equals(Path.GetFullPath(root).TrimEnd('\\', '/'), ProjectRoot.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Angels mutations target the active Unity project root. Open the selected project in Unity before applying its tools.");
         }
+        /// <summary>Notifies all observers and retains a listener failure in the owner status.</summary>
         private static void Notify()
         {
             foreach (Action callback in Changed?.GetInvocationList() ?? Array.Empty<Delegate>())
                 try { callback(); } catch (Exception error) { Failed = true; LastResult = "Angels status listener failed: " + error.Message; }
         }
+        /// <summary>Runs a synchronous owner action within the shared busy guard.</summary>
+        /// <typeparam name="T">Operation result type.</typeparam>
+        /// <param name="action">Validated explicit operation to execute.</param>
+        /// <returns>The underlying operation result.</returns>
         internal static T Run<T>(Func<T> action)
         {
             RequireAvailable(); Busy = true; Failed = false; Notify();
@@ -44,6 +51,10 @@ namespace Geurts.GameForge.Angels.Editor
             catch (Exception error) { Failed = true; LastResult = error.Message; throw; }
             finally { Busy = false; Notify(); }
         }
+        /// <summary>Keeps the owner busy until an asynchronous action returns or fails.</summary>
+        /// <typeparam name="T">Operation result type.</typeparam>
+        /// <param name="action">Validated explicit operation to await.</param>
+        /// <returns>The awaited operation result.</returns>
         internal static async System.Threading.Tasks.Task<T> RunAsync<T>(Func<System.Threading.Tasks.Task<T>> action)
         {
             RequireAvailable(); Busy = true; Failed = false; Notify();
@@ -63,7 +74,7 @@ namespace Geurts.GameForge.Angels.Editor
 
         public string Id => AngelsOperations.PackageId;
         public string DisplayName => "Geurts Game Forge Angels";
-        public string Version => "0.12.9";
+        public string Version => "0.12.10";
         public string[] Dependencies => new[] { BrickHost.GodId };
         /// <summary>Acquires the operation guard and resumes saved import history without scanning or running installers.</summary>
         /// <param name="context">The God-owned lifetime that releases the operation guard and import scheduler.</param>

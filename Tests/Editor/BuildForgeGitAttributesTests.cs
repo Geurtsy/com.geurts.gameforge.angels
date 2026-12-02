@@ -3,6 +3,9 @@ using System;
 using System.Collections;
 using System.IO;
 using System.Linq;
+#if UNITY_EDITOR_WIN
+using System.Runtime.InteropServices;
+#endif
 using System.Text;
 using Geurts.GameForge.Angels.Editor;
 using NUnit.Framework;
@@ -167,6 +170,34 @@ namespace Geurts.GameForge.Angels.Tests
             Assert.That(() => BuildForgeGitAttributes.Install(_root), Throws.TypeOf<UnauthorizedAccessException>());
             Assert.That(File.ReadAllText(Target), Is.EqualTo("User attributes"));
         }
+
+#if UNITY_EDITOR_WIN
+        /// <summary>Refuses an append to a reviewed hard link before changing the target or its other filename.</summary>
+        [Test]
+        public void ReviewedHardLinkedTargetAndItsOtherNameRemainUntouched()
+        {
+            string alias = Path.Combine(_root, "OriginalAttributes.txt");
+            byte[] original = Encoding.UTF8.GetBytes("# User attributes\r\n");
+            File.WriteAllBytes(alias, original);
+            Assert.That(CreateHardLink(Target, alias, IntPtr.Zero), Is.True, "Fixture could not create an NTFS hard link.");
+            byte[] reviewed = BuildForgeGitAttributes.TargetSnapshot(_root);
+            string approved = BuildForgeGitAttributes.ApprovedPayload(_root);
+
+            var failure = Assert.Throws<IOException>(() => BuildForgeGitAttributes.InstallReviewed(_root, reviewed, approved));
+            Assert.That(failure.Message, Does.Contain("linked .gitattributes"));
+            Assert.That(File.ReadAllBytes(Target), Is.EqualTo(original));
+            Assert.That(File.ReadAllBytes(alias), Is.EqualTo(original));
+        }
+
+        /// <summary>Creates a second name for a fixture file to exercise the actual Windows link count.</summary>
+        /// <param name="newPath">The target filename to create.</param>
+        /// <param name="existingPath">The original fixture file.</param>
+        /// <param name="securityAttributes">Reserved Win32 argument supplied as a null pointer.</param>
+        /// <returns>True when Windows created the alias.</returns>
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "CreateHardLinkW")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool CreateHardLink(string newPath, string existingPath, IntPtr securityAttributes);
+#endif
 
         /// <summary>Attributes readiness belongs to its own tool and follows explicit local rechecks.</summary>
         [Test] public void RemovingAttributesWithdrawsOwnerReadinessAndReinstallRepairsIt()
