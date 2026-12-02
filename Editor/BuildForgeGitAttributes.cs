@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 #if UNITY_EDITOR_WIN
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.ComTypes;
+using FileTime = System.Runtime.InteropServices.ComTypes.FILETIME;
 using Microsoft.Win32.SafeHandles;
 #endif
 
@@ -195,9 +195,9 @@ namespace Geurts.GameForge.Angels.Editor
         private struct FileInformation
         {
             internal uint Attributes;
-            internal FILETIME CreationTime;
-            internal FILETIME LastAccessTime;
-            internal FILETIME LastWriteTime;
+            internal FileTime CreationTime;
+            internal FileTime LastAccessTime;
+            internal FileTime LastWriteTime;
             internal uint VolumeSerialNumber;
             internal uint FileSizeHigh;
             internal uint FileSizeLow;
