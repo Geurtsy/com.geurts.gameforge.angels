@@ -7,10 +7,9 @@
   "controlEvents": 4,
   "oldEvents": 19713,
   "newEvents": 7936,
-  "oldBytes": 624200,
-  "newBytes": 234000,
   "releasedVersion": "0.12.7",
   "releasedCommit": "4979b874f36494d664f063273918b3c5ff82d83b",
   "baseline": "The exact released structured-filename branch, supplied with the same original name and reviewed type.",
-  "measurementScope": "Only existing-filename validation and formatting over two retained and two padded names. Excludes Unity asset lookups, filesystem, external tools and import time."
+  "measurementScope": "Only existing-filename validation and formatting over two retained and two padded names. Excludes Unity asset lookups, filesystem, external tools and import time.",
+  "allocationMetric": "Invocation count of Unity GC.Alloc on the calling thread with a four-allocation positive control."
 }
