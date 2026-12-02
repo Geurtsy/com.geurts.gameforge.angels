@@ -11,6 +11,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.Angels.Editor.Tests
 {
+    /// <summary>Exercises Git ignore authority, payload validation, and preservation in disposable projects.</summary>
     internal sealed class GitIgnoreInstallerTests
     {
         private string _projectRoot;
@@ -19,6 +20,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
         private string _manifestPath;
         private static readonly UTF8Encoding _utf8 = new UTF8Encoding(false);
 
+        /// <summary>Creates the disposable project root and records its intended target and documentation paths.</summary>
         [SetUp]
         public void SetUp()
         {
@@ -30,12 +32,14 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             _manifestPath = Path.Combine(documentation, "GeurtsTechniqueManifest.md");
         }
 
+        /// <summary>Removes the disposable project and its owned fixture files.</summary>
         [TearDown]
         public void TearDown()
         {
             Directory.Delete(_projectRoot, true);
         }
 
+        /// <summary>Checks that a different existing Git ignore file keeps its bytes and timestamp without prompting.</summary>
         [Test]
         public void DifferingExistingFileIsPreservedWithoutConfirmation()
         {
@@ -57,6 +61,8 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.That(BuildForgeIntegration.IsGitIgnoreInstalled(_projectRoot), Is.False);
         }
 
+        /// <summary>Checks that equivalent line endings are accepted without rewriting bytes or timestamps.</summary>
+        /// <param name="variant">Line ending pattern used in the existing file.</param>
         [TestCase("LF")]
         [TestCase("CRLF")]
         [TestCase("CR")]
@@ -79,6 +85,8 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.That(File.GetLastWriteTimeUtc(_target), Is.EqualTo(timestamp));
         }
 
+        /// <summary>Checks that differences unrelated to line endings are rejected and the original file is preserved.</summary>
+        /// <param name="difference">Change or encoding used in the fixture.</param>
         [TestCase("rule")]
         [TestCase("comment")]
         [TestCase("order")]
@@ -116,6 +124,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.That(File.GetLastWriteTimeUtc(_target), Is.EqualTo(timestamp));
         }
 
+        /// <summary>Confirms that declining a missing-file operation can finish without documentation or project creation.</summary>
         [Test]
         public void CancelDoesNotRequireDocumentationOrCreateAMissingTarget()
         {
@@ -124,6 +133,8 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.That(Directory.Exists(missingProject), Is.False);
         }
 
+        /// <summary>Checks that missing managed documentation prevents writes whether or not the target exists.</summary>
+        /// <param name="existing">Whether the fixture starts with a custom ignore file.</param>
         [TestCase(false)]
         [TestCase(true)]
         public void MissingDocumentationDoesNotCreateOrOverwriteTarget(bool existing)
@@ -142,6 +153,8 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             }
         }
 
+        /// <summary>Checks exact output bytes, source preservation, and repeat installation for the approved template.</summary>
+        /// <param name="crlfWithBom">Whether the documentation uses CRLF and an opening byte-order mark.</param>
         [TestCase(false)]
         [TestCase(true)]
         public void ConfirmedInstallUsesTheActualDocumentationPayload(bool crlfWithBom)
@@ -185,6 +198,8 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.That(File.GetLastWriteTimeUtc(_target), Is.EqualTo(timestamp));
         }
 
+        /// <summary>Checks that a supported historical template can be installed or recognizes its equivalent CRLF copy.</summary>
+        /// <param name="existing">Whether the fixture already contains the historical payload.</param>
         [TestCase(false)]
         [TestCase(true)]
         public void LegacyTemplateStillInstallsOrMatchesAnExistingOriginal(bool existing)
@@ -212,6 +227,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.That(BuildForgeIntegration.IsGitIgnoreInstalled(_projectRoot), Is.True);
         }
 
+        /// <summary>Checks that newer guidance preserves an existing historical ignore file without treating it as current.</summary>
         [Test]
         public void UpdatingDocumentationDoesNotReplaceAnExistingLegacyIgnoreFile()
         {
@@ -229,6 +245,8 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.That(File.GetLastWriteTimeUtc(_target), Is.EqualTo(timestamp));
         }
 
+        /// <summary>Changes one part of the documented payload contract and checks that the installer preserves existing data.</summary>
+        /// <param name="fault">Template or registry defect to introduce.</param>
         [TestCase("payload")]
         [TestCase("duplicate-marker")]
         [TestCase("fence")]
@@ -294,6 +312,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.That(File.GetLastWriteTimeUtc(_target), Is.EqualTo(timestamp));
         }
 
+        /// <summary>Checks that setup leaves a directory occupying the target path in place.</summary>
         [Test]
         public void DirectoryAtTargetIsPreserved()
         {
@@ -306,6 +325,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.That(File.ReadAllText(sentinel), Is.EqualTo("preserve"));
         }
 
+        /// <summary>Checks that an existing hard-linked target and its other link retain their data.</summary>
         [Test]
         public void ExistingHardLinkedTargetAndOtherFileAreBothPreserved()
         {
@@ -320,6 +340,7 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.That(File.ReadAllText(_target), Is.EqualTo("unrelated original"));
         }
 
+        /// <summary>Checks that a file appearing during confirmation is preserved by create-only installation.</summary>
         [Test]
         public void TargetCreatedDuringConfirmationIsPreserved()
         {
@@ -333,12 +354,36 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.That(File.ReadAllText(_target), Is.EqualTo("# custom rules\r\nkeep-private/\r\n"));
         }
 
+        /// <summary>Checks that a missing target is reported as incomplete without creating it.</summary>
         [Test]
         public void MissingFileRemainsIncompleteUntilVerified()
         {
             CopyDocumentationFixture();
             Assert.That(BuildForgeIntegration.IsGitIgnoreInstalled(_projectRoot), Is.False);
             Assert.That(File.Exists(_target), Is.False);
+        }
+
+        /// <summary>Refuses a modern manifest when its required AGENTS entry is missing and preserves the target.</summary>
+        /// <param name="existing">Whether there is an existing user file to preserve.</param>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ModernManifestWithoutAgentsDoesNotAuthorizeInstallation(bool existing)
+        {
+            CopyDocumentationFixture();
+            string manifest = File.ReadAllText(_manifestPath).Replace("**Version:** 0.67.1", "**Version:** 0.68.0");
+            File.WriteAllText(_manifestPath, manifest, _utf8);
+            if (existing) WriteExistingTarget();
+            byte[] before = existing ? File.ReadAllBytes(_target) : null;
+            DateTime timestamp = existing ? File.GetLastWriteTimeUtc(_target) : default;
+
+            Assert.That(() => GitIgnoreInstaller.InstallWithConfirmation(_projectRoot, _ => true),
+                Throws.TypeOf<InvalidDataException>().With.Message.Contains("AGENTS.md"));
+            Assert.That(File.Exists(_target), Is.EqualTo(existing));
+            if (existing)
+            {
+                Assert.That(File.ReadAllBytes(_target), Is.EqualTo(before));
+                Assert.That(File.GetLastWriteTimeUtc(_target), Is.EqualTo(timestamp));
+            }
         }
 
         /// <summary>The declared JSON format retains exact payload bytes and malformed registry data preserves existing user files.</summary>
@@ -353,12 +398,15 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             Assert.That(File.ReadAllBytes(_target), Is.EqualTo(before));
         }
 
+        /// <summary>Creates a distinct ignore file with a known timestamp for preservation checks.</summary>
         private void WriteExistingTarget()
         {
             File.WriteAllText(_target, "# custom rules\r\nkeep-private/\r\n", _utf8);
             File.SetLastWriteTimeUtc(_target, new DateTime(2024, 1, 2, 3, 4, 6, DateTimeKind.Utc));
         }
 
+        /// <summary>Derives the approved historical payload and selects its version in the fixture manifest.</summary>
+        /// <returns>The UTF-8 bytes expected from the historical template.</returns>
         private byte[] UseLegacyDocumentationFixture()
         {
             string current = _utf8.GetString(BuildForgeIntegration.LoadGitIgnore(_projectRoot));
@@ -377,12 +425,17 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             return _utf8.GetBytes(legacy);
         }
 
+        /// <summary>Computes the lowercase digest used to compare the fixture bytes with the documented payload.</summary>
+        /// <param name="bytes">Payload bytes under test.</param>
+        /// <returns>The lowercase SHA-256 text.</returns>
         private static string ComputeHash(byte[] bytes)
         {
             using (SHA256 sha256 = SHA256.Create())
                 return BitConverter.ToString(sha256.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant();
         }
 
+        /// <summary>Copies the approved technique and selects either a historical inventory or the current AGENTS entry.</summary>
+        /// <param name="legacyInventory">Whether to construct a historical Markdown inventory.</param>
         private void CopyDocumentationFixture(bool legacyInventory = true)
         {
             string source = Path.Combine(Path.GetDirectoryName(Application.dataPath),
@@ -405,11 +458,16 @@ namespace Geurts.GameForge.Angels.Editor.Tests
             }
             var registry = Geurts.GameForge.God.Editor.CommandmentsPackageRegistry.Read(Path.GetDirectoryName(Application.dataPath));
             // These historical payload mutation fixtures explicitly select the supported legacy inventory.
-            string index = "**Version:** " + registry.PackageVersion + "\n<!-- GEURTS-PACKAGE-FILES:BEGIN -->\n| Path | Version | Role |\n|---|---:|---|\n" +
+            string index = "**Version:** 0.67.1\n<!-- GEURTS-PACKAGE-FILES:BEGIN -->\n| Path | Version | Role |\n|---|---:|---|\n" +
                 string.Join("\n", registry.Paths.Select(path => "| `" + path + "` | " + registry.GetVersion(path) + " | Fixture. |")) + "\n<!-- GEURTS-PACKAGE-FILES:END -->";
             File.WriteAllText(_manifestPath, index, _utf8);
         }
 
+        /// <summary>Creates the second link used to exercise existing-target preservation.</summary>
+        /// <param name="fileName">Path for the new hard link.</param>
+        /// <param name="existingFileName">Existing file linked by the fixture.</param>
+        /// <param name="securityAttributes">Windows security attributes supplied to the native call.</param>
+        /// <returns>True when the operating system created the link.</returns>
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true, EntryPoint = "CreateHardLinkW")]
         private static extern bool CreateHardLink(string fileName, string existingFileName, IntPtr securityAttributes);
     }

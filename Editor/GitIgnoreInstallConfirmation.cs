@@ -8,11 +8,15 @@ using Geurts.GameForge.God.Editor;
 
 namespace Geurts.GameForge.Angels.Editor
 {
+    /// <summary>Shows the exact Git ignore setup action and waits for a deliberate Install choice.</summary>
     internal sealed class GitIgnoreInstallConfirmation : EditorWindow
     {
         private string _message;
         private bool _confirmed;
 
+        /// <summary>Shows the modal review for the selected Git ignore destination.</summary>
+        /// <param name="message">Description of the target and the authorized write.</param>
+        /// <returns>True only when the user chooses Install.</returns>
         internal static bool Confirm(string message)
         {
             GitIgnoreInstallConfirmation window = CreateInstance<GitIgnoreInstallConfirmation>();
@@ -24,6 +28,7 @@ namespace Geurts.GameForge.Angels.Editor
             return window._confirmed;
         }
 
+        /// <summary>Builds the review message and the Install and Cancel actions with Cancel focused initially.</summary>
         private void CreateGUI()
         {
             VisualElement root = rootVisualElement;

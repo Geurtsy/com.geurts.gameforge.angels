@@ -10,9 +10,11 @@ using Geurts.GameForge.God.Editor;
 
 namespace Geurts.GameForge.Angels.Editor
 {
+    /// <summary>Creates a missing project-root Git ignore file after confirmation and preserves existing files.</summary>
     internal static class GitIgnoreInstaller
     {
         internal const string ActionLabel = "Install Geurts .gitignore";
+        /// <summary>Runs the explicit installation action and reports the result through the Angels Editor.</summary>
         internal static void ConfirmAndInstall()
         {
             if (!CanInstall())
@@ -41,11 +43,17 @@ namespace Geurts.GameForge.Angels.Editor
             }
         }
 
+        /// <summary>Checks whether the existing Angels operation guard allows setup work.</summary>
+        /// <returns>True when setup is available.</returns>
         private static bool CanInstall()
         {
             return AngelsOperations.UnavailableReason == null;
         }
 
+        /// <summary>Verifies an existing file or creates the approved payload after confirmation and path revalidation.</summary>
+        /// <param name="projectRoot">Explicit Unity project root.</param>
+        /// <param name="confirm">Callback that reviews the exact destination.</param>
+        /// <returns>True for equivalent existing text or verified creation.</returns>
         internal static bool InstallWithConfirmation(string projectRoot, Func<string, bool> confirm)
         {
             string fullRoot = Path.GetFullPath(projectRoot);
@@ -80,6 +88,8 @@ namespace Geurts.GameForge.Angels.Editor
             return true;
         }
 
+        /// <summary>Rejects unsafe ancestors or an invalid project-root Git ignore target before access.</summary>
+        /// <param name="projectRoot">Explicit Unity project root.</param>
         internal static void ValidateDestination(string projectRoot)
         {
             string target = Path.GetFullPath(Path.Combine(projectRoot, ".gitignore"));

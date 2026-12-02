@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.8",
+  "packageVersion": "0.12.9",
   "maturity": "pre_release",
   "prerequisites": [
     {
@@ -328,7 +328,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Windows EditMode cases for structured filename preservation, asset classification and the integration recipe, plus strict compilation and paired filename allocation evidence.",
+    "scope": "Windows EditMode cases for Git ignore authority and preservation, newline equivalence, and the integration recipe, plus strict compilation and paired comparison allocation evidence.",
     "unverified": [
       "Interactive confirmation, external inference, and live consumer installation are outside this validation."
     ]
