@@ -16,6 +16,8 @@ namespace Geurts.GameForge.Angels.Editor
         private AngelsAudioSetup _audioDraft;
         private PropertyTree _audioTree;
 
+        /// <summary>Shows optional audio setup, secure local key readiness and the distinct connection review.</summary>
+        /// <param name="parent">The owning setup panel.</param>
         private void DrawAudioSetup(VisualElement parent)
         {
             _audioStatus ??= AngelsAudioAnalysis.Inspect();
@@ -53,6 +55,7 @@ namespace Geurts.GameForge.Angels.Editor
             section.Add(new Button(() => { _audioStatus = AngelsAudioAnalysis.Inspect(); _audioCredentialIdentity = _audioStatus.CredentialIdentity; _audioConnected = false; _sortPathsReviewed = false; Refresh(); })
                 { text = "Refresh audio key status", name = "angels_audio_refresh" });
         }
+        /// <summary>Runs the separately reviewed synthetic audio request and reports the connection outcome.</summary>
         private async void CheckAudioConnection()
         {
             if (Busy) return;

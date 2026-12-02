@@ -64,6 +64,7 @@ namespace Geurts.GameForge.Angels.Editor
             return GitIgnoreInstaller.InstallWithConfirmation(projectRoot, GitIgnoreInstallConfirmation.Confirm);
         }
 
+        /// <summary>Rechecks the active Angels operation and project readiness guards.</summary>
         private static void EnsureReady() { AngelsOperations.RequireAvailable(); }
     }
 }

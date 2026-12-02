@@ -24,6 +24,8 @@ namespace Geurts.GameForge.Angels.Editor
                 status.RoutingState == "ready" ? null : new[] { ForgeAuthoringFinding.Detailed("AI routing", "AGENTS.md", status.Detail,
                     ruleId: "portable_root_routing", ownerPackageId: OwnerPackageId, target: ForgeTarget.File(status.Target), remedy: "Review the separate explicit Angels portable root guide action after resolving any reported conflict.") }, status.Detail, ForgeTarget.File(status.Target), OwnerPackageId);
         }
+        /// <summary>Publishes the bounded Angels operations and their supported inspection and execution routes.</summary>
+        /// <returns>The operation definitions owned by this brick.</returns>
         protected override IEnumerable<ForgeOperation> Actions()
         {
             yield return new ForgeOperation("create_folders", "Create only missing approved folders in the active project.",
@@ -84,12 +86,21 @@ namespace Geurts.GameForge.Angels.Editor
             yield return new ForgeOperation("initialize_git", "Initialize only this active project after explicit owner review; enclosing repositories are preserved.",
                 r => ForgeAutomationUtility.Available(r, "Await execution for Git classification and cancel-default owner review. Initial branch: " + r.Argument("initial_branch", "main")), AngelsGit.InitializeOperationAsync, true);
         }
+        /// <summary>Applies an explicitly reviewed file operation and verifies the exact result before reporting success.</summary>
+        /// <param name="request">The explicit owner request.</param>
+        /// <param name="target">The owned file to verify.</param>
+        /// <param name="action">The confirmed owner action.</param>
+        /// <param name="verify">The read-only result check.</param>
+        /// <returns>The actual operation and verification outcome.</returns>
         private static ForgeOperationResult FileAction(ForgeOperationRequest request, string target, Func<bool> action, Func<bool> verify)
         {
             bool accepted = action(); bool checkedState = accepted && verify();
             return new ForgeOperationResult(request.OwnerPackageId, request.OperationId, !accepted ? FORGE_OPERATION_STATUS.CANCELLED : checkedState ? FORGE_OPERATION_STATUS.SUCCEEDED : FORGE_OPERATION_STATUS.FAILED,
                 !accepted ? "Owner review cancelled; no replacement was requested." : checkedState ? "Owner operation and resulting bytes verified." : "Result verification failed; inspect the target before retrying.", new[] { ForgeTarget.File(target) }, checkedState ? FORGE_VERIFICATION.VERIFIED : FORGE_VERIFICATION.UNKNOWN);
         }
+        /// <summary>Executes a reviewed set of moves and reports the actual GUID-resolved destinations after completion or failure.</summary>
+        /// <param name="request">The original typed review rows owned by Angels.</param>
+        /// <returns>The verified, partial, cancelled or failed move outcome.</returns>
         private static ForgeOperationResult ApplyMoves(ForgeOperationRequest request)
         {
             var rows = request.RequirePayload<List<AngelsAssetMove>>().Where(row => row != null && row.Selected && !string.IsNullOrEmpty(row.Destination)).ToArray();

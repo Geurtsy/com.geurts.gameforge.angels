@@ -16,6 +16,10 @@ namespace Geurts.GameForge.Angels.Editor
         private string[] _paths;
         internal static Action<GameDesignOverwriteConfirmation> OpenedForTests;
 
+        /// <summary>Reviews the exact set of changed document targets and returns the user's one-time decision.</summary>
+        /// <param name="projectRoot">The selected Unity project named in the review.</param>
+        /// <param name="paths">The exact project-relative targets proposed for replacement.</param>
+        /// <returns>Whether the user accepts the reviewed overwrite.</returns>
         internal static bool Confirm(string projectRoot, string[] paths)
         {
             var window = CreateInstance<GameDesignOverwriteConfirmation>();
@@ -28,6 +32,7 @@ namespace Geurts.GameForge.Angels.Editor
             return window._confirmed;
         }
 
+        /// <summary>Shows the exact overwrite targets and keeps the cancel-default controls available with long lists.</summary>
         private void CreateGUI()
         {
             var root = rootVisualElement;

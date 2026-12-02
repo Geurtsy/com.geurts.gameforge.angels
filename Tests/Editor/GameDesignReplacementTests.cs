@@ -61,8 +61,11 @@ namespace Geurts.GameForge.Angels.Tests
                 (source, destination) => { calls++; throw new WindowsFailure(1175); }, delay => File.WriteAllBytes(Path.Combine(_root, Relative), foreign)));
             Assert.That(calls, Is.EqualTo(1)); Assert.That(File.ReadAllBytes(Path.Combine(_root, Relative)), Is.EqualTo(foreign));
         }
+        /// <summary>Represents a controlled Windows error for replacement failure classification.</summary>
         private sealed class WindowsFailure : IOException
         {
+            /// <summary>Encodes an isolated native failure code as the corresponding HRESULT.</summary>
+            /// <param name="code">The fixture's Windows error code.</param>
             internal WindowsFailure(int code) { HResult = unchecked((int)0x80070000) | code; }
         }
     }

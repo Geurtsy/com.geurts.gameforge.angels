@@ -23,30 +23,60 @@ public sealed class AngelsRemainingComplianceTests
 {
     private AngelsAutoSortTests _fixture;
     private const BindingFlags All = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+    /// <summary>Finds one internal type in the exact Angels Editor assembly for regression coverage.</summary>
+    /// <param name="name">The internal Angels type name.</param>
+    /// <returns>The owning runtime type.</returns>
     private static Type Owner(string name) => typeof(AngelsAutoSort).Assembly.GetType("Geurts.GameForge.Angels.Editor." + name, true);
+    /// <summary>Calls the exact fixture or production helper and unwraps the underlying failure.</summary>
+    /// <param name="type">The declaring type used to resolve the method.</param>
+    /// <param name="target">The test object or null for a static method.</param>
+    /// <param name="method">The exact invoked member name.</param>
+    /// <param name="args">The arguments determining the matching overload.</param>
+    /// <returns>The invoked helper's result.</returns>
     private static object Invoke(Type type, object target, string method, params object[] args)
     {
         var selected = type.GetMethods(All).Single(m => m.Name == method && m.GetParameters().Length == args.Length);
         try { return selected.Invoke(target, args); } catch (TargetInvocationException error) { throw error.InnerException; }
     }
+    /// <summary>Calls the retained auto-sort fixture setup and operation helpers.</summary>
+    /// <param name="method">The helper selected by the regression.</param>
+    /// <param name="args">The arguments supplied to that helper.</param>
+    /// <returns>The fixture helper's result.</returns>
     private object Fixture(string method, params object[] args) => Invoke(typeof(AngelsAutoSortTests), _fixture, method, args);
     private string Source => (string)typeof(AngelsAutoSortTests).GetField("_source", All).GetValue(_fixture);
     private string CachePath => (string)typeof(AngelsAutoSortTests).GetField("_cachePath", All).GetValue(_fixture);
+    /// <summary>Reads one named state field from the owned regression fixture.</summary>
+    /// <param name="obj">The object owning the field.</param>
+    /// <param name="name">The exact field name.</param>
+    /// <returns>The current value.</returns>
     private static object Field(object obj, string name) => obj.GetType().GetField(name, All).GetValue(obj);
+    /// <summary>Writes a controlled test value into one named field.</summary>
+    /// <param name="obj">The object owning the field.</param>
+    /// <param name="name">The exact field name.</param>
+    /// <param name="value">The isolated fixture value.</param>
     private static void Field(object obj, string name, object value) => obj.GetType().GetField(name, All).SetValue(obj, value);
     private AngelsRenameRules Rules => (AngelsRenameRules)Fixture("CodexRules");
     /// <summary>Retains the disposable project's state before each diagnostic.</summary>
     [SetUp] public void Setup() { _fixture = new AngelsAutoSortTests(); _fixture.Setup(); }
     /// <summary>Clears owned requests and restores all fixture settings, scenes, context and asset identities.</summary>
     [TearDown] public void Cleanup() { _fixture.Cleanup(); }
+    /// <summary>Models the controlled structured reply accepted by the naming owner.</summary>
     [Serializable] private sealed class ReplyBody
     { public string Decision = "rename", Type, Category, Description, Reason; }
+    /// <summary>Builds an internal Codex reply without a live or paid request.</summary>
+    /// <param name="type">The suggested asset type.</param>
+    /// <param name="category">The suggested semantic category.</param>
+    /// <param name="description">The suggested asset description.</param>
+    /// <param name="reason">The bounded reason returned by the fixture.</param>
+    /// <returns>The in-process naming reply.</returns>
     private static object Reply(string type, string category, string description, string reason)
     {
         var response = Activator.CreateInstance(Owner("AngelsCodexReply"), true);
         Field(response, "Json", JsonUtility.ToJson(new ReplyBody { Type = type, Category = category, Description = description, Reason = reason }));
         return response;
     }
+    /// <summary>Persists one controlled naming outcome into the disposable history for reload tests.</summary>
+    /// <param name="evidence">The test result to retain across reload.</param>
     private void SaveEvidence(object evidence)
     {
         var cacheType = typeof(AngelsAutoSort).GetNestedType("Cache", BindingFlags.NonPublic);
@@ -54,6 +84,8 @@ public sealed class AngelsRemainingComplianceTests
         var array = Array.CreateInstance(evidence.GetType(), 1); array.SetValue(evidence, 0);
         Field(cache, "CodexNames", array); File.WriteAllText(CachePath, JsonUtility.ToJson(cache));
     }
+    /// <summary>Reattaches Angels to the saved fixture state and returns the owned callback lifetime.</summary>
+    /// <returns>The subscription disposed by the regression.</returns>
     private IDisposable Reload() => (IDisposable)Invoke(typeof(AngelsAutoSort), null, "Attach", BrickHost.Current.Settings);
 
     /// <summary>Checks whether a valid long numbered suggestion remains valid when its saved history is restored.</summary>
@@ -108,10 +140,20 @@ public sealed class AngelsRemainingComplianceTests
         }
         finally { Object.DestroyImmediate(clip); }
     }
+    /// <summary>Limits the test to the owned primary folder and excludes unrelated fixture content.</summary>
     private void PrimaryScope() { Fixture("UsePrimaryScope"); Fixture("IgnoreOutsideTestScope"); }
+    /// <summary>Creates an owned material asset for the selected regression.</summary>
+    /// <param name="name">The fixture-provided asset name.</param>
+    /// <returns>Its current Unity path.</returns>
     private string Material(string name) => (string)Fixture("Material", null, name);
+    /// <summary>Stores the selected ignore identities in the isolated fixture.</summary>
+    /// <param name="ids">The exact asset and folder GUIDs supplied by the test.</param>
     private static void SaveIgnoreIds(string[] ids) => Invoke(typeof(AngelsAutoSort), null, "SaveIgnores", (object)ids);
+    /// <summary>Reads the current ignore selection from the owner.</summary>
+    /// <returns>The configured fixture GUIDs.</returns>
     private static string[] IgnoreIds() => AngelsAssetBatch.InspectIgnoredAssetGuids();
+    /// <summary>Advances the owner operation until the disposable batch completes or the test deadline fails.</summary>
+    /// <returns>The Editor frames while waiting for the owned batch.</returns>
     private static IEnumerator Finish()
     {
         double limit = EditorApplication.timeSinceStartup + 30;

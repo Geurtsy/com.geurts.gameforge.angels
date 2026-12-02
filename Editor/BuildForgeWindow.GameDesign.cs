@@ -72,6 +72,7 @@ namespace Geurts.GameForge.Angels.Editor
             return true;
         }
 
+        /// <summary>Rebuilds the preview for the explicitly selected import sources.</summary>
         private void RefreshGameDesignQueue()
         {
             if (_designQueue == null) return;
@@ -101,6 +102,7 @@ namespace Geurts.GameForge.Angels.Editor
             _importBatch?.SetEnabled(_pendingDesignFiles.Count > 0);
         }
 
+        /// <summary>Refreshes the registered documents and their current primary status in the owner view.</summary>
         private void RefreshGameDesignDocuments()
         {
             if (_designDocuments == null) return;
@@ -135,6 +137,7 @@ namespace Geurts.GameForge.Angels.Editor
             RefreshGameDesignQueue();
         }
 
+        /// <summary>Requests import for the current explicit selection using the existing overwrite review.</summary>
         private void ImportQueuedDocuments()
         {
             if (Busy || _pendingDesignFiles.Count == 0) return;
@@ -149,6 +152,9 @@ namespace Geurts.GameForge.Angels.Editor
             });
         }
 
+        /// <summary>Selects the reviewed registered document for its requested primary or supporting role.</summary>
+        /// <param name="relative">The existing project-relative design document.</param>
+        /// <param name="makePrimary">Whether the document should become the explicit primary.</param>
         private void UseGameDesignDocument(string relative, bool makePrimary)
         {
             if (Busy) return;
@@ -161,6 +167,8 @@ namespace Geurts.GameForge.Angels.Editor
             });
         }
 
+        /// <summary>Runs the selected design action under the owner guards and reports its actual result.</summary>
+        /// <param name="action">The reviewed action for the current design selection.</param>
         private void RunGameDesignAction(Func<string> action)
         {
             if (Busy) return;

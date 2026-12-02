@@ -29,6 +29,7 @@ namespace Geurts.GameForge.Angels.Editor
         private PropertyTree _codexTree;
         private bool _codexConnected, _codexChecking;
 
+        /// <summary>Builds the local import organization workflow with setup, scope, review and operation controls.</summary>
         private void DrawAutoSort()
         {
             var state = AngelsAutoSort.Inspect();
@@ -90,6 +91,9 @@ namespace Geurts.GameForge.Angels.Editor
             section.Add(recent);
         }
 
+        /// <summary>Displays independent naming options and actions using the current owner status.</summary>
+        /// <param name="parent">The owning organization panel.</param>
+        /// <param name="state">The current naming configuration and progress.</param>
         private void DrawAutoRename(VisualElement parent, AngelsAutoRenameStatus state)
         {
             var section = new Foldout { text = "5. Renaming" + (state.Paused ? " · ⚠ Warning: paused" : ""), name = "angels_renaming_section", value = true, viewDataKey = "angels_auto_rename" };
@@ -144,6 +148,8 @@ namespace Geurts.GameForge.Angels.Editor
             }) { text = "Disable automatic renaming", name = "angels_auto_rename_disable" };
             disable.SetEnabled(state.Enabled); section.Add(disable);
         }
+        /// <summary>Shows the typed ignore-list editor and explicit save action shared by both organization workflows.</summary>
+        /// <param name="parent">The owning organization panel.</param>
         private void DrawIgnoreList(VisualElement parent)
         {
             var section = new Foldout { text = "4. Ignore list", name = "angels_ignore_section", value = true, viewDataKey = "angels_asset_ignores" }; section.AddToClassList("forge-card"); parent.Add(section);
@@ -153,6 +159,9 @@ namespace Geurts.GameForge.Angels.Editor
             var save = new Button(() => Action(() => { _ignoreDraft.Save(); return "Ignore list saved. Review automatic enablement again if enabled."; })) { text = "Save ignore list", name = "angels_ignore_save" }; save.AddToClassList("angels-mutation"); section.Add(save);
             if (_ignoreDraft.Missing.Length > 0) section.Add(Wrapped(_ignoreDraft.Missing.Length + " missing asset identities are retained in the saved exclusions."));
         }
+        /// <summary>Shows measured progress and recent outcomes for one explicit operation.</summary>
+        /// <param name="parent">The section receiving the progress controls.</param>
+        /// <param name="renaming">Whether the section represents renaming instead of reorganising.</param>
         private void DrawAssetProgress(VisualElement parent, bool renaming)
         {
             var state = renaming ? AngelsAssetBatch.InspectRenaming() : AngelsAssetBatch.InspectReorganising();
@@ -167,8 +176,12 @@ namespace Geurts.GameForge.Angels.Editor
             parent.Add(Wrapped(state.Detail));
             var results = new Foldout { text = "Current-assets results (" + state.Results.Length + ")", value = false }; foreach (string result in state.Results) results.Add(Wrapped(result)); parent.Add(results);
         }
+        /// <summary>Captures the currently edited source, naming and optional audio settings for review.</summary>
+        /// <returns>An unsaved draft whose effects still require owner approval.</returns>
         private AngelsRenameRules DraftRenameRules() => new AngelsRenameRules { Category = _renameCategory, Images = _renameImages, Audio = _renameAudio,
             Source = _renameSource, CodexExecutable = _renameCodex, CodexContext = _renameContext, AnalyseAudio = _analyseAudio, AudioCredentialIdentity = _audioCredentialIdentity };
+        /// <summary>Displays local context and prerequisites before offering connection review.</summary>
+        /// <param name="parent">The owning organization panel.</param>
         private void DrawCodexNaming(VisualElement parent)
         {
             var project = _codexProjectContext ??= AngelsCodexNaming.InspectProjectContext();
@@ -221,6 +234,10 @@ namespace Geurts.GameForge.Angels.Editor
             DrawAudioSetup(section);
             foreach (var element in section.Children()) element.style.marginBottom = 8;
         }
+        /// <summary>Applies the setup outline appropriate to checking, complete or incomplete status.</summary>
+        /// <param name="element">The setup panel receiving the outline.</param>
+        /// <param name="complete">Whether readiness has been verified.</param>
+        /// <param name="checking">Whether the connection check is still running.</param>
         private static void SetupOutline(VisualElement element, bool complete, bool checking = false)
         {
             var color = checking ? ForgeEditorTheme.Warning : complete ? ForgeEditorTheme.Green : ForgeEditorTheme.Error;
@@ -229,6 +246,8 @@ namespace Geurts.GameForge.Angels.Editor
             element.style.paddingLeft = element.style.paddingRight = element.style.paddingTop = element.style.paddingBottom = 12;
             element.style.marginBottom = 16;
         }
+        /// <summary>Shows whether the required local destination folders exist and offers the owning folder workflow.</summary>
+        /// <param name="parent">The owning organization panel.</param>
         private void DrawOrganizationDestination(VisualElement parent)
         {
             string[] folders = ForgeProjectLayout.Read(ProjectRoot);
@@ -240,6 +259,7 @@ namespace Geurts.GameForge.Angels.Editor
             section.Add(new Button(() => { _tool = 0; Refresh(); }) { text = "Open project folder setup" });
             parent.Add(section);
         }
+        /// <summary>Runs the separately reviewed synthetic Codex connection check using this view's cancellation lifetime.</summary>
         private async void CheckCodexConnection()
         {
             if (Busy) return;

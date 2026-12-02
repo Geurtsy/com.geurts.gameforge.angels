@@ -12,7 +12,7 @@ namespace Geurts.GameForge.Angels.Editor
         /// <param name="projectRoot">The exact active Unity project root; reads never install or update its guidance.</param>
         /// <returns>The exact authorized full-profile folder paths from the compatible local snapshot.</returns>
         public static string[] PreviewFolders(string projectRoot) => ForgeProjectLayout.Read(projectRoot);
-        /// <summary>Creates only missing full-profile folders after the caller completes a fresh confirmed God Commandments Update and waits for verified four-target success on every run, including reruns. A check, package update or saved automatic consent is insufficient; cancelled, failed or offline Update defers this separate folder action.</summary>
+        /// <summary>Creates only missing full-profile folders after the caller completes a fresh confirmed God Commandments Update and waits for verified success for the managed documentation, three Copilot files and portable root route on every run, including reruns. A check, package update or saved automatic consent is insufficient; cancelled, failed or offline Update defers this separate folder action.</summary>
         /// <param name="projectRoot">The exact active Unity project root; reads never install or update its guidance.</param>
         /// <returns>The actual created/existing folder result after local validation; this action never starts Update.</returns>
         public static string CreateFolders(string projectRoot) { AngelsOperations.RequireProjectRoot(projectRoot); return _owner.CreateFolders(); }
@@ -79,6 +79,10 @@ namespace Geurts.GameForge.Angels.Editor
         /// <param name="projectRoot">The exact active Unity project root; reads never install or update its guidance.</param>
         /// <returns>The actual append/verification or cancellation result, preserving existing target bytes.</returns>
         public static string InstallFmodAttributes(string projectRoot) => InstallFmodAttributesCore(projectRoot, out _);
+        /// <summary>Applies the separately reviewed FMOD line-ending rules through their owning installer.</summary>
+        /// <param name="projectRoot">The selected active Unity project.</param>
+        /// <param name="cancelled">Whether the reviewed action was declined.</param>
+        /// <returns>The actual installer outcome detail.</returns>
         private static string InstallFmodAttributesCore(string projectRoot, out bool cancelled)
 {
             cancelled = false;

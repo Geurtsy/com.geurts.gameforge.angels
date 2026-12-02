@@ -6,6 +6,7 @@ using UnityEngine;
 namespace Geurts.GameForge.Angels.Editor
 {
     // Editable Odin authoring is hosted inside the shared themed Toolkit setup workflow.
+    /// <summary>Holds editable Codex naming preferences and reports draft changes to the owner view.</summary>
     [Serializable]
     internal sealed class AngelsCodexSetup
     {
@@ -20,6 +21,7 @@ namespace Geurts.GameForge.Angels.Editor
         public string Notes;
 
         [NonSerialized] internal Action Changed;
+        /// <summary>Notifies the owner after an unsaved Codex setting changes.</summary>
         internal void Edited() => Changed?.Invoke();
     }
 }

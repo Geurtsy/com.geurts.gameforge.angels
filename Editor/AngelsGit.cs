@@ -3,6 +3,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -25,6 +26,7 @@ namespace Geurts.GameForge.Angels.Editor
             /// <returns>The string result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
             public override string ToString() => Detail;
         }
+        /// <summary>Retains the exit code and bounded output from a single local Git process.</summary>
         private sealed class Result { internal int ExitCode; internal string Output, Error; }
         /// <summary>Inspects the explicitly selected project root and enclosing repository without writes.</summary>
         /// <param name="projectRoot">Caller-supplied string input selecting the project root for this operation.</param>
@@ -51,7 +53,7 @@ namespace Geurts.GameForge.Angels.Editor
                 string owner = Path.GetFullPath(top.Output.Trim()).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
                 string kind = super.Output.Trim().Length > 0 ? "Submodule" : File.Exists(metadata) ? "Linked worktree or separate Git directory" : "Repository";
                 return new Inspection { Root = root, ExecutableAvailable = true, Detail = kind + " already governs this project. Working-tree root: " + owner + ". Git directory: " + gitDir.Output.Trim() +
-                    (string.Equals(owner, root, StringComparison.OrdinalIgnoreCase) ? ". No initialization is needed." : ". The parent repository is preserved; Angels will not create a nested repository.") };
+                    (SameWorkingTree(owner, root) ? ". No initialization is needed." : ". The parent repository is preserved; Angels will not create a nested repository.") };
             }
             var probe = await Execute(root, cancellation, "rev-parse", "--is-inside-work-tree").ConfigureAwait(false);
             if (probe.ExitCode == 0) return new Inspection { Root = root, ExecutableAvailable = true, Detail = "Git reports an enclosing or bare repository. Review its metadata; initialization is blocked." };
@@ -69,7 +71,13 @@ namespace Geurts.GameForge.Angels.Editor
         /// <returns>The task completing with the operation&apos;s documented result; cancellation and failures propagate through its supported async contract.</returns>
         public static async Task<string> InitializeAsync(string projectRoot, string initialBranch = "main", CancellationToken cancellation = default)
         { return (await InitializeWithOutcomeAsync(projectRoot, initialBranch, cancellation)).Detail; }
+        /// <summary>Distinguishes a declined local Git review from a verified initialization.</summary>
         private sealed class InitializationOutcome { public string Detail; public bool Cancelled; }
+        /// <summary>Classifies the active project, reviews its exact metadata target and initializes only after acceptance.</summary>
+        /// <param name="projectRoot">The active Unity project root.</param>
+        /// <param name="initialBranch">The requested initial Git branch.</param>
+        /// <param name="cancellation">Cancels the owned process steps.</param>
+        /// <returns>The reviewed operation outcome.</returns>
         private static async Task<InitializationOutcome> InitializeWithOutcomeAsync(string projectRoot, string initialBranch, CancellationToken cancellation)
 {
             AngelsOperations.RequireProjectRoot(projectRoot);
@@ -95,6 +103,11 @@ namespace Geurts.GameForge.Angels.Editor
                 result.Detail, new[] { ForgeTarget.File(Path.Combine(root, ".git")) }, result.Cancelled ? FORGE_VERIFICATION.NOT_APPLICABLE : FORGE_VERIFICATION.VERIFIED);
         }
 
+        /// <summary>Rechecks repository ownership, creates local metadata and verifies the exact resulting worktree and branch.</summary>
+        /// <param name="projectRoot">The previously reviewed Unity root.</param>
+        /// <param name="initialBranch">The branch validated by Git.</param>
+        /// <param name="cancellation">Cancels the bounded local operation.</param>
+        /// <returns>The verified initialization detail.</returns>
         internal static async Task<string> InitializeReviewedAsync(string projectRoot, string initialBranch, CancellationToken cancellation = default)
         {
             string root = ValidateRoot(projectRoot);
@@ -106,10 +119,13 @@ namespace Geurts.GameForge.Angels.Editor
                 if (result.ExitCode != 0) throw new IOException("Git initialization failed; review any created metadata at " + Path.Combine(root, ".git") + ". " + result.Error);
                 var top = await Execute(root, cancellation, "rev-parse", "--show-toplevel").ConfigureAwait(false);
                 var head = await Execute(root, cancellation, "symbolic-ref", "--short", "HEAD").ConfigureAwait(false);
-                if (top.ExitCode != 0 || head.ExitCode != 0 || !string.Equals(Path.GetFullPath(top.Output.Trim()), root, StringComparison.OrdinalIgnoreCase) || head.Output.Trim() != initialBranch)
+                if (top.ExitCode != 0 || head.ExitCode != 0 || !SameWorkingTree(top.Output.Trim(), root) || head.Output.Trim() != initialBranch)
                     throw new IOException("Git created metadata but exact working-tree/branch verification failed. Inspect " + root + " before retrying.");
                 return "Local repository initialized at " + root + " on " + initialBranch + ". No files were staged or committed.";
         }
+        /// <summary>Requires an absolute regular root containing the three expected Unity directories.</summary>
+        /// <param name="root">The explicit project directory.</param>
+        /// <returns>The normalized Unity project root.</returns>
         internal static string ValidateRoot(string root)
         {
             if (string.IsNullOrWhiteSpace(root) || !Path.IsPathRooted(root)) throw new ArgumentException("Choose an absolute existing Unity project root.");
@@ -118,6 +134,45 @@ namespace Geurts.GameForge.Angels.Editor
                 if (!Directory.Exists(ForgeProjectPaths.SafePath(root, folder))) throw new DirectoryNotFoundException("Missing Unity root folder: " + folder);
             return root;
         }
+        /// <summary>Compares worktree roots, expanding an existing Windows short alias when needed.</summary>
+        /// <param name="observed">The root reported by Git.</param>
+        /// <param name="selected">The already validated project root.</param>
+        /// <returns>Whether both paths identify the same normalized worktree.</returns>
+        private static bool SameWorkingTree(string observed, string selected)
+        {
+            string reportedRoot = Path.GetFullPath(observed).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            if (string.Equals(reportedRoot, selected, StringComparison.OrdinalIgnoreCase)) return true;
+            if (Environment.OSVersion.Platform != PlatformID.Win32NT) return false;
+
+            // Git for Windows can expand an 8.3 alias even when Unity retains it.
+            // Expand names only. All project containment and reparse checks still apply.
+            string expanded = ExpandWindowsPath(selected);
+            return expanded != null && string.Equals(ExpandWindowsPath(reportedRoot), expanded, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Resolves the existing path's long Windows spelling within the supported path limit.</summary>
+        /// <param name="path">An absolute existing path.</param>
+        /// <returns>The long spelling, or null if it could not be resolved within the limit.</returns>
+        private static string ExpandWindowsPath(string path)
+        {
+            var buffer = new StringBuilder(260);
+            uint count = GetLongPathName(path, buffer, (uint)buffer.Capacity);
+            return count > 0 && count < buffer.Capacity ? buffer.ToString() : null;
+        }
+
+        /// <summary>Asks Windows to expand existing 8.3 components without following a worktree redirect.</summary>
+        /// <param name="shortPath">The absolute path that may contain aliases.</param>
+        /// <param name="longPath">The buffer receiving its long spelling.</param>
+        /// <param name="bufferLength">Capacity including the terminating null character.</param>
+        /// <returns>The written length, required buffer length, or zero on failure.</returns>
+        [DllImport("kernel32.dll", EntryPoint = "GetLongPathNameW", CharSet = CharSet.Unicode, ExactSpelling = true)]
+        private static extern uint GetLongPathName(string shortPath, StringBuilder longPath, uint bufferLength);
+
+        /// <summary>Runs one bounded noninteractive local Git command with redirect variables and external configuration removed.</summary>
+        /// <param name="root">The verified working directory.</param>
+        /// <param name="cancellation">Cancels local inspection or initialization.</param>
+        /// <param name="arguments">The separate Git arguments to quote.</param>
+        /// <returns>The exit code and captured bounded streams.</returns>
         private static async Task<Result> Execute(string root, CancellationToken cancellation, params string[] arguments)
         {
             var start = new ProcessStartInfo("git") { WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
@@ -150,6 +205,9 @@ namespace Geurts.GameForge.Angels.Editor
             }
             finally { File.Delete(emptyConfig); }
         }
+        /// <summary>Reads one process output stream without accepting unbounded text.</summary>
+        /// <param name="reader">The owned stdout or stderr reader.</param>
+        /// <returns>The complete accepted text.</returns>
         private static async Task<string> ReadBounded(StreamReader reader)
         {
             var text = new StringBuilder(); var buffer = new char[4096]; int count;
@@ -157,6 +215,9 @@ namespace Geurts.GameForge.Angels.Editor
             { if (text.Length + count > 65536) throw new IOException("Git output exceeded the 64 KiB bound."); text.Append(buffer, 0, count); }
             return text.ToString();
         }
+        /// <summary>Quotes a single Windows process argument while retaining embedded quotes and trailing backslashes.</summary>
+        /// <param name="value">The unquoted argument.</param>
+        /// <returns>Its quoted process argument.</returns>
         internal static string Quote(string value) => "\"" + Regex.Replace(value, "(\\\\*)\"", "$1$1\\\"").TrimEnd('\\') +
             new string('\\', (value.Length - value.TrimEnd('\\').Length) * 2) + "\"";
     }
