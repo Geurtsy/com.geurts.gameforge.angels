@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.15
+
+- Check committed Unity metadata in the existing release job using the shared Commandments action.
+- Requalify the exact Git package in the shared Unity 6000.6.10f1 Editor fixture.
+
 ## 0.12.14
 
 - Remove screenshot output from the sorting and naming UI tests while retaining control and layout assertions.
