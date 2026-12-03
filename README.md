@@ -97,7 +97,7 @@ Portable onboarding: use the explicit **Install portable project-root AGENTS.md*
 ```json
 {
   "packageId": "com.geurts.gameforge.angels",
-  "packageVersion": "0.12.14",
+  "packageVersion": "0.12.15",
   "dependencies": {
     "com.geurts.gameforge.god": "0.44.0",
     "com.unity.modules.audio": "1.0.0",
